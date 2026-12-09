@@ -236,7 +236,7 @@ export default function GitVisualizer() {
       </div>
 
       {/* 4 Columns */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {/* Col 1: Working Directory */}
         <div className="flex min-h-[175px] flex-col rounded-2xl border-2 border-amber-200 bg-amber-50/40 p-3.5">
           <div className="mb-2 flex items-center justify-between border-b border-amber-200/70 pb-2">

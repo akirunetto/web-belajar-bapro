@@ -12,15 +12,15 @@ import {
 export default function FileHandlingVisualizer() {
   const [selectedMode, setSelectedMode] = useState('w');
   const [fileExists, setFileExists] = useState(true);
-  const [diskLines, setDiskLines] = useState(['Andi 85']);
+  const [diskLines, setDiskLines] = useState(['Raka 88.5']);
   const [bufferLines, setBufferLines] = useState([]);
   const [streamStatus, setStreamStatus] = useState('closed');
   const [activeMode, setActiveMode] = useState(null);
-  const [newEntry, setNewEntry] = useState('Budi 90');
+  const [newEntry, setNewEntry] = useState('Budi 80.0');
   const [readCursor, setReadCursor] = useState(0);
   const [readOutput, setReadOutput] = useState([]);
   const [statusLog, setStatusLog] = useState(
-    'Siap. Pilih mode ("w", "a", atau "r") lalu klik fopen() untuk membuka file.'
+    'Siap. Pilih mode ("w", "a", atau "r") lalu klik fopen() untuk membuka rekap_uas.txt.'
   );
 
   const handleFopen = () => {
@@ -30,7 +30,7 @@ export default function FileHandlingVisualizer() {
       setStreamStatus('null');
       setActiveMode(null);
       setStatusLog(
-        'fopen("rekap.txt", "r") mengembalikan NULL karena file belum ada di disk!'
+        'fopen("rekap_uas.txt", "r") mengembalikan NULL karena file belum ada di disk!'
       );
       return;
     }
@@ -61,7 +61,7 @@ export default function FileHandlingVisualizer() {
 
   const handleFprintf = () => {
     if (streamStatus !== 'open' || activeMode === 'r') return;
-    const text = newEntry.trim() || 'Citra 88';
+    const text = newEntry.trim() || 'Sinta 92.0';
     setBufferLines((prev) => [...prev, text]);
     setStatusLog(
       `fprintf(fp, "${text}\\n") masuk ke Buffer Memori. Klik fclose(fp) agar tersimpan permanen ke disk!`
@@ -89,7 +89,7 @@ export default function FileHandlingVisualizer() {
     setStreamStatus('closed');
     setActiveMode(null);
     setStatusLog(
-      'fclose(fp) selesai! Seluruh data di buffer telah disinkronkan (flush) ke rekap.txt dan stream ditutup.'
+      'fclose(fp) selesai! Seluruh data di buffer telah disinkronkan (flush) ke rekap_uas.txt dan stream ditutup.'
     );
   };
 
@@ -101,7 +101,7 @@ export default function FileHandlingVisualizer() {
     setActiveMode(null);
     setReadOutput([]);
     setStatusLog(
-      'File rekap.txt dihapus dari disk. Coba buka dengan mode "r" untuk melihat efek fp == NULL!'
+      'File rekap_uas.txt dihapus dari disk. Coba buka dengan mode "r" untuk melihat efek fp == NULL!'
     );
   };
 
@@ -112,7 +112,7 @@ export default function FileHandlingVisualizer() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-base font-bold text-zinc-950">
-            Simulator Alur File Handling: Kode C ↔ Buffer Memori ↔ File Disk
+            Simulator Alur File Handling: Kode C ↔ Buffer Memori ↔ <code className="font-mono">rekap_uas.txt</code>
           </h3>
           <p className="text-xs text-zinc-500">
             Uji perbedaan mode <code className="font-mono">&quot;w&quot;</code>,{' '}
@@ -126,14 +126,14 @@ export default function FileHandlingVisualizer() {
           onClick={handleDeleteFile}
           className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
         >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Hapus rekap.txt dari Disk
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Hapus rekap_uas.txt
         </button>
       </div>
 
       {/* 3 Columns */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Column 1: C Code Controls */}
-        <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
           <div className="space-y-3">
             <div className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
               1. Kontrol Kode C
@@ -173,7 +173,7 @@ export default function FileHandlingVisualizer() {
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-3 py-2.5 font-mono text-xs font-bold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45"
             >
               <FolderOpen className="h-4 w-4" aria-hidden="true" />
-              fp = fopen(&quot;rekap.txt&quot;, &quot;{selectedMode}&quot;);
+              fp = fopen(&quot;rekap_uas.txt&quot;, &quot;{selectedMode}&quot;);
             </button>
 
             {activeMode === 'r' ? (
@@ -184,7 +184,7 @@ export default function FileHandlingVisualizer() {
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 font-mono text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-45"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
-                fscanf(fp, &quot;%s %d&quot;, ...)
+                fscanf(fp, &quot;%s %f&quot;, ...)
               </button>
             ) : (
               <div className="space-y-2 rounded-xl border border-zinc-200 bg-white p-3">
@@ -223,7 +223,7 @@ export default function FileHandlingVisualizer() {
         </div>
 
         {/* Column 2: Stream Pointer & RAM Buffer */}
-        <div className="flex flex-col rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+        <div className="flex min-w-0 flex-col rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
           <div className="mb-3 text-xs font-bold tracking-wider text-zinc-500 uppercase">
             2. Stream Pointer &amp; Buffer Memori
           </div>
@@ -290,11 +290,11 @@ export default function FileHandlingVisualizer() {
         </div>
 
         {/* Column 3: Actual .txt File on Disk */}
-        <div className="flex min-h-[220px] flex-col rounded-2xl border border-zinc-200 bg-zinc-950 p-4 text-zinc-100">
+        <div className="flex min-h-[220px] min-w-0 flex-col rounded-2xl border border-zinc-200 bg-zinc-950 p-4 text-zinc-100">
           <div className="mb-3 flex items-center justify-between border-b border-zinc-800 pb-2">
             <div className="flex items-center gap-2 font-mono text-xs font-bold text-zinc-200">
               <FileText className="h-4 w-4 text-sky-400" aria-hidden="true" />
-              3. rekap.txt (Disk)
+              3. rekap_uas.txt (Disk)
             </div>
             <span
               className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold ${
@@ -331,7 +331,6 @@ export default function FileHandlingVisualizer() {
         </div>
       </div>
 
-      {/* Status Log */}
       <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-xs font-medium text-zinc-900">
         <span className="font-bold">Status: </span>
         {statusLog}

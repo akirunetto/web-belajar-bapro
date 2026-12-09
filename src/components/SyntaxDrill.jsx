@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   CheckCircle2,
   XCircle,
@@ -11,25 +11,55 @@ import {
   Copy,
   Check,
   HelpCircle,
+  Shuffle,
+  ArrowRight,
 } from 'lucide-react';
 
 function normalizeAnswer(str) {
   return str.trim().replace(/\s+/g, ' ');
 }
 
+function shuffleArray(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+function buildRoundDrills(allDrills, prevIds = []) {
+  // Prioritaskan soal yang belum muncul pada ronde sebelumnya
+  const unseen = allDrills.filter((d) => !prevIds.includes(d.id));
+  const pool = unseen.length >= 3 ? unseen : shuffleArray(allDrills);
+  const picked = shuffleArray(pool).slice(0, Math.min(3, allDrills.length));
+
+  return picked.map((drill) => {
+    if (drill.type !== 'mcq') return drill;
+    const shuffledOptions = shuffleArray(drill.options).map((opt, idx) => ({
+      ...opt,
+      uid: `${drill.id}-opt-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      letter: LETTERS[idx] || String(idx + 1),
+    }));
+    return { ...drill, options: shuffledOptions };
+  });
+}
+
 export default function SyntaxDrill({ drills, challenge }) {
-  // fill inputs: { [drillId]: { [blankId]: string } }
+  const [roundNumber, setRoundNumber] = useState(1);
+  const [activeDrills, setActiveDrills] = useState(() => buildRoundDrills(drills));
   const [inputs, setInputs] = useState({});
-  // mcq selections: { [drillId]: optionId }
   const [mcqSelections, setMcqSelections] = useState({});
-  // checked state: { [drillId]: boolean }
   const [checkedDrills, setCheckedDrills] = useState({});
-  // checklist state for mini-project
   const [checkedTasks, setCheckedTasks] = useState({});
   const [showSolution, setShowSolution] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    setRoundNumber(1);
+    setActiveDrills(buildRoundDrills(drills));
     setInputs({});
     setMcqSelections({});
     setCheckedDrills({});
@@ -37,6 +67,46 @@ export default function SyntaxDrill({ drills, challenge }) {
     setShowSolution(false);
     setCopied(false);
   }, [drills, challenge]);
+
+  const handleLoadNewSet = useCallback(() => {
+    const currentIds = activeDrills.map((d) => d.id);
+    setActiveDrills(buildRoundDrills(drills, currentIds));
+    setRoundNumber((r) => r + 1);
+    setInputs({});
+    setMcqSelections({});
+    setCheckedDrills({});
+  }, [activeDrills, drills]);
+
+  const handleSwapSingleDrill = (drillId) => {
+    const activeIds = activeDrills.map((d) => d.id);
+    const candidates = drills.filter((d) => !activeIds.includes(d.id));
+    if (candidates.length === 0) {
+      handleLoadNewSet();
+      return;
+    }
+    const replacementRaw =
+      candidates[Math.floor(Math.random() * candidates.length)];
+    const replacement =
+      replacementRaw.type === 'mcq'
+        ? {
+            ...replacementRaw,
+            options: shuffleArray(replacementRaw.options).map((opt, idx) => ({
+              ...opt,
+              uid: `${replacementRaw.id}-opt-${idx}-${Math.random()
+                .toString(36)
+                .slice(2, 6)}`,
+              letter: LETTERS[idx] || String(idx + 1),
+            })),
+          }
+        : replacementRaw;
+
+    setActiveDrills((prev) =>
+      prev.map((d) => (d.id === drillId ? replacement : d))
+    );
+    setInputs((prev) => ({ ...prev, [drillId]: {} }));
+    setMcqSelections((prev) => ({ ...prev, [drillId]: null }));
+    setCheckedDrills((prev) => ({ ...prev, [drillId]: false }));
+  };
 
   const handleInputChange = (drillId, blankId, value) => {
     setInputs((prev) => ({
@@ -51,8 +121,8 @@ export default function SyntaxDrill({ drills, challenge }) {
     }
   };
 
-  const handleMcqSelect = (drillId, optionId) => {
-    setMcqSelections((prev) => ({ ...prev, [drillId]: optionId }));
+  const handleMcqSelect = (drillId, optionUid) => {
+    setMcqSelections((prev) => ({ ...prev, [drillId]: optionUid }));
     if (checkedDrills[drillId]) {
       setCheckedDrills((prev) => ({ ...prev, [drillId]: false }));
     }
@@ -85,26 +155,42 @@ export default function SyntaxDrill({ drills, challenge }) {
     }
   };
 
+  const allDrillsChecked =
+    activeDrills.length > 0 && activeDrills.every((d) => !!checkedDrills[d.id]);
+
   return (
     <div className="space-y-8">
-      {/* Level 1: Varied Drills (Fill-in-the-Blank + Tebak Output / Bug Hunter) */}
+      {/* Level 1: Varied Drills with Rotation & Shuffled Options */}
       <section className="space-y-5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-950 text-white">
-            <Code2 className="h-4.5 w-4.5" aria-hidden="true" />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-950 text-white">
+              <Code2 className="h-4.5 w-4.5" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-zinc-950">
+                Latihan Variatif (Ronde #{roundNumber})
+              </h3>
+              <p className="text-xs text-zinc-500">
+                Menampilkan {activeDrills.length} dari {drills.length} bank soal variatif. Jawaban pilihan ganda otomatis diacak.
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-lg font-bold text-zinc-950">
-              Latihan Variatif: Lengkapi Kode, Tebak Output &amp; Bug Hunter
-            </h3>
-            <p className="text-xs text-zinc-500">
-              Kerjakan seluruh variasi soal di bawah, lalu tekan &ldquo;Periksa Jawaban&rdquo;.
-            </p>
-          </div>
+
+          {!allDrillsChecked && (
+            <button
+              type="button"
+              onClick={handleLoadNewSet}
+              className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-900 shadow-2xs transition-colors hover:bg-zinc-100"
+            >
+              <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+              Acak Set Soal Baru
+            </button>
+          )}
         </div>
 
         <div className="space-y-5">
-          {drills.map((drill) => {
+          {activeDrills.map((drill, idx) => {
             const isChecked = !!checkedDrills[drill.id];
             const isMcq = drill.type === 'mcq';
 
@@ -115,12 +201,14 @@ export default function SyntaxDrill({ drills, challenge }) {
               isBlankCorrect(drill.id, b)
             ).length;
 
-            const selectedOptId = mcqSelections[drill.id];
+            const selectedOptUid = mcqSelections[drill.id];
             const selectedOpt = isMcq
-              ? drill.options.find((o) => o.id === selectedOptId)
+              ? drill.options.find((o) => o.uid === selectedOptUid)
               : null;
 
-            const allCorrect = isChecked && (isMcq ? !!selectedOpt?.isCorrect : correctCount === blanks.length);
+            const allCorrect =
+              isChecked &&
+              (isMcq ? !!selectedOpt?.isCorrect : correctCount === blanks.length);
 
             return (
               <div
@@ -130,6 +218,9 @@ export default function SyntaxDrill({ drills, challenge }) {
                 <div className="border-b border-zinc-100 bg-zinc-50/80 px-4 py-3.5 sm:px-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md bg-zinc-200 px-2 py-0.5 font-mono text-[11px] font-bold text-zinc-800">
+                        Soal {idx + 1}
+                      </span>
                       {drill.levelLabel && (
                         <span className="rounded-md bg-zinc-900 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
                           {drill.levelLabel}
@@ -173,34 +264,35 @@ export default function SyntaxDrill({ drills, challenge }) {
 
                     <div className="grid grid-cols-1 gap-2.5">
                       {drill.options.map((opt) => {
-                        const selected = selectedOptId === opt.id;
+                        const selected = selectedOptUid === opt.uid;
                         let optStyle =
                           'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50';
                         if (selected && !isChecked) {
                           optStyle = 'border-zinc-950 bg-zinc-950 text-white';
                         } else if (isChecked && opt.isCorrect) {
-                          optStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                          optStyle =
+                            'border-emerald-500 bg-emerald-50 text-emerald-950';
                         } else if (isChecked && selected && !opt.isCorrect) {
                           optStyle = 'border-rose-400 bg-rose-50 text-rose-950';
                         }
 
                         return (
                           <button
-                            key={opt.id}
+                            key={opt.uid}
                             type="button"
-                            onClick={() => handleMcqSelect(drill.id, opt.id)}
+                            onClick={() => handleMcqSelect(drill.id, opt.uid)}
                             className={`flex items-start gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${optStyle}`}
                           >
                             <span
-                              className={`mt-0.5 flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded font-mono text-xs font-bold uppercase ${
+                              className={`mt-0.5 flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded font-mono text-xs font-bold ${
                                 selected && !isChecked
                                   ? 'bg-zinc-800 text-white'
                                   : 'bg-zinc-100 text-zinc-700'
                               }`}
                             >
-                              {opt.id}
+                              {opt.letter}
                             </span>
-                            <span className="flex-1">{opt.label}</span>
+                            <span className="flex-1">{opt.text}</span>
                           </button>
                         );
                       })}
@@ -209,9 +301,9 @@ export default function SyntaxDrill({ drills, challenge }) {
                 ) : (
                   <div className="overflow-x-auto bg-zinc-950 p-4 font-mono text-[13.5px] leading-8 text-zinc-100 sm:p-5 sm:text-[14px]">
                     <div className="min-w-max whitespace-pre">
-                      {drill.segments.map((seg, idx) => {
+                      {drill.segments.map((seg, sIdx) => {
                         if (seg.type === 'code') {
-                          return <span key={idx}>{seg.text}</span>;
+                          return <span key={sIdx}>{seg.text}</span>;
                         }
                         const val = inputs[drill.id]?.[seg.id] || '';
                         const correct = isBlankCorrect(drill.id, seg);
@@ -236,7 +328,7 @@ export default function SyntaxDrill({ drills, challenge }) {
                             style={{
                               width: `${Math.max(seg.widthCh || 12, val.length + 2)}ch`,
                             }}
-                            className={`mx-1 inline-block rounded-md border-2 px-2 py-0.5 font-mono text-[13.5px] leading-tight placeholder:text-xs placeholder:text-zinc-500 focus:outline-none sm:text-[14px] ${inputBorder}`}
+                            className={`mx-1 inline-block rounded-md border-2 px-2 py-0.5 font-mono text-[16px] leading-tight placeholder:text-xs placeholder:text-zinc-500 focus:outline-none sm:text-[14px] ${inputBorder}`}
                             spellCheck={false}
                             autoComplete="off"
                           />
@@ -248,24 +340,37 @@ export default function SyntaxDrill({ drills, challenge }) {
 
                 {/* Action & Feedback */}
                 <div className="space-y-3 bg-white px-4 py-4 sm:px-5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => handleCheckDrill(drill.id)}
-                      disabled={isMcq && !selectedOptId}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <Sparkles className="h-4 w-4" aria-hidden="true" />
-                      Periksa Jawaban
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleResetDrill(drill.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-                    >
-                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                      Ulangi
-                    </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCheckDrill(drill.id)}
+                        disabled={isMcq && !selectedOptUid}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        Periksa Jawaban
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleResetDrill(drill.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+                      >
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                        Ulangi
+                      </button>
+                    </div>
+
+                    {isChecked && (
+                      <button
+                        type="button"
+                        onClick={() => handleSwapSingleDrill(drill.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-900 bg-zinc-100 px-3 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-zinc-200"
+                      >
+                        <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                        Soal Lain (Variasi Baru)
+                      </button>
+                    )}
                   </div>
 
                   {isChecked && isMcq && (
@@ -309,7 +414,8 @@ export default function SyntaxDrill({ drills, challenge }) {
                                 blank.explanation
                               ) : (
                                 <>
-                                  <span className="font-semibold">Petunjuk:</span> {blank.hint}{' '}
+                                  <span className="font-semibold">Petunjuk:</span>{' '}
+                                  {blank.hint}{' '}
                                   <span className="mt-1 block text-rose-800">
                                     Kunci:{' '}
                                     <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono font-bold">
@@ -330,6 +436,28 @@ export default function SyntaxDrill({ drills, challenge }) {
             );
           })}
         </div>
+
+        {/* Prompt untuk lanjut ke set soal berbeda setelah selesai */}
+        {allDrillsChecked && (
+          <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-zinc-900 bg-zinc-950 p-4 text-white sm:flex-row sm:items-center sm:p-5">
+            <div>
+              <div className="text-sm font-bold">
+                Ronde #{roundNumber} selesai diperiksa!
+              </div>
+              <p className="text-xs text-zinc-300">
+                Ingin latihan lagi? Muat set soal baru dengan variasi pertanyaan berbeda dari bank soal.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLoadNewSet}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-zinc-200"
+            >
+              <span>Kerjakan Set Soal Berbeda</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Level 2: Tantangan Mandiri (IDE Lokal) */}
@@ -355,7 +483,6 @@ export default function SyntaxDrill({ drills, challenge }) {
             {challenge.scenario}
           </p>
 
-          {/* Checklist Spesifikasi */}
           <div className="mt-4 rounded-xl border border-zinc-200 bg-white p-4">
             <h4 className="mb-2.5 text-xs font-bold tracking-wider text-zinc-500 uppercase">
               Checklist Spesifikasi (Coba di DevC++ / VS Code Anda)
@@ -388,7 +515,6 @@ export default function SyntaxDrill({ drills, challenge }) {
             </ul>
           </div>
 
-          {/* Toggle Referensi Solusi */}
           <div className="mt-4">
             <button
               type="button"

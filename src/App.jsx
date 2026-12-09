@@ -11,10 +11,8 @@ import {
   ArrowLeft,
   ArrowRight,
   GraduationCap,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Sparkles,
   Trophy,
+  TerminalSquare,
 } from 'lucide-react';
 import { CURRICULUM_MODULES, LEVEL_CHALLENGES } from './data/curriculumData';
 import Sidebar from './components/Sidebar';
@@ -184,7 +182,7 @@ export default function App() {
       : null;
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 text-zinc-900">
+    <div className="flex min-h-screen overflow-x-clip bg-zinc-50 text-zinc-900">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-zinc-950 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-lg"
@@ -212,7 +210,7 @@ export default function App() {
       {/* Area Kerja Utama */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Top Bar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-zinc-200 bg-white/95 px-3 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-zinc-200 bg-white/95 px-3 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {/* Mobile Drawer Trigger */}
             <button
@@ -224,28 +222,6 @@ export default function App() {
               <Menu className="h-4 w-4" aria-hidden="true" />
               <span>Menu</span>
             </button>
-
-            {/* Desktop Expand / Collapse Trigger */}
-            <button
-              type="button"
-              onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-              className="hidden items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:outline-none lg:inline-flex"
-              aria-label={isSidebarCollapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
-              aria-expanded={!isSidebarCollapsed}
-              title="Toggle Sidebar (Ctrl+B)"
-            >
-              {isSidebarCollapsed ? (
-                <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
-              )}
-              <span>{isSidebarCollapsed ? 'Perluas' : 'Ciutkan'}</span>
-              <kbd className="ml-1 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-400">
-                Ctrl+B
-              </kbd>
-            </button>
-
-            <div className="hidden h-5 w-px bg-zinc-200 sm:block" aria-hidden="true" />
 
             {/* Breadcrumb */}
             <div className="flex min-w-0 items-center gap-1.5 text-xs sm:text-sm">
@@ -269,40 +245,7 @@ export default function App() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {activeView === 'module' ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleSelectArena}
-                  className="hidden items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-100 sm:inline-flex"
-                >
-                  <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Drill Exam</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleToggleComplete}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:outline-none ${
-                    isCompleted
-                      ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100'
-                      : 'bg-zinc-950 text-white shadow-2xs hover:bg-zinc-800'
-                  }`}
-                >
-                  {isCompleted ? (
-                    <>
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                      <span>Selesai</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span className="hidden sm:inline">Tandai Selesai</span>
-                      <span className="sm:hidden">Selesai?</span>
-                    </>
-                  )}
-                </button>
-              </>
-            ) : (
+            {activeView === 'arena' ? (
               <button
                 type="button"
                 onClick={() => setActiveView('module')}
@@ -311,6 +254,10 @@ export default function App() {
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Kembali ke Modul
               </button>
+            ) : (
+              <span className="font-mono text-xs font-semibold text-zinc-500">
+                {completedIds.length}/{CURRICULUM_MODULES.length} Selesai
+              </span>
             )}
           </div>
         </header>
@@ -420,11 +367,17 @@ export default function App() {
                       {activeModule.conceptSummary.overview}
                     </p>
 
+                    {activeModule.conceptSummary.pythonNote && (
+                      <div className="mt-3 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs leading-relaxed text-zinc-700">
+                        {activeModule.conceptSummary.pythonNote}
+                      </div>
+                    )}
+
                     <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                       {activeModule.conceptSummary.keyPoints.map((kp, idx) => (
                         <div
                           key={idx}
-                          className="flex flex-col rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 transition-colors hover:border-zinc-400"
+                          className="flex min-w-0 flex-col rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 transition-colors hover:border-zinc-400"
                         >
                           <h4 className="text-sm font-bold text-zinc-950">{kp.title}</h4>
                           <pre className="my-2.5 overflow-x-auto rounded-lg bg-zinc-950 p-3.5 font-mono text-[13px] leading-relaxed text-emerald-300 sm:text-[13.5px]">
@@ -437,39 +390,104 @@ export default function App() {
                       ))}
                     </div>
 
-                    {/* Common Mistake Callout */}
-                    {activeModule.conceptSummary.commonMistake && (
-                      <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/80 p-4">
-                        <div className="flex items-start gap-2 text-sm font-bold text-amber-950">
-                          <AlertTriangle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-amber-600" aria-hidden="true" />
-                          <span>
-                            Kesalahan Pemula yang Sering Terjadi:{' '}
-                            {activeModule.conceptSummary.commonMistake.title}
-                          </span>
-                        </div>
-                        <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-                          <div className="rounded-lg border border-rose-200 bg-zinc-950 p-3">
-                            <div className="mb-1 text-[11px] font-bold text-rose-400">
-                              SALAH
-                            </div>
-                            <pre className="overflow-x-auto font-mono text-[12.5px] text-rose-200 sm:text-[13px]">
-                              {activeModule.conceptSummary.commonMistake.wrongCode}
-                            </pre>
+                    {/* Detailed Breakdown of Functions / Commands in Examples */}
+                    {activeModule.conceptSummary.functionBreakdown &&
+                      activeModule.conceptSummary.functionBreakdown.length > 0 && (
+                        <div className="mt-6 border-t border-zinc-200 pt-5">
+                          <div className="mb-3 flex items-center gap-2 text-zinc-950">
+                            <TerminalSquare className="h-5 w-5 text-zinc-900" aria-hidden="true" />
+                            <h4 className="text-base font-bold">
+                              Bedah Detail Tiap Fungsi &amp; Sintaks pada Contoh
+                            </h4>
                           </div>
-                          <div className="rounded-lg border border-emerald-200 bg-zinc-950 p-3">
-                            <div className="mb-1 text-[11px] font-bold text-emerald-400">
-                              BENAR
-                            </div>
-                            <pre className="overflow-x-auto font-mono text-[12.5px] text-emerald-200 sm:text-[13px]">
-                              {activeModule.conceptSummary.commonMistake.rightCode}
-                            </pre>
+                          <p className="mb-4 text-xs text-zinc-600 sm:text-sm">
+                            Pahami fungsi, parameter masukan, nilai kembalian, dan contoh penggunaan setiap fungsi yang muncul di modul ini:
+                          </p>
+
+                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            {activeModule.conceptSummary.functionBreakdown.map((fn, idx) => (
+                              <div
+                                key={idx}
+                                className="flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-2xs transition-colors hover:border-zinc-400"
+                              >
+                                <div>
+                                  <div className="inline-block max-w-full overflow-x-auto rounded-lg bg-zinc-950 px-3 py-1.5 font-mono text-xs font-bold text-emerald-300 sm:text-[13px]">
+                                    {fn.signature}
+                                  </div>
+
+                                  <dl className="mt-3 space-y-2 text-xs leading-relaxed">
+                                    <div>
+                                      <dt className="font-bold text-zinc-900">Kegunaan:</dt>
+                                      <dd className="text-zinc-600">{fn.purpose}</dd>
+                                    </div>
+                                    <div>
+                                      <dt className="font-bold text-zinc-900">Parameter / Masukan:</dt>
+                                      <dd className="text-zinc-600">{fn.parameters}</dd>
+                                    </div>
+                                    <div>
+                                      <dt className="font-bold text-zinc-900">Hasil / Nilai Kembalian:</dt>
+                                      <dd className="text-zinc-600">{fn.returnValue}</dd>
+                                    </div>
+                                  </dl>
+                                </div>
+
+                                <div className="mt-3 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-[12px] text-zinc-800 overflow-x-auto">
+                                  <span className="mr-1.5 font-sans text-[11px] font-bold text-zinc-500">
+                                    Contoh:
+                                  </span>
+                                  {fn.example}
+                                </div>
+                              </div>
+                            ))}
                           </div>
                         </div>
-                        <p className="mt-2.5 text-xs leading-relaxed text-amber-950">
-                          {activeModule.conceptSummary.commonMistake.explanation}
-                        </p>
-                      </div>
-                    )}
+                      )}
+
+                    {/* Jebakan Umum UAS (Semua 3 poin dari silabus) */}
+                    {activeModule.conceptSummary.commonMistakes &&
+                      activeModule.conceptSummary.commonMistakes.length > 0 && (
+                        <div className="mt-6 border-t border-zinc-200 pt-5">
+                          <div className="mb-3 flex items-center gap-2 text-amber-950">
+                            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+                            <h4 className="text-base font-bold">
+                              Jebakan Umum (Fokus Tracing &amp; UAS)
+                            </h4>
+                          </div>
+                          <div className="space-y-4">
+                            {activeModule.conceptSummary.commonMistakes.map((mistake, mIdx) => (
+                              <div
+                                key={mIdx}
+                                className="rounded-xl border border-amber-200 bg-amber-50/80 p-4"
+                              >
+                                <div className="text-sm font-bold text-amber-950">
+                                  {mistake.title}
+                                </div>
+                                <div className="mt-2.5 grid grid-cols-1 gap-3 md:grid-cols-2">
+                                  <div className="min-w-0 rounded-lg border border-rose-200 bg-zinc-950 p-3">
+                                    <div className="mb-1 text-[11px] font-bold text-rose-400">
+                                      SALAH
+                                    </div>
+                                    <pre className="overflow-x-auto font-mono text-[12.5px] text-rose-200 sm:text-[13px]">
+                                      {mistake.wrongCode}
+                                    </pre>
+                                  </div>
+                                  <div className="min-w-0 rounded-lg border border-emerald-200 bg-zinc-950 p-3">
+                                    <div className="mb-1 text-[11px] font-bold text-emerald-400">
+                                      BENAR
+                                    </div>
+                                    <pre className="overflow-x-auto font-mono text-[12.5px] text-emerald-200 sm:text-[13px]">
+                                      {mistake.rightCode}
+                                    </pre>
+                                  </div>
+                                </div>
+                                <p className="mt-2.5 text-xs leading-relaxed text-amber-950">
+                                  {mistake.explanation}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                   </section>
                 </div>
               )}
@@ -485,6 +503,7 @@ export default function App() {
               {activeTab === 'latihan' && (
                 <div key={`${activeModule.id}-drill`} className="animate-tab-enter">
                   <SyntaxDrill
+                    key={activeModule.id}
                     drills={activeModule.drills}
                     challenge={activeModule.challenge}
                   />

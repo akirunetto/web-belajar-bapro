@@ -151,12 +151,12 @@ export default function StringVisualizer() {
             <button
               type="button"
               onClick={() => {
-                setStr1('Apel');
-                setStr2('Jeruk');
+                setStr1('apel');
+                setStr2('jeruk');
               }}
               className="rounded-lg bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-200"
             >
-              &quot;Apel&quot; vs &quot;Jeruk&quot;
+              &quot;apel&quot; vs &quot;jeruk&quot;
             </button>
           </div>
         </div>
@@ -176,7 +176,7 @@ export default function StringVisualizer() {
           </div>
 
           <div className="flex justify-center sm:col-span-1 sm:pt-5">
-            <ArrowRightLeft className="h-5 w-5 text-zinc-400" aria-hidden="true" />
+            <ArrowRightLeft className="h-5 w-5 rotate-90 text-zinc-400 sm:rotate-0" aria-hidden="true" />
           </div>
 
           <div className="sm:col-span-5">

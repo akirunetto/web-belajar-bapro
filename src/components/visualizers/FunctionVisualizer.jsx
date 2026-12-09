@@ -196,7 +196,7 @@ export default function FunctionVisualizer() {
           >
             <div className="flex items-center gap-1.5 font-mono text-xs font-bold">
               <span>Salin nilai ({inputVal})</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 rotate-90 lg:rotate-0" aria-hidden="true" />
             </div>
             <span className="text-[10px]">Pass by Value</span>
           </div>
@@ -211,7 +211,7 @@ export default function FunctionVisualizer() {
             {mode === 'return' ? (
               <>
                 <div className="flex items-center gap-1.5 font-mono text-xs font-bold">
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <ArrowLeft className="h-4 w-4 rotate-90 lg:rotate-0" aria-hidden="true" />
                   <span>return {step >= 3 ? computedResult : '...'}</span>
                 </div>
                 <span className="text-[10px]">Nilai Kembalian</span>

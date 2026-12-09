@@ -176,9 +176,9 @@ export default function CodeTracer({ tracingCases }) {
       </div>
 
       {/* Main Tracing Split Grid */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: Code Viewer + Controls */}
-        <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-sm xl:col-span-7">
+        <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-950 shadow-sm lg:col-span-7">
           {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-900 px-4 py-3">
             <div className="flex items-center gap-2">
@@ -268,7 +268,7 @@ export default function CodeTracer({ tracingCases }) {
         </div>
 
         {/* Right: Variable Watch & Console Output */}
-        <div className="flex min-w-0 flex-col gap-5 xl:col-span-5">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
           {/* Variable Watch Table */}
           <div className="flex-1 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs">
             <div className="mb-3 flex items-center justify-between">

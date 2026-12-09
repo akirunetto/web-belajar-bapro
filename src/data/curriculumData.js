@@ -2,185 +2,257 @@ export const CURRICULUM_MODULES = [
   {
     id: 'array-2d',
     number: 1,
-    title: 'Array 2D (Matriks)',
+    title: 'Array Part 2 (Array 2D / Multidimensi)',
     shortTitle: 'Array 2D',
-    subtitle: 'Menyimpan data berbentuk tabel baris dan kolom menggunakan indeks ganda.',
+    subtitle:
+      'Menyimpan data berbentuk tabel (matriks) dengan baris (row) dan kolom (column) menggunakan nested loop.',
     iconName: 'Grid3x3',
     estimatedTime: '15 menit',
     conceptSummary: {
       overview:
-        'Bayangkan Array 1D seperti satu baris loker berjejer. Array 2D adalah lemari loker bertingkat yang punya Baris (horizontal) dan Kolom (vertikal), persis seperti tabel Excel atau matriks matematika.',
+        'Array 2D adalah array di dalam array yang direpresentasikan seperti tabel (matriks) dengan baris (row) dan kolom (column). Indeks selalu dimulai dari 0 dengan urutan akses wajib nama_array[indeks_baris][indeks_kolom], dan diproses menggunakan nested loop (outer loop i untuk baris, inner loop j untuk kolom).',
+      pythonNote:
+        'Catatan Python: Menggunakan list bersarang matriks = [[10, 20, 30], [40, 50, 60]] dan diakses via matriks[i][j].',
       keyPoints: [
         {
-          title: 'Deklarasi & Inisialisasi',
-          code: 'int nilai[2][3] = {\n  {80, 85, 90},\n  {75, 88, 92}\n};',
-          explanation: 'Angka pertama [2] adalah jumlah BARIS (indeks 0..1), angka kedua [3] adalah jumlah KOLOM (indeks 0..2).',
+          title: 'Deklarasi & Inisialisasi Matriks 2x3',
+          code: 'int matriks[2][3] = {\n    {10, 20, 30},\n    {40, 50, 60}\n};',
+          explanation:
+            'Angka pertama [2] adalah jumlah baris (indeks 0..1) dan angka kedua [3] adalah jumlah kolom (indeks 0..2).',
         },
         {
-          title: 'Nested Loop (Loop Bersarang)',
-          code: 'for (int i = 0; i < 2; i++) {\n  for (int j = 0; j < 3; j++) {\n    printf("%d ", nilai[i][j]);\n  }\n}',
-          explanation: 'Loop luar (i) memilih baris, lalu loop dalam (j) menyusuri semua kolom pada baris tersebut sampai selesai sebelum pindah ke baris berikutnya.',
+          title: 'Traversal Menggunakan Nested Loop',
+          code: 'for (int i = 0; i < 2; i++) {       // Loop baris\n    for (int j = 0; j < 3; j++) {   // Loop kolom\n        printf("%d ", matriks[i][j]);\n    }\n    printf("\\n");\n}',
+          explanation:
+            'Outer loop (i) memilih baris, inner loop (j) mencetak seluruh kolom di baris tersebut, lalu printf("\\n") pindah baris setelah inner loop selesai.',
         },
       ],
-      commonMistake: {
-        title: 'Tertukar antara baris & kolom atau akses di luar batas indeks',
-        wrongCode: 'int m[2][3];\nm[2][3] = 99; // SALAH! Indeks maks baris=1, kolom=2',
-        rightCode: 'int m[2][3];\nm[1][2] = 99; // BENAR! Indeks dimulai dari 0',
-        explanation: 'Jika ukuran array adalah [2][3], indeks baris yang sah hanya 0 dan 1, sedangkan indeks kolom hanya 0, 1, dan 2.',
-      },
+      functionBreakdown: [
+        {
+          signature: 'for (int i = 0; i < 2; i++) — Outer Loop (Baris)',
+          purpose:
+            'Menggerakkan indeks baris dari 0 hingga 1 (kurang dari jumlah baris). Setiap satu putaran outer loop akan menjalankan inner loop sampai tuntas.',
+          parameters: 'Inisialisasi i = 0, kondisi i < jumlah_baris, dan kenaikan i++.',
+          returnValue: 'Menghentikan traversal baris ketika i == 2.',
+          example: 'for (int i = 0; i < 2; i++) { /* proses baris ke-i */ }',
+        },
+        {
+          signature: 'for (int j = 0; j < 3; j++) — Inner Loop (Kolom)',
+          purpose:
+            'Menyusuri setiap kolom pada baris ke-i secara berurutan dari indeks 0 hingga 2.',
+          parameters: 'Inisialisasi j = 0, kondisi j < jumlah_kolom, dan kenaikan j++.',
+          returnValue: 'Selesai untuk baris i, lalu lanjut ke printf("\\n") di outer loop.',
+          example: 'printf("%d ", matriks[i][j]);',
+        },
+        {
+          signature: 'printf("%d ", matriks[i][j]) & printf("\\n")',
+          purpose:
+            'printf("%d ", ...) mencetak nilai integer pada baris i dan kolom j ke layar; printf("\\n") di luar inner loop membuat baris baru agar hasil rapi berbentuk tabel.',
+          parameters: 'Format "%d " dan nilai matriks[i][j].',
+          returnValue: 'int (jumlah karakter yang dicetak).',
+          example: 'Baris 0 mencetak "10 20 30 ", lalu "\\n" turun ke baris berikutnya.',
+        },
+      ],
+      commonMistakes: [
+        {
+          title: '1. Tertukar Urutan Indeks',
+          wrongCode: 'printf("%d", matriks[j][i]); // SALAH! Kolom ditaruh di depan',
+          rightCode: 'printf("%d", matriks[i][j]); // BENAR! [baris][kolom]',
+          explanation:
+            'Urutan akses di C wajib nama_array[indeks_baris][indeks_kolom], bukan [kolom][baris].',
+        },
+        {
+          title: '2. Out-of-Bounds Loop (<= bukan <)',
+          wrongCode: 'for (int i = 0; i <= 2; i++) // SALAH! Mengakses matriks[2] yang di luar batas',
+          rightCode: 'for (int i = 0; i < 2; i++)  // BENAR! Hanya indeks 0 dan 1',
+          explanation:
+            'Menulis i <= baris atau j <= kolom membaca memori di luar array (out-of-bounds).',
+        },
+        {
+          title: '3. Salah Meletakkan printf("\\n")',
+          wrongCode: 'for (int j = 0; j < 3; j++) {\n  printf("%d\\n", matriks[i][j]); // Tercetak ke bawah semua!\n}',
+          rightCode: 'for (int j = 0; j < 3; j++) {\n  printf("%d ", matriks[i][j]);\n}\nprintf("\\n"); // Di luar inner loop',
+          explanation:
+            'Meletakkan printf("\\n") di dalam inner loop membuat setiap angka turun ke baris baru, tidak membentuk grid tabel.',
+        },
+      ],
     },
     tracingCases: [
       {
         id: 'trace-array2d-1',
-        title: 'Menjumlahkan Elemen Diagonal Utama Matriks 3x3',
+        title: 'Traversal Matriks 2x3 & Posisi printf("\\n")',
         description:
-          'Amati bagaimana nested loop memeriksa syarat i == j untuk menjumlahkan elemen diagonal utama matriks.',
+          'Ikuti bagaimana outer loop (i) dan inner loop (j) mencetak matriks[2][3] menjadi tabel 2 baris x 3 kolom.',
         language: 'c',
-        question: 'Tebak berapa nilai akhir variabel total yang tercetak di Console Output!',
-        expectedOutput: 'Total diagonal: 15',
+        question: 'Tebak apa yang tercetak di Console Output baris per baris!',
+        expectedOutput: '10 20 30 | 40 50 60',
         logicSummary:
-          'Kondisi i == j hanya bernilai benar pada elemen mat[0][0] = 2, mat[1][1] = 5, dan mat[2][2] = 8. Sehingga total = 2 + 5 + 8 = 15.',
+          'Saat i = 0, inner loop mencetak 10 20 30 lalu printf("\\n") turun baris. Saat i = 1, inner loop mencetak 40 50 60 lalu turun baris.',
         lines: [
-          'int mat[3][3] = {{2, 1, 3}, {4, 5, 6}, {7, 9, 8}};',
-          'int total = 0;',
-          'for (int i = 0; i < 3; i++) {',
+          'int matriks[2][3] = {{10, 20, 30}, {40, 50, 60}};',
+          'for (int i = 0; i < 2; i++) {',
           '  for (int j = 0; j < 3; j++) {',
-          '    if (i == j) {',
-          '      total += mat[i][j];',
-          '    }',
+          '    printf("%d ", matriks[i][j]);',
           '  }',
+          '  printf("\\n");',
           '}',
-          'printf("Total diagonal: %d", total);',
         ],
         steps: [
           {
             line: 1,
             variables: [
-              { name: 'mat[0]', value: '{2, 1, 3}', type: 'int[3]', changed: true },
-              { name: 'mat[1]', value: '{4, 5, 6}', type: 'int[3]', changed: true },
-              { name: 'mat[2]', value: '{7, 9, 8}', type: 'int[3]', changed: true },
+              { name: 'matriks[0]', value: '{10, 20, 30}', type: 'int[3]', changed: true },
+              { name: 'matriks[1]', value: '{40, 50, 60}', type: 'int[3]', changed: true },
             ],
             output: [],
-            note: 'Matriks 3x3 diinisialisasi di memori dengan 3 baris dan 3 kolom.',
+            note: 'Matriks 2 baris x 3 kolom disiapkan di memori.',
+          },
+          {
+            line: 2,
+            variables: [{ name: 'i', value: '0', type: 'int', changed: true }],
+            output: [],
+            note: 'Outer loop dimulai: i = 0 (0 < 2 benar).',
+          },
+          {
+            line: 3,
+            variables: [
+              { name: 'i', value: '0', type: 'int' },
+              { name: 'j', value: '0', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'Inner loop: j = 0 (0 < 3 benar).',
+          },
+          {
+            line: 4,
+            variables: [
+              { name: 'i', value: '0', type: 'int' },
+              { name: 'j', value: '0', type: 'int' },
+            ],
+            output: ['10 '],
+            note: 'Mencetak matriks[0][0] yaitu 10.',
+          },
+          {
+            line: 4,
+            variables: [
+              { name: 'i', value: '0', type: 'int' },
+              { name: 'j', value: '1', type: 'int', changed: true },
+            ],
+            output: ['10 20 '],
+            note: 'j = 1 -> mencetak matriks[0][1] yaitu 20 pada baris yang sama.',
+          },
+          {
+            line: 4,
+            variables: [
+              { name: 'i', value: '0', type: 'int' },
+              { name: 'j', value: '2', type: 'int', changed: true },
+            ],
+            output: ['10 20 30 '],
+            note: 'j = 2 -> mencetak matriks[0][2] yaitu 30. Berikutnya j = 3 (3 < 3 salah), inner loop selesai.',
+          },
+          {
+            line: 6,
+            variables: [{ name: 'i', value: '0', type: 'int' }],
+            output: ['10 20 30 ', '(baris baru)'],
+            note: 'printf("\\n") di luar inner loop memindahkan kursor ke baris ke-2.',
+          },
+          {
+            line: 2,
+            variables: [{ name: 'i', value: '1', type: 'int', changed: true }],
+            output: ['10 20 30 '],
+            note: 'Outer loop naik: i = 1 (1 < 2 benar).',
+          },
+          {
+            line: 4,
+            variables: [
+              { name: 'i', value: '1', type: 'int' },
+              { name: 'j', value: '0..2', type: 'int', changed: true },
+            ],
+            output: ['10 20 30 ', '40 50 60 '],
+            note: 'Inner loop mencetak matriks[1][0], [1][1], [1][2] -> 40 50 60.',
+          },
+          {
+            line: 6,
+            variables: [{ name: 'i', value: '1', type: 'int' }],
+            output: ['10 20 30 ', '40 50 60 '],
+            note: 'printf("\\n") menutup baris ke-2, lalu i = 2 membuat outer loop berhenti.',
+          },
+        ],
+      },
+      {
+        id: 'trace-array2d-2',
+        title: 'Menjumlahkan Elemen Baris Tertentu pada Matriks',
+        description:
+          'Uji ketelitian indeks [baris][kolom] saat menjumlahkan seluruh kolom pada baris indeks 1.',
+        language: 'c',
+        question: 'Tebak berapa nilai akhir variabel total yang dicetak!',
+        expectedOutput: 'Total baris 1: 150',
+        logicSummary:
+          'Loop j berjalan dari 0..2 mengakses matriks[1][0] (40), matriks[1][1] (50), dan matriks[1][2] (60), sehingga total = 40 + 50 + 60 = 150.',
+        lines: [
+          'int matriks[2][3] = {{10, 20, 30}, {40, 50, 60}};',
+          'int total = 0;',
+          'for (int j = 0; j < 3; j++) {',
+          '  total += matriks[1][j];',
+          '}',
+          'printf("Total baris 1: %d", total);',
+        ],
+        steps: [
+          {
+            line: 1,
+            variables: [
+              { name: 'matriks[0]', value: '{10, 20, 30}', type: 'int[3]', changed: true },
+              { name: 'matriks[1]', value: '{40, 50, 60}', type: 'int[3]', changed: true },
+            ],
+            output: [],
+            note: 'Matriks 2x3 diinisialisasi.',
           },
           {
             line: 2,
             variables: [{ name: 'total', value: '0', type: 'int', changed: true }],
             output: [],
-            note: 'Variabel penampung total diinisialisasi ke 0.',
+            note: 'total diinisialisasi ke 0 agar tidak berisi nilai sampah.',
           },
           {
             line: 3,
             variables: [
-              { name: 'i', value: '0', type: 'int', changed: true },
-              { name: 'total', value: '0', type: 'int' },
-            ],
-            output: [],
-            note: 'Loop baris dimulai: i = 0 (0 < 3 benar).',
-          },
-          {
-            line: 4,
-            variables: [
-              { name: 'i', value: '0', type: 'int' },
               { name: 'j', value: '0', type: 'int', changed: true },
               { name: 'total', value: '0', type: 'int' },
             ],
             output: [],
-            note: 'Loop kolom dimulai: j = 0 (0 < 3 benar). Elemen aktif: mat[0][0] = 2.',
-          },
-          {
-            line: 5,
-            variables: [
-              { name: 'i', value: '0', type: 'int' },
-              { name: 'j', value: '0', type: 'int' },
-              { name: 'total', value: '0', type: 'int' },
-            ],
-            output: [],
-            note: 'Cek kondisi (i == j): 0 == 0 bernilai BENAR.',
-          },
-          {
-            line: 6,
-            variables: [
-              { name: 'i', value: '0', type: 'int' },
-              { name: 'j', value: '0', type: 'int' },
-              { name: 'total', value: '2', type: 'int', changed: true },
-            ],
-            output: [],
-            note: 'total = 0 + mat[0][0] (2) = 2.',
+            note: 'Loop kolom dimulai: j = 0 (0 < 3 benar).',
           },
           {
             line: 4,
             variables: [
-              { name: 'i', value: '0', type: 'int' },
+              { name: 'j', value: '0', type: 'int' },
+              { name: 'total', value: '40', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'total += matriks[1][0] (40) -> total menjadi 40.',
+          },
+          {
+            line: 4,
+            variables: [
               { name: 'j', value: '1', type: 'int', changed: true },
-              { name: 'total', value: '2', type: 'int' },
+              { name: 'total', value: '90', type: 'int', changed: true },
             ],
             output: [],
-            note: 'j naik menjadi 1. Cek i == j (0 == 1 salah), lanjut j = 2 (0 == 2 salah).',
+            note: 'j = 1 -> total += matriks[1][1] (50) -> total menjadi 90.',
           },
           {
-            line: 3,
+            line: 4,
             variables: [
-              { name: 'i', value: '1', type: 'int', changed: true },
-              { name: 'total', value: '2', type: 'int' },
-            ],
-            output: [],
-            note: 'Baris 0 selesai! Sekarang i naik menjadi 1 (1 < 3 benar).',
-          },
-          {
-            line: 5,
-            variables: [
-              { name: 'i', value: '1', type: 'int' },
-              { name: 'j', value: '1', type: 'int', changed: true },
-              { name: 'total', value: '2', type: 'int' },
-            ],
-            output: [],
-            note: 'Saat j = 0 (1 == 0 salah). Saat j = 1, kondisi (1 == 1) bernilai BENAR! Elemen: mat[1][1] = 5.',
-          },
-          {
-            line: 6,
-            variables: [
-              { name: 'i', value: '1', type: 'int' },
-              { name: 'j', value: '1', type: 'int' },
-              { name: 'total', value: '7', type: 'int', changed: true },
-            ],
-            output: [],
-            note: 'total = 2 + mat[1][1] (5) = 7. Saat j = 2, 1 == 2 salah.',
-          },
-          {
-            line: 3,
-            variables: [
-              { name: 'i', value: '2', type: 'int', changed: true },
-              { name: 'total', value: '7', type: 'int' },
-            ],
-            output: [],
-            note: 'Baris 1 selesai! Sekarang i naik menjadi 2 (2 < 3 benar).',
-          },
-          {
-            line: 5,
-            variables: [
-              { name: 'i', value: '2', type: 'int' },
               { name: 'j', value: '2', type: 'int', changed: true },
-              { name: 'total', value: '7', type: 'int' },
+              { name: 'total', value: '150', type: 'int', changed: true },
             ],
             output: [],
-            note: 'j=0 dan j=1 salah. Saat j = 2, kondisi (2 == 2) bernilai BENAR! Elemen: mat[2][2] = 8.',
+            note: 'j = 2 -> total += matriks[1][2] (60) -> total menjadi 150. Berikutnya j = 3 loop berhenti.',
           },
           {
             line: 6,
-            variables: [
-              { name: 'i', value: '2', type: 'int' },
-              { name: 'j', value: '2', type: 'int' },
-              { name: 'total', value: '15', type: 'int', changed: true },
-            ],
-            output: [],
-            note: 'total = 7 + mat[2][2] (8) = 15. Loop dalam dan loop luar selesai.',
-          },
-          {
-            line: 10,
-            variables: [{ name: 'total', value: '15', type: 'int' }],
-            output: ['Total diagonal: 15'],
-            note: 'Mencetak hasil akhir total diagonal ke layar.',
+            variables: [{ name: 'total', value: '150', type: 'int' }],
+            output: ['Total baris 1: 150'],
+            note: 'Mencetak hasil akhir total baris 1.',
           },
         ],
       },
@@ -190,19 +262,19 @@ export const CURRICULUM_MODULES = [
         id: 'drill-array2d-1',
         type: 'fill',
         levelLabel: 'Dasar',
-        title: 'Latihan 1: Mencetak Isi Matriks 2x3',
+        title: 'Mencetak Isi matriks[2][3] Membentuk Tabel',
         instruction:
-          'Lengkapi deklarasi indeks dan kondisi batas perulangan bersarang untuk mencetak seluruh elemen matriks 2 baris x 3 kolom.',
+          'Lengkapi batas kondisi loop dan pemanggilan printf("\\n") di posisi yang benar.',
         segments: [
-          { type: 'code', text: 'int tabel[2][3] = {{10, 20, 30}, {40, 50, 60}};\nfor (int i = 0; ' },
+          { type: 'code', text: 'int matriks[2][3] = {{10, 20, 30}, {40, 50, 60}};\nfor (int i = 0; ' },
           {
             type: 'blank',
             id: 'b1',
             answers: ['i < 2', 'i<2'],
             placeholder: 'batas baris',
             widthCh: 8,
-            hint: 'Matriks punya 2 baris (indeks 0 dan 1).',
-            explanation: 'Kondisi i < 2 membuat loop berjalan untuk i = 0 dan i = 1.',
+            hint: 'Matriks punya 2 baris (indeks 0 dan 1), gunakan < bukan <=.',
+            explanation: 'Kondisi i < 2 mencegah out-of-bounds karena indeks baris yang sah adalah 0 dan 1.',
           },
           { type: 'code', text: '; i++) {\n  for (int j = 0; ' },
           {
@@ -212,17 +284,17 @@ export const CURRICULUM_MODULES = [
             placeholder: 'batas kolom',
             widthCh: 8,
             hint: 'Matriks punya 3 kolom (indeks 0, 1, 2).',
-            explanation: 'Kondisi j < 3 membuat loop berjalan untuk kolom 0, 1, dan 2.',
+            explanation: 'Kondisi j < 3 membuat loop kolom berjalan untuk j = 0, 1, dan 2.',
           },
           { type: 'code', text: '; j++) {\n    printf("%d ", ' },
           {
             type: 'blank',
             id: 'b3',
-            answers: ['tabel[i][j]'],
+            answers: ['matriks[i][j]'],
             placeholder: 'akses elemen',
-            widthCh: 13,
-            hint: 'Gunakan variabel i untuk baris dan j untuk kolom.',
-            explanation: 'tabel[i][j] mengakses nilai pada baris ke-i dan kolom ke-j.',
+            widthCh: 15,
+            hint: 'Urutan wajib: nama_array[baris][kolom].',
+            explanation: 'matriks[i][j] mengakses baris ke-i dan kolom ke-j.',
           },
           { type: 'code', text: ');\n  }\n  printf("\\n");\n}' },
         ],
@@ -231,29 +303,29 @@ export const CURRICULUM_MODULES = [
         id: 'drill-array2d-2',
         type: 'fill',
         levelLabel: 'Menengah',
-        title: 'Latihan 2: Mengisi Input Matriks dengan scanf',
+        title: 'Mengisi Input Matriks 3x3 dengan scanf',
         instruction:
-          'Lengkapi format specifier dan operator alamat pada scanf agar input pengguna masuk ke posisi array 2D yang tepat.',
+          'Lengkapi format specifier dan alamat elemen untuk mengisi nilai 3 mata kuliah bagi 3 mahasiswa.',
         segments: [
-          { type: 'code', text: 'int nilai[3][2];\nfor (int r = 0; r < 3; r++) {\n  for (int c = 0; c < 2; c++) {\n    scanf("' },
+          { type: 'code', text: 'int nilai[3][3];\nfor (int i = 0; i < 3; i++) {\n  for (int j = 0; j < 3; j++) {\n    scanf("' },
           {
             type: 'blank',
             id: 'b1',
             answers: ['%d'],
             placeholder: 'format',
             widthCh: 5,
-            hint: 'Tipe datanya adalah int.',
-            explanation: '%d digunakan untuk membaca bilangan bulat (integer).',
+            hint: 'Tipe array adalah int.',
+            explanation: '%d digunakan untuk membaca bilangan bulat.',
           },
           { type: 'code', text: '", ' },
           {
             type: 'blank',
             id: 'b2',
-            answers: ['&nilai[r][c]'],
+            answers: ['&nilai[i][j]'],
             placeholder: 'alamat elemen',
             widthCh: 14,
-            hint: 'Jangan lupa tanda & sebelum nama array[r][c].',
-            explanation: 'scanf membutuhkan alamat memori elemen, sehingga ditulis &nilai[r][c].',
+            hint: 'Tambahkan tanda & di depan nilai[i][j].',
+            explanation: 'scanf membutuhkan alamat memori tempat angka disimpan (&nilai[i][j]).',
           },
           { type: 'code', text: ');\n  }\n}' },
         ],
@@ -261,156 +333,316 @@ export const CURRICULUM_MODULES = [
       {
         id: 'drill-array2d-3',
         type: 'mcq',
-        levelLabel: 'Tebak Output',
-        title: 'Latihan 3: Analisis Urutan Cetak Matriks',
-        instruction: 'Perhatikan urutan loop i dan j pada kode berikut, lalu pilih output yang tepat!',
-        code: 'int m[2][3] = {{1, 2, 3}, {4, 5, 6}};\nprintf("%d", m[1][0] + m[0][2]);',
+        levelLabel: 'Jebakan Umum',
+        title: 'Salah Menaruh printf("\\n") di Inner Loop',
+        instruction: 'Apa yang terjadi pada tampilan output kode di bawah ini?',
+        code: 'int m[2][2] = {{1, 2}, {3, 4}};\nfor (int i = 0; i < 2; i++) {\n  for (int j = 0; j < 2; j++) {\n    printf("%d\\n", m[i][j]);\n  }\n}',
         options: [
-          { id: 'a', label: '6 (karena 2 + 4)', isCorrect: false },
-          { id: 'b', label: '7 (karena 4 + 3)', isCorrect: true },
-          { id: 'c', label: '5 (karena 1 + 4)', isCorrect: false },
-          { id: 'd', label: 'Error out of bounds', isCorrect: false },
+          { text: 'Semua angka (1, 2, 3, 4) tercetak ke bawah satu per satu, tidak membentuk tabel 2x2', isCorrect: true },
+          { text: 'Angka tercetak menjadi tabel 2 baris x 2 kolom dengan rapi', isCorrect: false },
+          { text: 'Terjadi error kompilasi karena printf tidak boleh di dalam loop', isCorrect: false },
+          { text: 'Hanya mencetak angka 1 dan 3 saja', isCorrect: false },
         ],
         explanation:
-          'm[1][0] adalah baris indeks 1 kolom indeks 0 yaitu 4. m[0][2] adalah baris indeks 0 kolom indeks 2 yaitu 3. Jadi 4 + 3 = 7.',
+          'Karena \\n diletakkan di dalam inner loop, setiap satu elemen langsung ganti baris. Taruh printf("\\n"); di luar inner loop.',
+      },
+      {
+        id: 'drill-array2d-4',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Mengakses Indeks Out-of-Bounds',
+        instruction: 'Manakah baris kode yang menyebabkan akses di luar batas array int m[2][3];?',
+        code: 'int m[2][3] = {{10, 20, 30}, {40, 50, 60}};',
+        options: [
+          { text: 'for (int i = 0; i <= 2; i++) printf("%d", m[i][0]);', isCorrect: true },
+          { text: 'printf("%d", m[1][2]);', isCorrect: false },
+          { text: 'for (int j = 0; j < 3; j++) printf("%d", m[0][j]);', isCorrect: false },
+          { text: 'm[0][0] = 99;', isCorrect: false },
+        ],
+        explanation:
+          'Pada m[2][3], indeks baris hanya 0 dan 1. Memakai i <= 2 akan mengakses m[2][0] yang berada di luar batas array.',
+      },
+      {
+        id: 'drill-array2d-5',
+        type: 'fill',
+        levelLabel: 'Menengah',
+        title: 'Menghitung Rata-Rata Satu Mahasiswa (1 Baris)',
+        instruction: 'Lengkapi kode untuk menjumlahkan 3 nilai mata kuliah milik mahasiswa indeks ke-0.',
+        segments: [
+          { type: 'code', text: 'int nilai[2][3] = {{80, 90, 70}, {60, 75, 85}};\nint sum = 0;\nfor (int j = 0; j < 3; j++) {\n  sum += ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['nilai[0][j]'],
+            placeholder: 'elemen baris 0',
+            widthCh: 13,
+            hint: 'Baris tetap 0 (mahasiswa pertama), kolom mengikuti j.',
+            explanation: 'nilai[0][j] mengakses 80, 90, 70 sehingga sum = 240.',
+          },
+          { type: 'code', text: ';\n}\nfloat rata = (float)sum / 3;' },
+        ],
+      },
+      {
+        id: 'drill-array2d-6',
+        type: 'mcq',
+        levelLabel: 'Tebak Output',
+        title: 'Tertukar Baris & Kolom',
+        instruction: 'Berapa hasil dari ekspresi m[0][2] + m[1][1] pada matriks berikut?',
+        code: 'int m[2][3] = {\n  {10, 20, 30},\n  {40, 50, 60}\n};',
+        options: [
+          { text: '80 (karena 30 + 50)', isCorrect: true },
+          { text: '70 (karena 20 + 50)', isCorrect: false },
+          { text: '90 (karena 30 + 60)', isCorrect: false },
+          { text: '60 (karena 10 + 50)', isCorrect: false },
+        ],
+        explanation: 'm[0][2] adalah baris 0 kolom 2 (30), dan m[1][1] adalah baris 1 kolom 1 (50). 30 + 50 = 80.',
       },
     ],
     challenge: {
-      title: 'Proyek Mini Tahap 1: Matriks Nilai Mahasiswa',
+      title: 'Proyek Mini Tahap 1: Matriks Nilai 3 Mata Kuliah',
       scenario:
-        'Kita akan membangun proyek "Sistem Rekap Nilai Mahasiswa" secara bertahap dari Modul 1 hingga Modul 7. Di tahap pertama ini, simpan nilai Tugas, UTS, dan UAS untuk 3 mahasiswa dalam satu Array 2D berukuran 3x3.',
+        'Sesuai Studi Kasus Terpadu "Sistem Rekap Nilai Mahasiswa", langkah awal adalah menyiapkan Array 2D untuk menampung nilai 3 mata kuliah bagi beberapa mahasiswa (misal int nilai[3][3]).',
       checklist: [
-        'Buat array int nilai[3][3] di dalam fungsi main().',
-        'Gunakan nested loop (baris = mahasiswa 0..2, kolom = komponen 0..2) untuk meminta input dari pengguna.',
-        'Hitung rata-rata nilai tiap mahasiswa dan tampilkan dalam bentuk tabel rapi.',
+        'Deklarasikan array int nilai[3][3]; di dalam main().',
+        'Gunakan nested loop (i untuk mahasiswa 0..2, j untuk 3 mata kuliah 0..2) untuk membaca input nilai dengan scanf("%d", &nilai[i][j]).',
+        'Cetak tabel nilai dengan printf("\\n") di luar inner loop agar terbentuk tabel 3x3 yang rapi.',
       ],
       solutionCode: `#include <stdio.h>
 
 int main() {
     int nilai[3][3];
     for (int i = 0; i < 3; i++) {
-        printf("Masukkan nilai Tugas, UTS, UAS Mhs %d: ", i + 1);
+        printf("Input 3 nilai matkul Mhs %d: ", i + 1);
         for (int j = 0; j < 3; j++) {
             scanf("%d", &nilai[i][j]);
         }
     }
 
-    printf("\\n--- Rekap Rata-rata ---\\n");
+    printf("\\n=== Matriks Nilai ===\\n");
     for (int i = 0; i < 3; i++) {
-        int total = 0;
         for (int j = 0; j < 3; j++) {
-            total += nilai[i][j];
+            printf("%d\\t", nilai[i][j]);
         }
-        printf("Mahasiswa %d -> Rata-rata: %.2f\\n", i + 1, total / 3.0);
+        printf("\\n");
     }
     return 0;
 }`,
       solutionNotes:
-        'Perhatikan pembagian dengan 3.0 (bukan 3) agar hasilnya bertipe pecahan (floating-point) dan tidak terpotong menjadi integer.',
+        'Pastikan kondisi batas memakai < 3 (bukan <= 3) dan printf("\\n") berada di luar inner loop.',
     },
   },
   {
     id: 'string',
     number: 2,
-    title: 'String & <string.h>',
+    title: 'String & Manipulasi Teks',
     shortTitle: 'String C',
-    subtitle: 'Memahami array karakter, null terminator \\0, dan fungsi manipulasi teks standar.',
+    subtitle:
+      'Memahami array of char, null terminator \'\\0\', serta fungsi standar <string.h>.',
     iconName: 'Type',
     estimatedTime: '15 menit',
     conceptSummary: {
       overview:
-        'Berbeda dengan Python atau JavaScript, bahasa C tidak punya tipe data "string" bawaan. Di C, string sebenarnya adalah Array of char yang WAJIB diakhiri dengan karakter khusus \'\\0\' (null terminator) sebagai tanda berhenti.',
+        'Di Bahasa C tidak ada tipe data string primitif; string adalah array of char yang diakhiri karakter null terminator (\'\\0\'). Karena itu ukuran array char harus minimal jumlah karakter + 1, dan seluruh operasinya memakai library #include <string.h>.',
+      pythonNote:
+        'Catatan Python: String bersifat immutable, mendukung slicing s[0:4], len(s), .lower(), .upper(), dan perbandingan langsung pakai ==.',
       keyPoints: [
         {
-          title: 'Null Terminator (\\0)',
-          code: 'char nama[6] = "Budi"; // Indeks 0..3 huruf, [4] = \'\\0\'',
-          explanation: 'Kata "Budi" punya 4 huruf, tetapi butuh minimal ukuran 5 di memori karena ada 1 kotak tambahan untuk \'\\0\'.',
+          title: 'Deklarasi String & Ruang Null Terminator (\\0)',
+          code: 'char nama[20] = "Budi"; // Indeks 0..3 huruf, [4] = \'\\0\'\nchar salinan[20];',
+          explanation:
+            'Ukuran array char wajib minimal panjang kata + 1 untuk menampung \'\\0\' sebagai penanda akhir teks.',
         },
         {
-          title: 'Fungsi Penting <string.h>',
-          code: 'strlen(s);       // Panjang teks tanpa \\0\nstrcpy(dst, src); // Salin string\nstrcmp(a, b);     // 0 jika sama persis',
-          explanation: 'String di C TIDAK bisa dibandingkan dengan tanda == atau disalin dengan =. Gunakan strcmp() untuk membandingkan dan strcpy() untuk menyalin.',
+          title: '4 Fungsi Wajib <string.h>',
+          code: '#include <string.h>\nint panjang = strlen(nama);          // -> 4\nstrcpy(salinan, nama);               // -> "Budi"\nstrcat(salinan, " Santoso");         // -> "Budi Santoso"\nint hasil = strcmp("apel", "jeruk"); // 0 jika sama persis',
+          explanation:
+            'Gunakan strlen() untuk panjang, strcpy() untuk menyalin, strcat() untuk menggabung, dan strcmp() untuk membandingkan isi teks.',
         },
       ],
-      commonMistake: {
-        title: 'Membandingkan dua string memakai ==',
-        wrongCode: 'if (password == "1234") { ... } // SALAH! Ini membandingkan alamat memori',
-        rightCode: 'if (strcmp(password, "1234") == 0) { ... } // BENAR!',
-        explanation: 'Operator == hanya membandingkan alamat memori dua array, bukan isi hurufnya. strcmp() mengembalikan 0 apabila kedua string identik.',
-      },
+      functionBreakdown: [
+        {
+          signature: 'strlen(nama)',
+          purpose:
+            'Menghitung jumlah karakter di dalam string mulai dari indeks 0 hingga tepat sebelum karakter null terminator \'\\0\'.',
+          parameters: 'nama: array karakter yang diakhiri \'\\0\'.',
+          returnValue: 'Bilangan bulat panjang karakter (tanpa menghitung \'\\0\').',
+          example: 'strlen("Budi") -> menghasilkan 4.',
+        },
+        {
+          signature: 'strcpy(salinan, nama)',
+          purpose:
+            'Menyalin isi string sumber (nama) ke array tujuan (salinan). Wajib digunakan karena di C tidak boleh menulis salinan = "Andi"; setelah deklarasi.',
+          parameters: 'Argumen 1: array tujuan. Argumen 2: string sumber.',
+          returnValue: 'Pointer ke string tujuan (salinan).',
+          example: 'strcpy(salinan, "Andi"); // Mengisi salinan dengan "Andi"',
+        },
+        {
+          signature: 'strcat(salinan, " Santoso")',
+          purpose:
+            'Menyambungkan string tambahan tepat ke bagian belakang string tujuan (memastikan kapasitas array tujuan cukup besar).',
+          parameters: 'Argumen 1: string awal. Argumen 2: teks tambahan.',
+          returnValue: 'Pointer ke string hasil penggabungan.',
+          example: 'strcat(salinan, " Santoso"); // "Budi" menjadi "Budi Santoso"',
+        },
+        {
+          signature: 'strcmp(str1, str2)',
+          purpose:
+            'Membandingkan isi dua string secara leksikografis (kode ASCII). Menggantikan operator == yang hanya membandingkan alamat memori.',
+          parameters: 'str1 dan str2: dua string yang akan dibandingkan.',
+          returnValue: '0 jika sama persis; < 0 jika str1 lebih kecil; > 0 jika str1 lebih besar.',
+          example: 'if (strcmp(str1, str2) == 0) { printf("Sama"); }',
+        },
+      ],
+      commonMistakes: [
+        {
+          title: '1. Membandingkan String di C dengan ==',
+          wrongCode: 'if (str1 == str2) // SALAH! Membandingkan alamat memori, bukan isi teks',
+          rightCode: 'if (strcmp(str1, str2) == 0) // BENAR! Mengecek isi karakter',
+          explanation:
+            'Operator == hanya mengecek apakah alamat memori dua array sama. Gunakan strcmp(str1, str2) == 0.',
+        },
+        {
+          title: '2. Assign Ulang String dengan =',
+          wrongCode: 'char salinan[20];\nsalinan = "Andi"; // ERROR saat compile!',
+          rightCode: 'char salinan[20];\nstrcpy(salinan, "Andi"); // BENAR!',
+          explanation:
+            'Setelah deklarasi, mengisi atau mengganti isi array string wajib memakai strcpy().',
+        },
+        {
+          title: '3. Buffer Overflow / Lupa Ruang \\0',
+          wrongCode: 'char kata[5] = "Rakas"; // BAHAYA! 5 huruf butuh minimal [6]',
+          rightCode: 'char kata[6] = "Rakas"; // BENAR! 5 huruf + 1 ruang \\0',
+          explanation:
+            'Menyimpan kata 5 huruf ke char kata[5] tidak menyisakan tempat untuk \'\\0\'. Ukuran wajib minimal jumlah karakter + 1.',
+        },
+      ],
     },
     tracingCases: [
       {
         id: 'trace-string-1',
-        title: 'Mengukur Panjang & Membandingkan String dengan <string.h>',
+        title: 'Menyalin, Menggabung, dan Mengukur Panjang String',
         description:
-          'Ikuti bagaimana strcpy, strlen, dan strcmp bekerja langkah demi langkah pada array karakter.',
+          'Ikuti alur contoh resmi di materi: strcpy, strcat, dan strlen bekerja pada array nama dan salinan.',
         language: 'c',
-        question: 'Tebak output yang akan dicetak pada baris printf terakhir!',
-        expectedOutput: 'Panjang: 4 | Sama!',
+        question: 'Tebak nilai panjang dan teks akhir yang dicetak untuk salinan!',
+        expectedOutput: '4 | Budi Santoso',
         logicSummary:
-          'strcpy menyalin "Kode" ke kata2. strlen("Kode") bernilai 4 (tanpa \\0). Karena isi kata1 dan kata2 sama, strcmp mengembalikan 0 sehingga kondisi 0 == 0 benar.',
+          'strlen("Budi") bernilai 4. strcpy menyalin "Budi" ke salinan, lalu strcat menambahkan " Santoso" sehingga menjadi "Budi Santoso".',
         lines: [
-          'char kata1[10] = "Kode";',
-          'char kata2[10];',
-          'strcpy(kata2, kata1);',
-          'int pjg = strlen(kata2);',
-          'if (strcmp(kata1, kata2) == 0) {',
-          '  printf("Panjang: %d | Sama!", pjg);',
-          '} else {',
-          '  printf("Berbeda!");',
-          '}',
+          'char nama[20] = "Budi";',
+          'char salinan[20];',
+          'int panjang = strlen(nama);',
+          'strcpy(salinan, nama);',
+          'strcat(salinan, " Santoso");',
+          'printf("%d | %s", panjang, salinan);',
         ],
         steps: [
           {
             line: 1,
-            variables: [{ name: 'kata1', value: "{'K','o','d','e','\\0'}", type: 'char[10]', changed: true }],
+            variables: [{ name: 'nama', value: "{'B','u','d','i','\\0'}", type: 'char[20]', changed: true }],
             output: [],
-            note: 'kata1 menampung 4 huruf + 1 karakter null terminator \\0 di indeks ke-4.',
+            note: 'nama menampung "Budi" (4 huruf + \\0 di indeks ke-4).',
           },
           {
             line: 2,
             variables: [
-              { name: 'kata1', value: '"Kode"', type: 'char[10]' },
-              { name: 'kata2', value: '(belum diisi)', type: 'char[10]', changed: true },
+              { name: 'nama', value: '"Budi"', type: 'char[20]' },
+              { name: 'salinan', value: '(belum diisi)', type: 'char[20]', changed: true },
             ],
             output: [],
-            note: 'kata2 disiapkan sebagai array kosong berukuran 10 karakter.',
+            note: 'Array salinan berukuran 20 disiapkan di memori.',
           },
           {
             line: 3,
             variables: [
-              { name: 'kata1', value: '"Kode"', type: 'char[10]' },
-              { name: 'kata2', value: '"Kode"', type: 'char[10]', changed: true },
+              { name: 'nama', value: '"Budi"', type: 'char[20]' },
+              { name: 'panjang', value: '4', type: 'int', changed: true },
             ],
             output: [],
-            note: 'strcpy menyalin semua karakter dari kata1 beserta \\0 ke kata2.',
+            note: 'strlen(nama) menghitung huruf sebelum \\0 -> 4.',
           },
           {
             line: 4,
             variables: [
-              { name: 'kata1', value: '"Kode"', type: 'char[10]' },
-              { name: 'kata2', value: '"Kode"', type: 'char[10]' },
-              { name: 'pjg', value: '4', type: 'int', changed: true },
+              { name: 'salinan', value: '"Budi"', type: 'char[20]', changed: true },
+              { name: 'panjang', value: '4', type: 'int' },
             ],
             output: [],
-            note: 'strlen menghitung karakter sebelum \\0, yaitu K-o-d-e = 4.',
+            note: 'strcpy menyalin isi nama beserta \\0 ke array salinan.',
           },
           {
             line: 5,
             variables: [
-              { name: 'kata1', value: '"Kode"', type: 'char[10]' },
-              { name: 'kata2', value: '"Kode"', type: 'char[10]' },
-              { name: 'pjg', value: '4', type: 'int' },
+              { name: 'salinan', value: '"Budi Santoso"', type: 'char[20]', changed: true },
+              { name: 'panjang', value: '4', type: 'int' },
             ],
             output: [],
-            note: 'strcmp("Kode", "Kode") mengembalikan 0. Kondisi 0 == 0 bernilai BENAR.',
+            note: 'strcat menempelkan " Santoso" di belakang "Budi".',
           },
           {
             line: 6,
-            variables: [{ name: 'pjg', value: '4', type: 'int' }],
-            output: ['Panjang: 4 | Sama!'],
-            note: 'Masuk ke blok if dan mencetak output.',
+            variables: [
+              { name: 'salinan', value: '"Budi Santoso"', type: 'char[20]' },
+              { name: 'panjang', value: '4', type: 'int' },
+            ],
+            output: ['4 | Budi Santoso'],
+            note: 'Mencetak panjang (4) dan isi salinan ("Budi Santoso").',
+          },
+        ],
+      },
+      {
+        id: 'trace-string-2',
+        title: 'Membandingkan String: Jebakan == vs strcmp()',
+        description:
+          'Amati bagaimana strcmp() mengembalikan 0 saat dua string identik, dan nilai != 0 saat berbeda.',
+        language: 'c',
+        question: 'Tebak output yang dicetak ke Console Output!',
+        expectedOutput: 'Cocok! | Beda',
+        logicSummary:
+          'strcmp("apel", "apel") == 0 bernilai benar sehingga mencetak "Cocok!". Lalu strcmp("apel", "jeruk") < 0 (tidak sama dengan 0), mencetak "Beda".',
+        lines: [
+          'char a[10] = "apel";',
+          'char b[10] = "apel";',
+          'if (strcmp(a, b) == 0) printf("Cocok! | ");',
+          'if (strcmp(a, "jeruk") == 0) printf("Sama");',
+          'else printf("Beda");',
+        ],
+        steps: [
+          {
+            line: 1,
+            variables: [{ name: 'a', value: '"apel"', type: 'char[10]', changed: true }],
+            output: [],
+            note: 'Array a diisi "apel".',
+          },
+          {
+            line: 2,
+            variables: [
+              { name: 'a', value: '"apel"', type: 'char[10]' },
+              { name: 'b', value: '"apel"', type: 'char[10]', changed: true },
+            ],
+            output: [],
+            note: 'Array b diisi "apel" di lokasi memori terpisah dari a.',
+          },
+          {
+            line: 3,
+            variables: [
+              { name: 'a', value: '"apel"', type: 'char[10]' },
+              { name: 'b', value: '"apel"', type: 'char[10]' },
+            ],
+            output: ['Cocok! | '],
+            note: 'strcmp(a, b) membandingkan isi huruf dan menghasilkan 0 (sama persis).',
+          },
+          {
+            line: 4,
+            variables: [{ name: 'hasil_cmp', value: '< 0 (\'a\' < \'j\')', type: 'int', changed: true }],
+            output: ['Cocok! | '],
+            note: 'strcmp("apel", "jeruk") tidak bernilai 0, sehingga kondisi if salah.',
+          },
+          {
+            line: 5,
+            variables: [],
+            output: ['Cocok! | Beda'],
+            note: 'Masuk ke cabang else dan mencetak "Beda".',
           },
         ],
       },
@@ -420,60 +652,60 @@ int main() {
         id: 'drill-string-1',
         type: 'fill',
         levelLabel: 'Dasar',
-        title: 'Latihan 1: Header & Perbandingan Password',
+        title: 'Header & Perbandingan String dengan strcmp',
         instruction:
-          'Lengkapi header dan pemanggilan fungsi untuk mengecek kecocokan input kata sandi.',
+          'Lengkapi header dan fungsi pembanding agar kode memeriksa apakah input nama sama dengan "Raka".',
         segments: [
           { type: 'code', text: '#include <stdio.h>\n#include <' },
           {
             type: 'blank',
             id: 'b1',
             answers: ['string.h'],
-            placeholder: 'header',
+            placeholder: 'header string',
             widthCh: 10,
-            hint: 'Library standar untuk manipulasi string di C.',
-            explanation: '<string.h> menyediakan fungsi strlen, strcpy, strcmp, dan strcat.',
+            hint: 'Library C untuk fungsi string.',
+            explanation: '<string.h> wajib disertakan agar strlen, strcpy, strcat, dan strcmp dikenali.',
           },
-          { type: 'code', text: '>\n\nint main() {\n  char pass[20] = "uas2026";\n  if (' },
+          { type: 'code', text: '>\n\nint main() {\n  char nama[20] = "Raka";\n  if (' },
           {
             type: 'blank',
             id: 'b2',
-            answers: ['strcmp(pass, "uas2026") == 0', 'strcmp(pass,"uas2026")==0', 'strcmp(pass, "uas2026")==0'],
-            placeholder: 'cek kesamaan string',
-            widthCh: 28,
-            hint: 'Gunakan strcmp(pass, "uas2026") lalu cek apakah hasilnya == 0.',
-            explanation: 'strcmp mengembalikan 0 ketika kedua string memiliki isi karakter yang sama persis.',
+            answers: ['strcmp(nama, "Raka") == 0', 'strcmp(nama,"Raka")==0'],
+            placeholder: 'bandingkan dengan Raka',
+            widthCh: 25,
+            hint: 'Gunakan strcmp(nama, "Raka") == 0.',
+            explanation: 'Di C tidak boleh memakai == untuk string; strcmp mengembalikan 0 jika sama.',
           },
-          { type: 'code', text: ') {\n    printf("Akses Diterima\\n");\n  }\n  return 0;\n}' },
+          { type: 'code', text: ') {\n    printf("Ditemukan!\\n");\n  }\n  return 0;\n}' },
         ],
       },
       {
         id: 'drill-string-2',
         type: 'fill',
         levelLabel: 'Menengah',
-        title: 'Latihan 2: Menyalin String ke Variabel Baru',
+        title: 'Menyalin & Menggabungkan String',
         instruction:
-          'Lengkapi fungsi untuk menyalin teks dari sumber ke tujuan dan mengetahui panjangnya.',
+          'Lengkapi pemanggilan fungsi untuk menyalin "Budi" lalu menggabungkannya dengan " Santoso".',
         segments: [
-          { type: 'code', text: 'char asal[] = "Algoritma";\nchar tujuan[20];\n' },
+          { type: 'code', text: 'char nama[20] = "Budi";\nchar salinan[20];\n' },
           {
             type: 'blank',
             id: 'b1',
-            answers: ['strcpy(tujuan, asal)', 'strcpy(tujuan,asal)'],
-            placeholder: 'salin string',
-            widthCh: 22,
-            hint: 'Urutan argumen: (tujuan, sumber).',
-            explanation: 'strcpy(tujuan, asal) menyalin isi asal ke array tujuan.',
+            answers: ['strcpy(salinan, nama)', 'strcpy(salinan,nama)'],
+            placeholder: 'salin nama ke salinan',
+            widthCh: 23,
+            hint: 'Gunakan strcpy(tujuan, sumber).',
+            explanation: 'strcpy(salinan, nama) menyalin "Budi" ke salinan.',
           },
-          { type: 'code', text: ';\nint panjang = ' },
+          { type: 'code', text: ';\n' },
           {
             type: 'blank',
             id: 'b2',
-            answers: ['strlen(tujuan)', 'strlen(asal)'],
-            placeholder: 'hitung panjang',
-            widthCh: 16,
-            hint: 'Fungsi untuk menghitung panjang string.',
-            explanation: 'strlen() menghitung jumlah karakter sebelum \\0.',
+            answers: ['strcat(salinan, " Santoso")', 'strcat(salinan," Santoso")'],
+            placeholder: 'gabungkan " Santoso"',
+            widthCh: 28,
+            hint: 'Gunakan strcat(salinan, " Santoso").',
+            explanation: 'strcat menambahkan " Santoso" di belakang "Budi".',
           },
           { type: 'code', text: ';' },
         ],
@@ -481,179 +713,314 @@ int main() {
       {
         id: 'drill-string-3',
         type: 'mcq',
-        levelLabel: 'Bug Hunter',
-        title: 'Latihan 3: Mengapa Program Ini Berbahaya?',
-        instruction: 'Temukan masalah pada kode deklarasi string di bawah ini!',
-        code: 'char kota[5] = "Medan";\nprintf("%s", kota);',
+        levelLabel: 'Jebakan Umum',
+        title: 'Mengapa salinan = "Andi" Error?',
+        instruction: 'Temukan alasan error kompilasi pada baris kedua berikut!',
+        code: 'char salinan[20];\nsalinan = "Andi";',
         options: [
-          { id: 'a', label: 'Kurang header <math.h>', isCorrect: false },
-          { id: 'b', label: 'Ukuran 5 tidak cukup untuk menyimpan \\0 (butuh minimal 6)', isCorrect: true },
-          { id: 'c', label: 'Format %s seharusnya %c', isCorrect: false },
-          { id: 'd', label: 'String tidak boleh memakai huruf kapital', isCorrect: false },
+          { text: 'Array char tidak bisa di-assign ulang dengan = setelah deklarasi; wajib pakai strcpy(salinan, "Andi")', isCorrect: true },
+          { text: 'Ukuran array 20 terlalu besar untuk kata "Andi"', isCorrect: false },
+          { text: 'Harus memakai tanda petik tunggal \'Andi\'', isCorrect: false },
+          { text: 'Kurang deklarasi tipe int di depan salinan', isCorrect: false },
+        ],
+        explanation: 'Di C, mengisi teks ke variabel string setelah deklarasi wajib menggunakan strcpy().',
+      },
+      {
+        id: 'drill-string-4',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Ukuran Array Minimal untuk Null Terminator',
+        instruction: 'Jika ingin menyimpan kata "Lulus" (5 huruf), berapakah ukuran array char minimal yang aman?',
+        code: 'char status[ ??? ] = "Lulus";',
+        options: [
+          { text: '6 (5 huruf + 1 ruang wajib untuk \'\\0\')', isCorrect: true },
+          { text: '5 (sama persis dengan jumlah huruf)', isCorrect: false },
+          { text: '4 (indeks dimulai dari 0)', isCorrect: false },
+          { text: '10 (aturan standar C)', isCorrect: false },
+        ],
+        explanation: 'Ukuran array char harus minimal jumlah karakter + 1 untuk menampung karakter \'\\0\'.',
+      },
+      {
+        id: 'drill-string-5',
+        type: 'mcq',
+        levelLabel: 'Tebak Output',
+        title: 'Perbandingan strlen() dan sizeof()',
+        instruction: 'Berapa dua angka yang dicetak ke layar oleh kode berikut?',
+        code: 'char s[15] = "C";\nprintf("%d %d", (int)strlen(s), (int)sizeof(s));',
+        options: [
+          { text: '1 15', isCorrect: true },
+          { text: '2 15', isCorrect: false },
+          { text: '1 2', isCorrect: false },
+          { text: '15 15', isCorrect: false },
         ],
         explanation:
-          '"Medan" memiliki 5 huruf (M-e-d-a-n) ditambah 1 karakter null terminator \\0, sehingga butuh minimal char kota[6]. Tanpa \\0, printf("%s") bisa membaca memori sampah.',
+          'strlen(s) menghitung jumlah huruf aktif sebelum \\0 yaitu 1, sedangkan sizeof(s) menghitung kapasitas total array yaitu 15 byte.',
+      },
+      {
+        id: 'drill-string-6',
+        type: 'fill',
+        levelLabel: 'Dasar',
+        title: 'Mengukur Panjang String dengan strlen()',
+        instruction: 'Lengkapi fungsi untuk menyimpan panjang teks "Budi" ke variabel panjang.',
+        segments: [
+          { type: 'code', text: 'char nama[20] = "Budi";\nint panjang = ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['strlen(nama)'],
+            placeholder: 'hitung panjang',
+            widthCh: 14,
+            hint: 'Gunakan strlen().',
+            explanation: 'strlen(nama) mengembalikan 4 (jumlah karakter tanpa \'\\0\').',
+          },
+          { type: 'code', text: ';' },
+        ],
       },
     ],
     challenge: {
-      title: 'Proyek Mini Tahap 2: Menyimpan Daftar Nama Mahasiswa',
+      title: 'Proyek Mini Tahap 2: Pencarian & Status String Mahasiswa',
       scenario:
-        'Sekarang sistem rekap tidak hanya menyimpan angka, tetapi juga nama masing-masing mahasiswa serta status kelulusan ("LULUS" / "REMIDI") berbasis string.',
+        'Pada "Sistem Rekap Nilai Mahasiswa", library <string.h> digunakan untuk menyalin status kelulusan (strcpy) dan mencari nama mahasiswa di daftar (strcmp).',
       checklist: [
-        'Buat array string 2D: char nama[3][30]; untuk menampung 3 nama mahasiswa (maks 29 huruf).',
-        'Baca nama menggunakan fgets() atau scanf(" %[^\\n]", nama[i]) agar nama dengan spasi terbaca.',
-        'Gunakan strcpy() untuk mengisi variabel status menjadi "LULUS" jika rata-rata >= 60, atau "REMIDI" jika < 60.',
+        'Sertakan #include <string.h> di baris paling atas program.',
+        'Gunakan strcpy(status, "LULUS") atau strcpy(status, "REMIDI") berdasarkan nilai rata-rata (>= 60).',
+        'Implementasikan pencarian nama memakai strcmp(daftar[i], namaCari) == 0.',
       ],
       solutionCode: `#include <stdio.h>
 #include <string.h>
 
 int main() {
-    char nama[3][30];
-    char status[3][10];
-    float rata[3];
+    char daftar[3][50] = {"Raka", "Budi", "Sinta"};
+    char cari[50] = "Budi";
+    int ketemu = 0;
 
     for (int i = 0; i < 3; i++) {
-        printf("Nama Mahasiswa %d: ", i + 1);
-        scanf(" %[^\\n]", nama[i]);
-        printf("Nilai rata-rata %s: ", nama[i]);
-        scanf("%f", &rata[i]);
-
-        if (rata[i] >= 60.0) {
-            strcpy(status[i], "LULUS");
-        } else {
-            strcpy(status[i], "REMIDI");
+        if (strcmp(daftar[i], cari) == 0) {
+            printf("Mahasiswa %s ditemukan di indeks %d!\\n", daftar[i], i);
+            ketemu = 1;
         }
     }
-
-    printf("\\n=== Daftar Status ===\\n");
-    for (int i = 0; i < 3; i++) {
-        printf("%-20s | %.2f | %s\\n", nama[i], rata[i], status[i]);
-    }
+    if (!ketemu) printf("Tidak ditemukan.\\n");
     return 0;
 }`,
       solutionNotes:
-        'Spasi sebelum %[^\\n] di scanf sangat penting untuk membuang sisa karakter Enter (\\n) dari input sebelumnya.',
+        'Jangan lupa #include <string.h> dan pastikan ukuran array nama cukup besar (misal [50]) agar menampung nama lengkap + \'\\0\'.',
     },
   },
   {
     id: 'function',
     number: 3,
-    title: 'Function & Scope',
+    title: 'Function (Modularitas & Scope)',
     shortTitle: 'Function & Scope',
-    subtitle: 'Memecah program besar menjadi fungsi kecil, pass by value, dan ruang lingkup variabel.',
+    subtitle:
+      'Memecah program besar menjadi fungsi void / return-value, parameter vs argumen, dan scope variabel.',
     iconName: 'Workflow',
     estimatedTime: '15 menit',
     conceptSummary: {
       overview:
-        'Function (fungsi) ibarat mesin pembuat jus: kita masukkan bahan (parameter), mesin memprosesnya di ruang tertutup (local scope), lalu mengeluarkan hasil (return value). Fungsi tanpa nilai kembalian memakai tipe void.',
+        'Function memecah program besar menjadi blok kecil yang reusable. Fungsi void hanya menjalankan aksi tanpa return, sedangkan fungsi bernilai kembalian (seperti float/int) mengolah data dan mengirim hasil via return. Variabel di dalam {} bersifat lokal (local scope).',
       keyPoints: [
         {
-          title: 'Fungsi dengan Return Value vs Void',
-          code: 'int tambah(int a, int b) { return a + b; }\nvoid sapa() { printf("Halo!"); }',
-          explanation: 'Fungsi bertipe int wajib mengembalikan nilai dengan return. Fungsi void hanya menjalankan aksi tanpa mengembalikan nilai.',
+          title: 'Function Prototype & Pemanggilan di main()',
+          code: 'float hitungRata(int total, int jumlah);\nvoid cetakGaris();\n\nint main() {\n    cetakGaris();\n    float rata = hitungRata(240, 3); // 240 dan 3 adalah argumen\n    printf("Rata-rata: %.2f\\n", rata);\n    return 0;\n}',
+          explanation:
+            'Deklarasikan prototipe fungsi di atas main() apabila definisi lengkap fungsinya ditulis di bawah main().',
         },
         {
-          title: 'Pass by Value & Local Scope',
-          code: 'void ubah(int x) { x = 99; } // Hanya mengubah salinan x',
-          explanation: 'Secara default, parameter di C dikirim dengan cara disalin (pass by value). Perubahan variabel di dalam fungsi tidak mengubah variabel asli di main().',
+          title: 'Definisi Void vs Return-Value Function',
+          code: 'void cetakGaris() {\n    printf("====================\\n");\n}\n\nfloat hitungRata(int total, int jumlah) {\n    return (float)total / jumlah;\n}',
+          explanation:
+            'total dan jumlah adalah parameter. (float)total memastikan pembagian menghasilkan angka desimal, bukan integer yang terpotong.',
         },
       ],
-      commonMistake: {
-        title: 'Mengira perubahan parameter di fungsi otomatis mengubah variabel di main()',
-        wrongCode: 'void naikkan(int skor) { skor += 10; }\n// Di main: naikkan(nilai); -> nilai tetap sama!',
-        rightCode: 'int naikkan(int skor) { return skor + 10; }\n// Di main: nilai = naikkan(nilai);',
-        explanation: 'Karena variabel lokal hanya hidup selama fungsi berjalan dan menerima salinan nilai, simpan hasil return ke variabel di main() atau gunakan pointer.',
-      },
+      functionBreakdown: [
+        {
+          signature: 'float hitungRata(int total, int jumlah); — Prototype',
+          purpose:
+            'Memberitahu compiler di bagian atas file mengenai nama, tipe return, dan tipe parameter fungsi yang definisinya diletakkan di bawah main().',
+          parameters: 'Daftar tipe parameter fungsi (diakhiri tanda titik koma ;).',
+          returnValue: 'Mencegah error/warning "implicit declaration" saat main() memanggil fungsi.',
+          example: 'float hitungRata(int total, int jumlah);',
+        },
+        {
+          signature: 'void cetakGaris()',
+          purpose:
+            'Fungsi bertipe void yang hanya menjalankan tugas mencetak garis pembatas ke layar tanpa mengembalikan nilai.',
+          parameters: 'Kosong () berarti tidak memerlukan data masukan.',
+          returnValue: 'Tidak ada (void). Tidak boleh ditulis int x = cetakGaris();.',
+          example: 'cetakGaris(); // Mencetak "===================="',
+        },
+        {
+          signature: 'float hitungRata(int total, int jumlah)',
+          purpose:
+            'Menerima argumen 240 dan 3 (pass by value), lalu mengembalikan hasil pembagian pecahan menggunakan kata kunci return.',
+          parameters: 'total (int) dan jumlah (int): parameter lokal yang menerima salinan argumen.',
+          returnValue: 'float ((float)total / jumlah).',
+          example: 'float rata = hitungRata(240, 3); // rata bernilai 80.00',
+        },
+      ],
+      commonMistakes: [
+        {
+          title: '1. Lupa Function Prototype',
+          wrongCode: 'int main() { cetakGaris(); }\nvoid cetakGaris() { ... } // Compiler belum kenal cetakGaris!',
+          rightCode: 'void cetakGaris(); // Prototype di atas main()\nint main() { cetakGaris(); }\nvoid cetakGaris() { ... }',
+          explanation:
+            'Jika definisi fungsi berada di bawah main(), wajib tulis function prototype-nya di atas main().',
+        },
+        {
+          title: '2. Menyimpan Hasil Fungsi void ke Variabel',
+          wrongCode: 'int x = cetakGaris(); // ERROR! Fungsi void tidak punya return value',
+          rightCode: 'cetakGaris();         // BENAR! Panggil berdiri sendiri',
+          explanation:
+            'Fungsi void hanya menjalankan perintah (seperti printf), bukan menghasilkan nilai untuk disimpan ke variabel.',
+        },
+        {
+          title: '3. Efek Pass-by-Value',
+          wrongCode: 'void naik(int x) { x += 10; }\n// Di main: naik(nilai); -> nilai di main() tetap!',
+          rightCode: 'int naik(int x) { return x + 10; }\n// Di main: nilai = naik(nilai);',
+          explanation:
+            'Mengubah parameter biasa di dalam fungsi hanya mengubah salinan lokal, tidak mengubah variabel asli di main().',
+        },
+      ],
     },
     tracingCases: [
       {
         id: 'trace-function-1',
-        title: 'Pass by Value & Nilai Kembalian (Return)',
+        title: 'Alur Prototype, cetakGaris(), & hitungRata(240, 3)',
         description:
-          'Perhatikan perbedaan antara variabel x di main() dan salinannya di dalam fungsi hitung().',
+          'Telusuri urutan eksekusi dari main() melompat ke fungsi void lalu ke fungsi return-value.',
         language: 'c',
-        question: 'Tebak berapa nilai x dan hasil yang akan dicetak di akhir main()!',
-        expectedOutput: 'x = 5, hasil = 15',
+        question: 'Tebak output lengkap yang dicetak ke Console Output!',
+        expectedOutput: 'Rata-rata: 80.00',
         logicSummary:
-          'Fungsi hitung menerima salinan x (yaitu 5) ke parameter n. Di dalam hitung(), n diubah menjadi 15 lalu dikembalikan ke variabel hasil. Nilai x asli di main() tetap 5.',
+          'cetakGaris() mencetak garis pemisah, lalu hitungRata(240, 3) menghitung (float)240 / 3 = 80.00 dan mengembalikannya ke variabel rata.',
         lines: [
-          'int hitung(int n) {',
-          '  n = n * 3;',
-          '  return n;',
+          'float hitungRata(int total, int jumlah);',
+          'void cetakGaris() { printf("====================\\n"); }',
+          'int main() {',
+          '  cetakGaris();',
+          '  float rata = hitungRata(240, 3);',
+          '  printf("Rata-rata: %.2f", rata);',
+          '  return 0;',
+          '}',
+          'float hitungRata(int total, int jumlah) {',
+          '  return (float)total / jumlah;',
+          '}',
+        ],
+        steps: [
+          {
+            line: 1,
+            variables: [{ name: 'Prototype', value: 'hitungRata dikenal', type: 'deklarasi', changed: true }],
+            output: [],
+            note: 'Compiler mengenali prototipe fungsi hitungRata sebelum masuk main().',
+          },
+          {
+            line: 3,
+            variables: [],
+            output: [],
+            note: 'Eksekusi program selalu dimulai dari fungsi main().',
+          },
+          {
+            line: 4,
+            variables: [],
+            output: ['===================='],
+            note: 'Memanggil fungsi void cetakGaris(), mencetak garis lalu kembali ke main().',
+          },
+          {
+            line: 5,
+            variables: [{ name: 'rata', value: '(menunggu return)', type: 'float', changed: true }],
+            output: ['===================='],
+            note: 'Memanggil hitungRata(240, 3): 240 disalin ke total, 3 disalin ke jumlah.',
+          },
+          {
+            line: 9,
+            variables: [
+              { name: 'hitungRata::total', value: '240', type: 'int', changed: true },
+              { name: 'hitungRata::jumlah', value: '3', type: 'int', changed: true },
+            ],
+            output: ['===================='],
+            note: 'Masuk ke definisi hitungRata di bawah main().',
+          },
+          {
+            line: 10,
+            variables: [
+              { name: 'hitungRata::total', value: '240', type: 'int' },
+              { name: 'hitungRata::jumlah', value: '3', type: 'int' },
+            ],
+            output: ['===================='],
+            note: '(float)240 / 3 menghasilkan 80.00 dan dikirim kembali ke main().',
+          },
+          {
+            line: 5,
+            variables: [{ name: 'main::rata', value: '80.00', type: 'float', changed: true }],
+            output: ['===================='],
+            note: 'Nilai kembalian 80.00 disimpan ke variabel rata di main().',
+          },
+          {
+            line: 6,
+            variables: [{ name: 'main::rata', value: '80.00', type: 'float' }],
+            output: ['====================', 'Rata-rata: 80.00'],
+            note: 'Mencetak Rata-rata: 80.00 ke layar.',
+          },
+        ],
+      },
+      {
+        id: 'trace-function-2',
+        title: 'Jebakan Pass-by-Value & Local Scope',
+        description:
+          'Lihat mengapa mengubah parameter x di dalam fungsi tambah() tidak memengaruhi variabel x di main().',
+        language: 'c',
+        question: 'Tebak berapa nilai x yang dicetak di akhir main()!',
+        expectedOutput: 'x di main = 50',
+        logicSummary:
+          'Variabel x di fungsi tambah() hanya menerima salinan nilai 50. Saat ditambah 20 menjadi 70, itu hanya terjadi pada scope lokal tambah(). Nilai x asli di main() tetap 50.',
+        lines: [
+          'void tambah(int x) {',
+          '  x = x + 20;',
           '}',
           'int main() {',
-          '  int x = 5;',
-          '  int hasil = hitung(x);',
-          '  printf("x = %d, hasil = %d", x, hasil);',
+          '  int x = 50;',
+          '  tambah(x);',
+          '  printf("x di main = %d", x);',
           '  return 0;',
           '}',
         ],
         steps: [
           {
-            line: 5,
+            line: 4,
             variables: [],
             output: [],
-            note: 'Eksekusi program C selalu dimulai dari fungsi main().',
+            note: 'Program dimulai dari main().',
           },
           {
-            line: 6,
-            variables: [{ name: 'main::x', value: '5', type: 'int', changed: true }],
+            line: 5,
+            variables: [{ name: 'main::x', value: '50', type: 'int', changed: true }],
             output: [],
-            note: 'Variabel lokal x di main() bernilai 5.',
-          },
-          {
-            line: 7,
-            variables: [
-              { name: 'main::x', value: '5', type: 'int' },
-              { name: 'main::hasil', value: '(menunggu return)', type: 'int', changed: true },
-            ],
-            output: [],
-            note: 'Memanggil hitung(x). Nilai 5 disalin ke parameter fungsi hitung.',
+            note: 'Variabel lokal x di main() bernilai 50.',
           },
           {
             line: 1,
             variables: [
-              { name: 'main::x', value: '5', type: 'int' },
-              { name: 'hitung::n', value: '5', type: 'int', changed: true },
+              { name: 'main::x', value: '50', type: 'int' },
+              { name: 'tambah::x', value: '50', type: 'int', changed: true },
             ],
             output: [],
-            note: 'Masuk ke scope fungsi hitung(). Parameter n menerima salinan nilai 5.',
+            note: 'tambah(x) menyalin angka 50 ke parameter lokal tambah::x.',
           },
           {
             line: 2,
             variables: [
-              { name: 'main::x', value: '5', type: 'int' },
-              { name: 'hitung::n', value: '15', type: 'int', changed: true },
+              { name: 'main::x', value: '50', type: 'int' },
+              { name: 'tambah::x', value: '70', type: 'int', changed: true },
             ],
             output: [],
-            note: 'n diubah menjadi 5 * 3 = 15. Perhatikan main::x tetap 5!',
-          },
-          {
-            line: 3,
-            variables: [
-              { name: 'main::x', value: '5', type: 'int' },
-              { name: 'hitung::n', value: '15', type: 'int' },
-            ],
-            output: [],
-            note: 'return 15 mengirim nilai 15 kembali ke pemanggil di main(), lalu scope hitung() dihapus.',
+            note: 'tambah::x menjadi 70, tetapi main::x tidak ikut berubah!',
           },
           {
             line: 7,
-            variables: [
-              { name: 'main::x', value: '5', type: 'int' },
-              { name: 'main::hasil', value: '15', type: 'int', changed: true },
-            ],
-            output: [],
-            note: 'Nilai kembalian 15 disimpan ke variabel hasil.',
-          },
-          {
-            line: 8,
-            variables: [
-              { name: 'main::x', value: '5', type: 'int' },
-              { name: 'main::hasil', value: '15', type: 'int' },
-            ],
-            output: ['x = 5, hasil = 15'],
-            note: 'Mencetak nilai x yang tetap 5 dan hasil yang bernilai 15.',
+            variables: [{ name: 'main::x', value: '50', type: 'int' }],
+            output: ['x di main = 50'],
+            note: 'Scope tambah() telah hilang. main() mencetak x miliknya sendiri yaitu 50.',
           },
         ],
       },
@@ -663,40 +1030,40 @@ int main() {
         id: 'drill-function-1',
         type: 'fill',
         levelLabel: 'Dasar',
-        title: 'Latihan 1: Membuat Fungsi Penentu Grade Huruf',
+        title: 'Menulis Function Prototype & Return Pecahan',
         instruction:
-          'Lengkapi tipe pengembalian fungsi dan kata kunci return untuk fungsi penentu grade.',
+          'Lengkapi prototipe di atas main() dan casting (float) agar pembagian akurat.',
         segments: [
-          { type: 'code', text: '' },
+          { type: 'code', text: '// Function prototype\n' },
           {
             type: 'blank',
             id: 'b1',
-            answers: ['char'],
-            placeholder: 'tipe return',
-            widthCh: 7,
-            hint: 'Fungsi ini mengembalikan 1 huruf seperti \'A\' atau \'B\'.',
-            explanation: 'Karena nilai kembalian berupa karakter tunggal, tipe fungsinya adalah char.',
+            answers: ['float hitungRata(int total, int jumlah);', 'float hitungRata(int, int);'],
+            placeholder: 'prototipe hitungRata',
+            widthCh: 38,
+            hint: 'Tulis deklarasi float hitungRata(int total, int jumlah); diakhiri titik koma.',
+            explanation: 'Function prototype wajib ditulis di atas main() jika definisinya berada di bawah main().',
           },
-          { type: 'code', text: ' hitungGrade(float nilai) {\n  if (nilai >= 80) {\n    ' },
+          { type: 'code', text: '\n\nint main() {\n  printf("%.2f", hitungRata(240, 3));\n  return 0;\n}\n\nfloat hitungRata(int total, int jumlah) {\n  return ' },
           {
             type: 'blank',
             id: 'b2',
-            answers: ['return \'A\'', "return 'A'"],
-            placeholder: 'kembalikan A',
-            widthCh: 12,
-            hint: 'Kembalikan karakter \'A\' memakai petik tunggal.',
-            explanation: 'return \'A\'; langsung mengakhiri fungsi dan mengirim karakter A.',
+            answers: ['(float)total / jumlah', '(float) total / jumlah', 'total / (float)jumlah'],
+            placeholder: 'bagi sebagai float',
+            widthCh: 23,
+            hint: 'Gunakan (float)total / jumlah agar tidak terpotong jadi int.',
+            explanation: 'Casting (float) memastikan hasil pembagian bernilai 80.00.',
           },
-          { type: 'code', text: ';\n  }\n  return \'B\';\n}' },
+          { type: 'code', text: ';\n}' },
         ],
       },
       {
         id: 'drill-function-2',
         type: 'fill',
         levelLabel: 'Menengah',
-        title: 'Latihan 2: Fungsi Void untuk Mencetak Header',
+        title: 'Fungsi Void Cetak Garis',
         instruction:
-          'Lengkapi deklarasi fungsi yang hanya mencetak teks tanpa mengembalikan nilai.',
+          'Lengkapi tipe fungsi tanpa return value dan cara memanggilnya dari main().',
         segments: [
           { type: 'code', text: '' },
           {
@@ -705,18 +1072,18 @@ int main() {
             answers: ['void'],
             placeholder: 'tipe fungsi',
             widthCh: 7,
-            hint: 'Gunakan tipe khusus jika fungsi tidak punya return value.',
-            explanation: 'void menandakan fungsi tidak mengembalikan nilai apa pun.',
+            hint: 'Gunakan void jika fungsi tidak mengembalikan nilai.',
+            explanation: 'Fungsi void langsung menjalankan printf tanpa return.',
           },
-          { type: 'code', text: ' cetakGaris(int panjang) {\n  for (int i = 0; i < panjang; i++) printf("-");\n  printf("\\n");\n}\n\nint main() {\n  ' },
+          { type: 'code', text: ' cetakGaris() {\n  printf("====================\\n");\n}\n\nint main() {\n  ' },
           {
             type: 'blank',
             id: 'b2',
-            answers: ['cetakGaris(20)', 'cetakGaris( 20 )'],
-            placeholder: 'panggil fungsi (20)',
-            widthCh: 16,
-            hint: 'Panggil fungsi dengan argumen 20.',
-            explanation: 'Fungsi void dipanggil langsung sebagai pernyataan berdiri sendiri: cetakGaris(20);',
+            answers: ['cetakGaris()'],
+            placeholder: 'panggil fungsi',
+            widthCh: 14,
+            hint: 'Panggil cetakGaris() berdiri sendiri.',
+            explanation: 'cetakGaris(); memanggil fungsi void.',
           },
           { type: 'code', text: ';\n  return 0;\n}' },
         ],
@@ -724,51 +1091,112 @@ int main() {
       {
         id: 'drill-function-3',
         type: 'mcq',
-        levelLabel: 'Tebak Output',
-        title: 'Latihan 3: Jebakan Variabel Lokal Bernama Sama',
-        instruction: 'Tebak angka yang akan dicetak oleh fungsi main() di bawah ini!',
+        levelLabel: 'Jebakan Umum',
+        title: 'Menyimpan Nilai Fungsi Void',
+        instruction: 'Mengapa kode di bawah ini gagal dikompilasi?',
+        code: 'void sapa() { printf("Halo!"); }\nint main() {\n  int x = sapa();\n  return 0;\n}',
+        options: [
+          { text: 'Fungsi sapa() bertipe void sehingga tidak mengembalikan nilai untuk disimpan ke int x', isCorrect: true },
+          { text: 'Di dalam fungsi void tidak boleh ada perintah printf()', isCorrect: false },
+          { text: 'Fungsi sapa() wajib memiliki minimal 1 parameter', isCorrect: false },
+          { text: 'Kurang header <string.h>', isCorrect: false },
+        ],
+        explanation: 'Fungsi void tidak punya return value. Cukup panggil dengan sapa();.',
+      },
+      {
+        id: 'drill-function-4',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Pass-by-Value & Scope Lokal',
+        instruction: 'Apa yang dicetak ke layar oleh program berikut?',
         code: 'void ubah(int a) {\n  a = a + 50;\n}\nint main() {\n  int a = 10;\n  ubah(a);\n  printf("%d", a);\n  return 0;\n}',
         options: [
-          { id: 'a', label: '60', isCorrect: false },
-          { id: 'b', label: '50', isCorrect: false },
-          { id: 'c', label: '10', isCorrect: true },
-          { id: 'd', label: 'Compile Error karena nama a sama', isCorrect: false },
+          { text: '10', isCorrect: true },
+          { text: '60', isCorrect: false },
+          { text: '50', isCorrect: false },
+          { text: 'Error karena nama variabel sama', isCorrect: false },
         ],
         explanation:
-          'Variabel a di ubah() adalah parameter lokal (pass by value), terpisah dari variabel a di main(). Mengubah salinan di ubah() tidak mengubah a di main(), sehingga tetap mencetak 10.',
+          'Variabel a di ubah() adalah parameter lokal (pass-by-value), sehingga perubahan di dalam fungsi tidak mengubah a milik main().',
+      },
+      {
+        id: 'drill-function-5',
+        type: 'mcq',
+        levelLabel: 'Konsep',
+        title: 'Membedakan Parameter vs Argumen',
+        instruction: 'Pada potongan kode berikut, manakah yang disebut ARGUMEN?',
+        code: 'float hitungRata(int total, int jumlah) {\n  return (float)total / jumlah;\n}\nint main() {\n  float r = hitungRata(240, 3);\n}',
+        options: [
+          { text: '240 dan 3 saat memanggil hitungRata(240, 3)', isCorrect: true },
+          { text: 'total dan jumlah pada definisi fungsi', isCorrect: false },
+          { text: 'float r di dalam main()', isCorrect: false },
+          { text: 'return (float)total / jumlah', isCorrect: false },
+        ],
+        explanation:
+          'Parameter adalah variabel di definisi fungsi (total, jumlah), sedangkan argumen adalah nilai nyata yang dikirim saat pemanggilan (240, 3).',
+      },
+      {
+        id: 'drill-function-6',
+        type: 'fill',
+        levelLabel: 'Dasar',
+        title: 'Fungsi Return Status Kelulusan',
+        instruction: 'Lengkapi fungsi untuk mengembalikan huruf \'L\' jika nilai >= 60, atau \'R\' jika kurang.',
+        segments: [
+          { type: 'code', text: '' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['char'],
+            placeholder: 'tipe return',
+            widthCh: 7,
+            hint: 'Nilai kembaliannya berupa 1 karakter huruf.',
+            explanation: 'Gunakan tipe char untuk mengembalikan \'L\' atau \'R\'.',
+          },
+          { type: 'code', text: ' cekStatus(float rata) {\n  if (rata >= 60) ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ["return 'L'", 'return \'L\''],
+            placeholder: 'return L',
+            widthCh: 12,
+            hint: 'Kembalikan karakter \'L\'.',
+            explanation: 'return \'L\'; mengakhiri fungsi dan mengirim \'L\'.',
+          },
+          { type: 'code', text: ';\n  return \'R\';\n}' },
+        ],
       },
     ],
     challenge: {
-      title: 'Proyek Mini Tahap 3: Modularisasi Perhitungan Nilai',
+      title: 'Proyek Mini Tahap 3: Modularisasi Hitung Rata-Rata Nilai',
       scenario:
-        'Agar fungsi main() tidak terlalu panjang dan berantakan, pisahkan logika menghitung nilai akhir dan menentukan grade ke dalam fungsi-fungsi tersendiri.',
+        'Pecah logika perhitungan rata-rata 3 mata kuliah dan cetak garis header pada "Sistem Rekap Nilai Mahasiswa" menjadi fungsi modular lengkap dengan function prototype di atas main().',
       checklist: [
-        'Buat fungsi float hitungNilaiAkhir(int tugas, int uts, int uas) dengan bobot 30% Tugas, 30% UTS, 40% UAS.',
-        'Buat fungsi char tentukanGrade(float akhir) yang mengembalikan \'A\', \'B\', \'C\', \'D\', atau \'E\'.',
-        'Panggil kedua fungsi tersebut dari dalam main().',
+        'Tulis function prototype float hitungRata(int total, int jumlah); dan void cetakGaris(); di atas main().',
+        'Implementasikan fungsi cetakGaris() dan hitungRata() di bawah main().',
+        'Pastikan pembagian memakai (float)total / jumlah agar angka desimal tetap akurat.',
       ],
       solutionCode: `#include <stdio.h>
 
-float hitungNilaiAkhir(int tugas, int uts, int uas) {
-    return (0.3f * tugas) + (0.3f * uts) + (0.4f * uas);
-}
-
-char tentukanGrade(float akhir) {
-    if (akhir >= 85) return 'A';
-    if (akhir >= 75) return 'B';
-    if (akhir >= 60) return 'C';
-    if (akhir >= 50) return 'D';
-    return 'E';
-}
+float hitungRata(int total, int jumlah);
+void cetakGaris();
 
 int main() {
-    float akhir = hitungNilaiAkhir(80, 75, 90);
-    char grade = tentukanGrade(akhir);
-    printf("Nilai Akhir: %.2f | Grade: %c\\n", akhir, grade);
+    cetakGaris();
+    float rata = hitungRata(240, 3);
+    printf("Rata-rata: %.2f\\n", rata);
+    cetakGaris();
     return 0;
+}
+
+void cetakGaris() {
+    printf("====================\\n");
+}
+
+float hitungRata(int total, int jumlah) {
+    return (float)total / jumlah;
 }`,
       solutionNotes:
-        'Memisahkan logika ke dalam fungsi membuat kode lebih mudah dites, dibaca, dan digunakan kembali saat UAS.',
+        'Memasang prototype di atas main() mencegah error kompilasi di DevC++ saat fungsi didefinisikan di bawah main().',
     },
   },
   {
@@ -776,81 +1204,231 @@ int main() {
     number: 4,
     title: 'Pointer & Memori',
     shortTitle: 'Pointer & Memori',
-    subtitle: 'Memahami alamat memori (&), operator dereference (*), dan pass by reference.',
+    subtitle:
+      'Menyimpan alamat memori (&), mengakses nilai via dereference (*), dan pass by reference.',
     iconName: 'Cpu',
     estimatedTime: '20 menit',
     conceptSummary: {
       overview:
-        'Setiap variabel di RAM punya "nomor rumah" (alamat memori, misalnya 0x100). Variabel biasa menyimpan nilai (misalnya 10), sedangkan Pointer adalah variabel khusus yang menyimpan ALAMAT MEMORI milik variabel lain.',
+        'Pointer adalah variabel khusus yang menyimpan alamat memori dari variabel lain, bukan nilai langsung. Dengan operator Address-of (&) dan Dereference (*), fungsi dapat melakukan pass by reference untuk mengubah variabel asli di main().',
       keyPoints: [
         {
-          title: 'Dua Simbol Sakti: & dan *',
-          code: 'int a = 10;\nint *p = &a; // &a = ambil alamat a\n*p = 25;     // *p = ubah isi di alamat yang ditunjuk',
-          explanation: 'Tanda & (Address-of) berarti "alamat dari...". Tanda * saat diakses (*p = 25) berarti "isi nilai yang ada di alamat yang disimpan p".',
+          title: 'Deklarasi Pointer, & dan *',
+          code: 'int angka = 20;\nint *ptr = &angka; // ptr menyimpan alamat memori angka\nprintf("Via pointer: %d\\n", *ptr); // 20',
+          explanation:
+            'Saat deklarasi (int *ptr), tanda * menandakan ptr adalah pointer. Saat digunakan di ekspresi (*ptr), tanda * mengambil isi nilai di alamat tujuan.',
         },
         {
           title: 'Pass by Reference ke Fungsi',
-          code: 'void reset(int *x) { *x = 0; }\n// Pemanggilan: reset(&skor);',
-          explanation: 'Dengan mengirim alamat (&skor), fungsi bisa langsung mengubah variabel asli di main() tanpa perlu return.',
+          code: 'void ubahNilai(int *p) {\n    *p = *p + 10; // Mengubah nilai asli melalui alamat memori\n}\n// Di main: ubahNilai(&angka); -> angka jadi 30',
+          explanation:
+            'Kirimkan alamat variabel (&angka) agar parameter pointer int *p dapat memodifikasi nilai variabel asli di main().',
         },
       ],
-      commonMistake: {
-        title: 'Mengakses pointer yang belum diberi alamat (Wild / NULL Pointer)',
-        wrongCode: 'int *p;\n*p = 10; // BAHAYA! p belum menunjuk ke variabel mana pun (crash)',
-        rightCode: 'int a = 0;\nint *p = &a;\n*p = 10; // AMAN! p menunjuk ke alamat a',
-        explanation: 'Selalu arahkan pointer ke sebuah alamat variabel yang sah (&a) atau inisialisasi dengan NULL sebelum digunakan.',
-      },
+      functionBreakdown: [
+        {
+          signature: '&angka (Operator Address-of)',
+          purpose:
+            'Mengambil alamat memori (lokasi RAM) milik variabel angka agar bisa disimpan ke pointer atau dikirim ke fungsi.',
+          parameters: 'Nama variabel yang sudah dideklarasikan (misal angka).',
+          returnValue: 'Alamat memori bertipe pointer (int* untuk variabel int).',
+          example: 'int *ptr = &angka; // atau ubahNilai(&angka);',
+        },
+        {
+          signature: '*ptr (Operator Dereference)',
+          purpose:
+            'Mengakses atau mengubah nilai asli yang tersimpan di alamat memori yang sedang ditunjuk oleh pointer ptr.',
+          parameters: 'Variabel pointer yang sudah diarahkan ke alamat valid (bukan wild/NULL pointer).',
+          returnValue: 'Nilai di alamat tujuan (20, atau bisa diubah dengan *ptr = 50).',
+          example: '*p = *p + 10; // Menambah nilai di alamat yang ditunjuk p sebesar 10',
+        },
+        {
+          signature: 'void ubahNilai(int *p) — Pass by Reference',
+          purpose:
+            'Mengubah nilai variabel asli di main() secara langsung tanpa perlu return value, dengan cara menerima alamat memorinya.',
+          parameters: 'p (int*): pointer penampung alamat dari pemanggil.',
+          returnValue: 'void (perubahan langsung menimpa memori variabel asli).',
+          example: 'ubahNilai(&angka); // Nilai angka di main() berubah dari 20 menjadi 30',
+        },
+      ],
+      commonMistakes: [
+        {
+          title: '1. Tertukar Makna * (Deklarasi vs Ekspresi)',
+          wrongCode: 'int *ptr;\n*ptr = &angka; // SALAH! *ptr mengharapkan nilai int, bukan alamat',
+          rightCode: 'int *ptr = &angka; // BENAR! ptr (tanpa *) diisi alamat &angka',
+          explanation:
+            'Tanda * saat deklarasi (int *ptr) menandakan tipe pointer; sedangkan *ptr di baris ekspresi artinya mengisi nilai di alamat tujuan.',
+        },
+        {
+          title: '2. Wild / Uninitialized Pointer',
+          wrongCode: 'int *ptr;\n*ptr = 10; // BAHAYA! ptr belum menunjuk ke alamat yang sah (crash)',
+          rightCode: 'int angka = 0;\nint *ptr = &angka;\n*ptr = 10; // AMAN!',
+          explanation:
+            'Jangan pernah langsung menulis *ptr = 10 sebelum ptr diarahkan ke alamat variabel yang valid (ptr = &angka).',
+        },
+        {
+          title: '3. Salah Kirim Argumen ke Fungsi Pointer',
+          wrongCode: 'ubahNilai(angka);  // SALAH! Mengirim angka 20, bukan alamatnya',
+          rightCode: 'ubahNilai(&angka); // BENAR! Mengirim alamat memori angka',
+          explanation:
+            'Jika parameter fungsi bertipe pointer (int *p), argumen pemanggilnya wajib berupa alamat (&angka).',
+        },
+      ],
     },
     tracingCases: [
       {
         id: 'trace-pointer-1',
-        title: 'Mengubah Nilai Asli Variabel Lewat Pointer',
+        title: 'Pass by Reference dengan ubahNilai(&angka)',
         description:
-          'Amati bagaimana variabel pointer p menyimpan alamat memori x dan mengubah nilai x dari jarak jauh.',
+          'Ikuti contoh resmi di materi: ptr menunjuk ke angka (20), lalu ubahNilai(&angka) mengubah nilai asli menjadi 30.',
         language: 'c',
-        question: 'Tebak nilai x dan *p yang akan tercetak di Console Output!',
-        expectedOutput: 'x = 30, *p = 30',
+        question: 'Tebak nilai angka yang dicetak sebelum dan sesudah ubahNilai(&angka)!',
+        expectedOutput: '20 | 30',
         logicSummary:
-          'p menyimpan alamat x (0x100). Ketika *p diubah menjadi 30, data di alamat 0x100 ikut berubah menjadi 30. Karena x berada di alamat 0x100, maka nilai x ikut menjadi 30.',
+          'ptr menyimpan alamat angka. Saat ubahNilai(&angka) dipanggil, *p = *p + 10 menambah isi alamat angka dari 20 menjadi 30.',
         lines: [
-          'int x = 10;',
-          'int *p = &x;',
-          '*p = *p + 20;',
-          'printf("x = %d, *p = %d", x, *p);',
+          'void ubahNilai(int *p) {',
+          '  *p = *p + 10;',
+          '}',
+          'int main() {',
+          '  int angka = 20;',
+          '  int *ptr = &angka;',
+          '  printf("%d | ", *ptr);',
+          '  ubahNilai(&angka);',
+          '  printf("%d", angka);',
+          '  return 0;',
+          '}',
         ],
         steps: [
           {
-            line: 1,
-            variables: [{ name: 'x', value: '10', type: 'int', address: '0x100', changed: true }],
+            line: 5,
+            variables: [{ name: 'angka', value: '20', type: 'int', address: '0x100', changed: true }],
             output: [],
-            note: 'Variabel x dibuat di alamat memori 0x100 dan diisi nilai 10.',
+            note: 'Variabel angka dibuat di alamat 0x100 dengan nilai 20.',
+          },
+          {
+            line: 6,
+            variables: [
+              { name: 'angka', value: '20', type: 'int', address: '0x100' },
+              { name: 'ptr', value: '0x100 (→ angka)', type: 'int*', address: '0x104', changed: true },
+            ],
+            output: [],
+            note: 'Pointer ptr menyimpan alamat milik angka (0x100).',
+          },
+          {
+            line: 7,
+            variables: [
+              { name: 'angka', value: '20', type: 'int', address: '0x100' },
+              { name: 'ptr', value: '0x100 (→ angka)', type: 'int*', address: '0x104' },
+            ],
+            output: ['20 | '],
+            note: '*ptr membaca isi alamat 0x100, sehingga mencetak 20.',
+          },
+          {
+            line: 1,
+            variables: [
+              { name: 'angka', value: '20', type: 'int', address: '0x100' },
+              { name: 'ubahNilai::p', value: '0x100 (→ angka)', type: 'int*', changed: true },
+            ],
+            output: ['20 | '],
+            note: 'ubahNilai(&angka) mengirim alamat 0x100 ke parameter p.',
           },
           {
             line: 2,
             variables: [
-              { name: 'x', value: '10', type: 'int', address: '0x100' },
-              { name: 'p', value: '0x100 (→ x)', type: 'int*', address: '0x104', changed: true },
+              { name: 'angka', value: '30', type: 'int', address: '0x100', changed: true },
+              { name: 'ubahNilai::p', value: '0x100 (→ angka)', type: 'int*' },
+            ],
+            output: ['20 | '],
+            note: '*p = *p + 10 mengubah nilai di alamat 0x100 dari 20 menjadi 30!',
+          },
+          {
+            line: 9,
+            variables: [
+              { name: 'angka', value: '30', type: 'int', address: '0x100' },
+              { name: 'ptr', value: '0x100 (→ angka)', type: 'int*', address: '0x104' },
+            ],
+            output: ['20 | 30'],
+            note: 'Kembali ke main(), variabel asli angka kini bernilai 30.',
+          },
+        ],
+      },
+      {
+        id: 'trace-pointer-2',
+        title: 'Mengalihkan Arah Pointer ke Dua Variabel',
+        description:
+          'Amati perbedaan antara mengubah isi pointer (*p = ...) vs mengubah alamat tujuan pointer (p = &b).',
+        language: 'c',
+        question: 'Tebak nilai a dan b di akhir program!',
+        expectedOutput: 'a = 50, b = 30',
+        logicSummary:
+          'Awalnya p menunjuk &a sehingga *p = 50 mengubah a menjadi 50. Lalu p dialihkan ke &b dan *p = 30 mengubah b menjadi 30.',
+        lines: [
+          'int a = 10, b = 20;',
+          'int *p = &a;',
+          '*p = 50;',
+          'p = &b;',
+          '*p = *p + 10;',
+          'printf("a = %d, b = %d", a, b);',
+        ],
+        steps: [
+          {
+            line: 1,
+            variables: [
+              { name: 'a', value: '10', type: 'int', address: '0x100', changed: true },
+              { name: 'b', value: '20', type: 'int', address: '0x104', changed: true },
             ],
             output: [],
-            note: 'Pointer p dibuat di alamat 0x104 dan menyimpan alamat milik x (0x100).',
+            note: 'Dua variabel biasa dibuat di alamat 0x100 dan 0x104.',
+          },
+          {
+            line: 2,
+            variables: [
+              { name: 'a', value: '10', type: 'int', address: '0x100' },
+              { name: 'b', value: '20', type: 'int', address: '0x104' },
+              { name: 'p', value: '0x100 (→ a)', type: 'int*', changed: true },
+            ],
+            output: [],
+            note: 'p diarahkan ke alamat a (0x100).',
           },
           {
             line: 3,
             variables: [
-              { name: 'x', value: '30', type: 'int', address: '0x100', changed: true },
-              { name: 'p', value: '0x100 (→ x)', type: 'int*', address: '0x104' },
+              { name: 'a', value: '50', type: 'int', address: '0x100', changed: true },
+              { name: 'b', value: '20', type: 'int', address: '0x104' },
+              { name: 'p', value: '0x100 (→ a)', type: 'int*' },
             ],
             output: [],
-            note: '*p membaca nilai di 0x100 (10), menambah 20 menjadi 30, lalu menyimpannya kembali ke 0x100. Nilai x otomatis menjadi 30!',
+            note: '*p = 50 mengubah isi 0x100 (variabel a) menjadi 50.',
           },
           {
             line: 4,
             variables: [
-              { name: 'x', value: '30', type: 'int', address: '0x100' },
-              { name: 'p', value: '0x100 (→ x)', type: 'int*', address: '0x104' },
+              { name: 'a', value: '50', type: 'int', address: '0x100' },
+              { name: 'b', value: '20', type: 'int', address: '0x104' },
+              { name: 'p', value: '0x104 (→ b)', type: 'int*', changed: true },
             ],
-            output: ['x = 30, *p = 30'],
-            note: 'Baik x maupun *p merujuk ke kotak memori 0x100 yang sama, yaitu 30.',
+            output: [],
+            note: 'p = &b mengalihkan pointer p agar sekarang menunjuk alamat b (0x104).',
+          },
+          {
+            line: 5,
+            variables: [
+              { name: 'a', value: '50', type: 'int', address: '0x100' },
+              { name: 'b', value: '30', type: 'int', address: '0x104', changed: true },
+              { name: 'p', value: '0x104 (→ b)', type: 'int*' },
+            ],
+            output: [],
+            note: '*p = *p + 10 menambah isi 0x104 (variabel b) dari 20 menjadi 30.',
+          },
+          {
+            line: 6,
+            variables: [
+              { name: 'a', value: '50', type: 'int', address: '0x100' },
+              { name: 'b', value: '30', type: 'int', address: '0x104' },
+            ],
+            output: ['a = 50, b = 30'],
+            note: 'Mencetak hasil akhir a = 50 dan b = 30.',
           },
         ],
       },
@@ -860,40 +1438,102 @@ int main() {
         id: 'drill-pointer-1',
         type: 'fill',
         levelLabel: 'Dasar',
-        title: 'Latihan 1: Menghubungkan Pointer & Mengubah Nilai',
+        title: 'Menghubungkan Pointer & Mengubah Nilai',
         instruction:
-          'Lengkapi simbol alamat (&) dan dereference (*) agar pointer ptr menunjuk ke nilai dan mengubahnya menjadi 100.',
+          'Lengkapi operator & dan * agar ptr menunjuk ke angka dan mengubah nilainya menjadi 50.',
         segments: [
-          { type: 'code', text: 'int nilai = 50;\nint *ptr = ' },
+          { type: 'code', text: 'int angka = 20;\nint *ptr = ' },
           {
             type: 'blank',
             id: 'b1',
-            answers: ['&nilai'],
-            placeholder: 'alamat nilai',
+            answers: ['&angka'],
+            placeholder: 'alamat angka',
             widthCh: 10,
-            hint: 'Gunakan operator alamat (&) pada variabel nilai.',
-            explanation: '&nilai mengambil alamat memori variabel nilai untuk disimpan di ptr.',
+            hint: 'Gunakan operator alamat (&) pada angka.',
+            explanation: '&angka mengambil alamat memori angka untuk disimpan di ptr.',
           },
           { type: 'code', text: ';\n' },
           {
             type: 'blank',
             id: 'b2',
             answers: ['*ptr'],
-            placeholder: 'akses isi ptr',
+            placeholder: 'dereference ptr',
             widthCh: 7,
-            hint: 'Gunakan tanda bintang (*) untuk mengubah isi alamat yang ditunjuk ptr.',
-            explanation: '*ptr = 100; mengubah isi memori tempat ptr menunjuk, sehingga nilai menjadi 100.',
+            hint: 'Gunakan *ptr untuk mengubah nilai di alamat yang ditunjuk.',
+            explanation: '*ptr = 50; langsung mengubah isi variabel angka menjadi 50.',
           },
-          { type: 'code', text: ' = 100;' },
+          { type: 'code', text: ' = 50;' },
         ],
       },
       {
         id: 'drill-pointer-2',
         type: 'fill',
-        levelLabel: 'Sulit',
-        title: 'Latihan 2: Fungsi Tukar Nilai (Swap) dengan Pointer',
+        levelLabel: 'Menengah',
+        title: 'Pass by Reference pada Fungsi ubahNilai',
         instruction:
-          'Lengkapi parameter pointer dan pemanggilannya agar fungsi tukar() benar-benar menukar dua variabel di main().',
+          'Lengkapi parameter pointer dan pemanggilan fungsi agar variabel asli di main() bertambah 10.',
+        segments: [
+          { type: 'code', text: 'void ubahNilai(int ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['*p', '* p'],
+            placeholder: 'param pointer',
+            widthCh: 5,
+            hint: 'Tambahkan * untuk menjadikan p sebagai pointer.',
+            explanation: 'Parameter int *p menerima alamat memori dari main().',
+          },
+          { type: 'code', text: ') {\n  *p = *p + 10;\n}\n\nint main() {\n  int angka = 20;\n  ubahNilai(' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['&angka'],
+            placeholder: 'kirim alamat',
+            widthCh: 9,
+            hint: 'Jangan kirim angka langsung; kirimkan alamatnya (&angka).',
+            explanation: 'ubahNilai(&angka) mengirim alamat memori variabel angka.',
+          },
+          { type: 'code', text: ');\n  return 0;\n}' },
+        ],
+      },
+      {
+        id: 'drill-pointer-3',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Bahaya Wild / Uninitialized Pointer',
+        instruction: 'Mengapa potongan kode ini sangat berbahaya dan bisa membuat program langsung crash?',
+        code: 'int *ptr;\n*ptr = 10;',
+        options: [
+          { text: 'ptr belum diarahkan ke alamat variabel yang valid (ptr = &x) sebelum diisi via *ptr', isCorrect: true },
+          { text: 'Pointer tidak boleh menyimpan nilai angka bulat 10', isCorrect: false },
+          { text: 'Seharusnya ditulis int ptr = 10; tanpa bintang', isCorrect: false },
+          { text: 'Harus memakai printf() sebelum mengisi *ptr', isCorrect: false },
+        ],
+        explanation:
+          'Pointer yang belum diinisialisasi menunjuk alamat acak di memori (wild pointer). Mengisinya dengan *ptr = 10 menyebabkan crash.',
+      },
+      {
+        id: 'drill-pointer-4',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Salah Kirim Argumen ke Fungsi Pointer',
+        instruction: 'Apa kesalahan pada pemanggilan fungsi di main() berikut?',
+        code: 'void bonus(int *p) { *p += 5; }\nint main() {\n  int skor = 80;\n  bonus(skor);\n}',
+        options: [
+          { text: 'Seharusnya memanggil bonus(&skor); bukan bonus(skor);', isCorrect: true },
+          { text: 'Di dalam fungsi bonus harus ada return *p;', isCorrect: false },
+          { text: 'Fungsi void tidak boleh menerima parameter pointer', isCorrect: false },
+          { text: 'Tipe skor harus float', isCorrect: false },
+        ],
+        explanation:
+          'Karena parameter fungsi adalah int *p (pointer), argumen yang dikirim wajib berupa alamat memori (&skor).',
+      },
+      {
+        id: 'drill-pointer-5',
+        type: 'fill',
+        levelLabel: 'Sulit',
+        title: 'Menukar Dua Nilai (Swap) Menggunakan Pointer',
+        instruction: 'Lengkapi isi fungsi tukar() agar x dan y di main() benar-benar bertukar nilai.',
         segments: [
           { type: 'code', text: 'void tukar(int *a, int *b) {\n  int temp = *a;\n  *a = ' },
           {
@@ -902,66 +1542,71 @@ int main() {
             answers: ['*b'],
             placeholder: 'isi b',
             widthCh: 5,
-            hint: 'Ambil isi nilai yang ditunjuk pointer b.',
-            explanation: '*b membaca nilai di alamat b lalu menyalinnya ke alamat a (*a).',
+            hint: 'Ambil nilai di alamat b dengan *b.',
+            explanation: '*a = *b menyalin nilai b ke alamat a.',
           },
-          { type: 'code', text: ';\n  *b = temp;\n}\n\nint main() {\n  int x = 1, y = 2;\n  tukar(' },
+          { type: 'code', text: ';\n  *b = temp;\n}\nint main() {\n  int x = 1, y = 2;\n  tukar(' },
           {
             type: 'blank',
             id: 'b2',
             answers: ['&x, &y', '&x,&y'],
-            placeholder: 'kirim alamat x, y',
+            placeholder: 'alamat x, y',
             widthCh: 10,
-            hint: 'Kirimkan alamat x dan alamat y.',
-            explanation: 'Karena parameter bertipe int*, argumen harus berupa alamat: &x, &y.',
+            hint: 'Kirimkan alamat x dan y.',
+            explanation: 'tukar(&x, &y) mengirim kedua alamat ke pointer a dan b.',
           },
-          { type: 'code', text: ');\n  return 0;\n}' },
+          { type: 'code', text: ');\n}' },
         ],
       },
       {
-        id: 'drill-pointer-3',
+        id: 'drill-pointer-6',
         type: 'mcq',
         levelLabel: 'Tebak Output',
-        title: 'Latihan 3: Dua Pointer Menunjuk Variabel yang Sama',
-        instruction: 'Perhatikan pointer p1 dan p2 berikut, lalu tentukan nilai akhir yang dicetak!',
+        title: 'Dua Pointer Menunjuk Variabel yang Sama',
+        instruction: 'Berapa nilai akhir yang tercetak oleh printf?',
         code: 'int n = 4;\nint *p1 = &n;\nint *p2 = p1;\n*p2 = (*p1) * 5;\nprintf("%d", n);',
         options: [
-          { id: 'a', label: '4', isCorrect: false },
-          { id: 'b', label: '20', isCorrect: true },
-          { id: 'c', label: '9', isCorrect: false },
-          { id: 'd', label: 'Error tipe data pointer', isCorrect: false },
+          { text: '20', isCorrect: true },
+          { text: '4', isCorrect: false },
+          { text: '9', isCorrect: false },
+          { text: 'Compile error', isCorrect: false },
         ],
         explanation:
-          'p2 = p1 menyalin alamat n ke p2. Jadi baik *p1 maupun *p2 merujuk ke n. (*p1) * 5 = 4 * 5 = 20, lalu disimpan ke *p2 yang adalah n.',
+          'p2 = p1 membuat keduanya menunjuk alamat n. (*p1) * 5 = 20 lalu disimpan ke *p2 sehingga n menjadi 20.',
       },
     ],
     challenge: {
-      title: 'Proyek Mini Tahap 4: Update Nilai Bonus via Pointer',
+      title: 'Proyek Mini Tahap 4: Update Nilai & Status via Pass by Reference',
       scenario:
-        'Terkadang dosen memberikan nilai bonus (+5 poin) untuk mahasiswa yang aktif di kelas. Gunakan pointer untuk memodifikasi nilai asli mahasiswa secara langsung melalui fungsi void.',
+        'Pada "Sistem Rekap Nilai Mahasiswa", gunakan fungsi dengan parameter pointer agar rata-rata dan status kelulusan mahasiswa bisa diperbarui langsung di fungsi.',
       checklist: [
-        'Buat fungsi void beriBonus(float *nilai, float tambahan).',
-        'Pastikan nilai tidak melebihi batas maksimal 100.0 di dalam fungsi tersebut.',
-        'Panggil beriBonus(&nilaiMhs, 5.0) dari main() dan buktikan nilai asli berubah.',
+        'Buat fungsi void prosesKelulusan(float *rata, char status[], float tambahan) untuk menambahkan bonus ke *rata (maks 100.0).',
+        'Di dalam fungsi, perbarui string status menjadi "LULUS" jika *rata >= 60.0 atau "REMIDI" jika < 60.0 memakai strcpy().',
+        'Panggil dari main() dengan mengirimkan alamat variabel rata-rata (&rataMhs).',
       ],
       solutionCode: `#include <stdio.h>
+#include <string.h>
 
-void beriBonus(float *nilai, float tambahan) {
-    *nilai += tambahan;
-    if (*nilai > 100.0f) {
-        *nilai = 100.0f;
+void prosesKelulusan(float *rata, char status[], float tambahan) {
+    *rata = *rata + tambahan;
+    if (*rata > 100.0f) *rata = 100.0f;
+
+    if (*rata >= 60.0f) {
+        strcpy(status, "LULUS");
+    } else {
+        strcpy(status, "REMIDI");
     }
 }
 
 int main() {
-    float nilaiMhs = 97.0f;
-    printf("Sebelum bonus: %.1f\\n", nilaiMhs);
-    beriBonus(&nilaiMhs, 5.0f);
-    printf("Sesudah bonus: %.1f\\n", nilaiMhs);
+    float rataMhs = 58.0f;
+    char status[10];
+    prosesKelulusan(&rataMhs, status, 5.0f);
+    printf("Rata-rata: %.1f | Status: %s\\n", rataMhs, status);
     return 0;
 }`,
       solutionNotes:
-        'Fungsi void beriBonus tidak butuh return karena langsung memodifikasi memori asli melalui pointer *nilai.',
+        'Perhatikan cara memanggilnya: &rataMhs memakai &, sedangkan array status dikirim langsung karena nama array sudah berupa alamat.',
     },
   },
   {
@@ -969,99 +1614,203 @@ int main() {
     number: 5,
     title: 'Struct (Tipe Data Bentukan)',
     shortTitle: 'Struct',
-    subtitle: 'Mengelompokkan berbagai tipe data menjadi satu paket objek seperti struct Mahasiswa.',
+    subtitle:
+      'Mengelompokkan berbagai tipe data dalam satu wadah logis, Array of Struct, serta operator . vs ->.',
     iconName: 'Boxes',
     estimatedTime: '15 menit',
     conceptSummary: {
       overview:
-        'Array hanya bisa menyimpan satu tipe data yang sama (misal semua int). Kalau kita ingin menyimpan data 1 Mahasiswa yang punya Nama (char[]), NIM (char[]), dan IPK (float), kita membutuhkan Struct sebagai cetakan/blueprint.',
+        'struct mengelompokkan beberapa variabel dengan tipe data yang berbeda ke dalam satu wadah logis (misal nim, nama, nilai). Dapat dikombinasikan menjadi Array of Struct untuk menyimpan banyak record. Akses struct biasa memakai titik (.), sedangkan lewat pointer struct memakai panah (->).',
       keyPoints: [
         {
-          title: 'Membuat Blueprint & Variabel Struct',
-          code: 'struct Mahasiswa {\n  char nama[30];\n  float ipk;\n};\nstruct Mahasiswa m1;',
-          explanation: 'Kata kunci struct membungkus beberapa variabel (field) menjadi satu tipe data baru yang rapi.',
+          title: 'Definisi struct Mahasiswa & Array of Struct',
+          code: 'struct Mahasiswa {\n    char nim[15];\n    char nama[50];\n    float nilai;\n};\nstruct Mahasiswa mhs[2];',
+          explanation:
+            'Definisi struct wajib diakhiri titik koma (;). Variabel mhs[2] menampung 2 record mahasiswa.',
         },
         {
-          title: 'Operator Titik (.) vs Panah (->)',
-          code: 'm1.ipk = 3.85;     // Variabel struct biasa -> pakai .\nptr->ipk = 3.90;   // Pointer ke struct    -> pakai ->',
-          explanation: 'Jika mengakses dari variabel struct biasa gunakan titik (.). Jika mengakses lewat pointer struct gunakan tanda panah (->).',
+          title: 'Mengisi Field & Akses Titik (.) vs Panah (->)',
+          code: 'strcpy(mhs[0].nim, "2406123456");\nstrcpy(mhs[0].nama, "Raka");\nmhs[0].nilai = 88.5;\n\nstruct Mahasiswa *ptrMhs = &mhs[0];\nprintf("%s - %.1f\\n", ptrMhs->nama, ptrMhs->nilai);',
+          explanation:
+            'Field string diisi memakai strcpy(), angka memakai mhs[0].nilai, dan akses via pointer ptrMhs memakai operator panah (->).',
         },
       ],
-      commonMistake: {
-        title: 'Lupa titik koma (;) setelah kurung kurawal tutup struct',
-        wrongCode: 'struct Mahasiswa {\n  int umur;\n} // ERROR saat compile! Kurang ;',
-        rightCode: 'struct Mahasiswa {\n  int umur;\n}; // BENAR! Wajib ada titik koma',
-        explanation: 'Berbeda dengan fungsi atau if/for, definisi struct di bahasa C harus selalu ditutup dengan tanda titik koma (;).',
-      },
+      functionBreakdown: [
+        {
+          signature: 'struct Mahasiswa { ... };',
+          purpose:
+            'Membuat tipe data bentukan baru yang membungkus nim, nama, dan nilai menjadi satu kesatuan objek.',
+          parameters: 'Daftar field di dalam blok {} (harus ditutup tanda titik koma ;).',
+          returnValue: 'Blueprint tipe data struct Mahasiswa siap dideklarasikan sebagai variabel atau array.',
+          example: 'struct Mahasiswa mhs[2]; // Membuat 2 slot mahasiswa',
+        },
+        {
+          signature: 'mhs[0].nilai (Operator Titik .)',
+          purpose:
+            'Mengakses field dari variabel struct non-pointer (langsung). Termasuk elemen array of struct seperti mhs[0].',
+          parameters: 'Variabel struct di kiri, nama field di kanan tanda titik.',
+          returnValue: 'Langsung merujuk ke field milik elemen tersebut.',
+          example: 'strcpy(mhs[0].nama, "Raka"); mhs[0].nilai = 88.5;',
+        },
+        {
+          signature: 'ptrMhs->nilai (Operator Panah ->)',
+          purpose:
+            'Mengakses field dari sebuah pointer yang menunjuk ke struct (struct Mahasiswa *ptrMhs = &mhs[0];).',
+          parameters: 'Pointer struct di kiri, nama field di kanan tanda panah ->.',
+          returnValue: 'Merujuk ke field objek struct yang ditunjuk pointer.',
+          example: 'printf("%s - %.1f\\n", ptrMhs->nama, ptrMhs->nilai);',
+        },
+      ],
+      commonMistakes: [
+        {
+          title: '1. Lupa Titik Koma (;) Setelah } Struct',
+          wrongCode: 'struct Mahasiswa {\n  char nama[50];\n} // ERROR saat compile! Kurang ;',
+          rightCode: 'struct Mahasiswa {\n  char nama[50];\n}; // BENAR!',
+          explanation:
+            'Berbeda dengan fungsi atau loop, blok definisi struct di Bahasa C wajib ditutup dengan titik koma (;).',
+        },
+        {
+          title: '2. Salah Operator Akses (. vs ->)',
+          wrongCode: 'struct Mahasiswa *ptrMhs = &mhs[0];\nptrMhs.nilai = 90; // SALAH! ptrMhs adalah pointer',
+          rightCode: 'struct Mahasiswa *ptrMhs = &mhs[0];\nptrMhs->nilai = 90; // BENAR! Pointer pakai ->',
+          explanation:
+            'Pakai titik (.) untuk variabel struct biasa (mhs[0].nilai), dan pakai panah (->) untuk pointer ke struct (ptrMhs->nilai).',
+        },
+        {
+          title: '3. Mengisi Field String di Struct Pakai =',
+          wrongCode: 'mhs[0].nama = "Raka"; // SALAH! Array char tidak bisa pakai =',
+          rightCode: 'strcpy(mhs[0].nama, "Raka"); // BENAR! Pakai strcpy',
+          explanation:
+            'Mengisi string ke field struct wajib memakai fungsi strcpy() dari <string.h>.',
+        },
+      ],
     },
     tracingCases: [
       {
         id: 'trace-struct-1',
-        title: 'Akses Field Struct dengan Operator Titik (.) dan Panah (->)',
+        title: 'Array of Struct & Akses Pointer (->)',
         description:
-          'Ikuti perubahan nilai field di dalam struct Mahasiswa baik secara langsung maupun lewat pointer.',
+          'Ikuti contoh resmi di materi: mengisi mhs[0] dengan strcpy dan titik (.), lalu membaca dan mengubahnya lewat ptrMhs->.',
         language: 'c',
-        question: 'Tebak output akhir yang dicetak untuk nama dan nilai m1!',
-        expectedOutput: 'Rina: 92',
+        question: 'Tebak output akhir yang dicetak untuk nama dan nilai mhs[0]!',
+        expectedOutput: 'Raka - 92.5',
         logicSummary:
-          'm1.nilai awalnya diisi 85. Kemudian pointer p diarahkan ke &m1, lalu p->nilai = 92 mengubah nilai milik m1 menjadi 92.',
+          'mhs[0].nilai awalnya 88.5. Karena ptrMhs = &mhs[0], perintah ptrMhs->nilai = 92.5 langsung memperbarui nilai di mhs[0].',
         lines: [
-          'struct Mhs { char nama[20]; int nilai; };',
-          'struct Mhs m1;',
-          'strcpy(m1.nama, "Rina");',
-          'm1.nilai = 85;',
-          'struct Mhs *p = &m1;',
-          'p->nilai = 92;',
-          'printf("%s: %d", m1.nama, m1.nilai);',
+          'struct Mahasiswa { char nim[15]; char nama[50]; float nilai; };',
+          'struct Mahasiswa mhs[2];',
+          'strcpy(mhs[0].nim, "2406123456");',
+          'strcpy(mhs[0].nama, "Raka");',
+          'mhs[0].nilai = 88.5;',
+          'struct Mahasiswa *ptrMhs = &mhs[0];',
+          'ptrMhs->nilai = 92.5;',
+          'printf("%s - %.1f", mhs[0].nama, mhs[0].nilai);',
         ],
         steps: [
           {
             line: 1,
-            variables: [{ name: 'struct Mhs', value: '(blueprint)', type: 'definition', changed: true }],
+            variables: [{ name: 'struct Mahasiswa', value: '(blueprint)', type: 'definisi', changed: true }],
             output: [],
-            note: 'Cetakan struct Mhs didefinisikan dengan 2 field: nama dan nilai.',
+            note: 'Cetakan struct Mahasiswa dibuat dan ditutup titik koma (;).',
           },
           {
             line: 2,
-            variables: [{ name: 'm1', value: '{nama: ?, nilai: ?}', type: 'struct Mhs', address: '0x200', changed: true }],
+            variables: [{ name: 'mhs[0..1]', value: 'Array 2 record', type: 'struct[2]', changed: true }],
             output: [],
-            note: 'Variabel m1 dibuat dari cetakan struct Mhs di alamat 0x200.',
+            note: 'Array of struct mhs[2] disiapkan di memori (mhs[0] di 0x200).',
           },
           {
             line: 3,
-            variables: [{ name: 'm1', value: '{nama: "Rina", nilai: ?}', type: 'struct Mhs', address: '0x200', changed: true }],
+            variables: [{ name: 'mhs[0].nim', value: '"2406123456"', type: 'char[15]', changed: true }],
             output: [],
-            note: 'Field nama diisi "Rina" menggunakan strcpy dan operator titik (.).',
+            note: 'strcpy mengisi field nim pada mhs[0].',
           },
           {
             line: 4,
-            variables: [{ name: 'm1', value: '{nama: "Rina", nilai: 85}', type: 'struct Mhs', address: '0x200', changed: true }],
+            variables: [{ name: 'mhs[0].nama', value: '"Raka"', type: 'char[50]', changed: true }],
             output: [],
-            note: 'Field nilai diisi 85 menggunakan m1.nilai.',
+            note: 'strcpy mengisi field nama pada mhs[0].',
           },
           {
             line: 5,
-            variables: [
-              { name: 'm1', value: '{nama: "Rina", nilai: 85}', type: 'struct Mhs', address: '0x200' },
-              { name: 'p', value: '0x200 (→ m1)', type: 'struct Mhs*', changed: true },
-            ],
+            variables: [{ name: 'mhs[0].nilai', value: '88.5', type: 'float', changed: true }],
             output: [],
-            note: 'Pointer p dibuat dan diarahkan ke alamat m1 (0x200).',
+            note: 'mhs[0].nilai diisi 88.5 memakai operator titik (.).',
           },
           {
             line: 6,
             variables: [
-              { name: 'm1', value: '{nama: "Rina", nilai: 92}', type: 'struct Mhs', address: '0x200', changed: true },
-              { name: 'p', value: '0x200 (→ m1)', type: 'struct Mhs*' },
+              { name: 'mhs[0].nilai', value: '88.5', type: 'float' },
+              { name: 'ptrMhs', value: '0x200 (→ mhs[0])', type: 'struct Mahasiswa*', changed: true },
             ],
             output: [],
-            note: 'Operator panah (p->nilai) langsung mengubah field nilai milik m1 menjadi 92!',
+            note: 'Pointer ptrMhs menunjuk ke alamat mhs[0].',
           },
           {
             line: 7,
-            variables: [{ name: 'm1', value: '{nama: "Rina", nilai: 92}', type: 'struct Mhs', address: '0x200' }],
-            output: ['Rina: 92'],
-            note: 'Mencetak m1.nama dan m1.nilai yang sudah diperbarui.',
+            variables: [
+              { name: 'mhs[0].nilai', value: '92.5', type: 'float', changed: true },
+              { name: 'ptrMhs', value: '0x200 (→ mhs[0])', type: 'struct Mahasiswa*' },
+            ],
+            output: [],
+            note: 'ptrMhs->nilai = 92.5 mengubah field nilai milik mhs[0] menjadi 92.5!',
+          },
+          {
+            line: 8,
+            variables: [
+              { name: 'mhs[0].nama', value: '"Raka"', type: 'char[50]' },
+              { name: 'mhs[0].nilai', value: '92.5', type: 'float' },
+            ],
+            output: ['Raka - 92.5'],
+            note: 'Mencetak Raka - 92.5.',
+          },
+        ],
+      },
+      {
+        id: 'trace-struct-2',
+        title: 'Pass by Value vs Pass by Reference pada Struct',
+        description:
+          'Bandingkan fungsi yang menerima struct biasa (salinan) vs pointer struct (*p).',
+        language: 'c',
+        question: 'Tebak nilai akhir m1.nilai yang dicetak!',
+        expectedOutput: 'Nilai akhir: 95.0',
+        logicSummary:
+          'ubahBiasa(m1) hanya mengubah salinan (nilai tetap 70.0). Baru setelah ubahRef(&m1) dipanggil memakai pointer p->nilai, m1.nilai berubah menjadi 95.0.',
+        lines: [
+          'struct Mahasiswa { char nama[50]; float nilai; };',
+          'void ubahBiasa(struct Mahasiswa m) { m.nilai = 100.0; }',
+          'void ubahRef(struct Mahasiswa *p) { p->nilai = 95.0; }',
+          'int main() {',
+          '  struct Mahasiswa m1 = {"Budi", 70.0};',
+          '  ubahBiasa(m1);',
+          '  ubahRef(&m1);',
+          '  printf("Nilai akhir: %.1f", m1.nilai);',
+          '}',
+        ],
+        steps: [
+          {
+            line: 5,
+            variables: [{ name: 'm1', value: '{"Budi", 70.0}', type: 'struct Mahasiswa', changed: true }],
+            output: [],
+            note: 'm1 dibuat dengan nama "Budi" dan nilai 70.0.',
+          },
+          {
+            line: 6,
+            variables: [{ name: 'm1', value: '{"Budi", 70.0}', type: 'struct Mahasiswa' }],
+            output: [],
+            note: 'ubahBiasa(m1) menyalin struct ke m; m.nilai = 100.0 tidak mengubah m1 di main().',
+          },
+          {
+            line: 7,
+            variables: [{ name: 'm1', value: '{"Budi", 95.0}', type: 'struct Mahasiswa', changed: true }],
+            output: [],
+            note: 'ubahRef(&m1) mengirim alamat m1, sehingga p->nilai = 95.0 mengubah m1.nilai asli!',
+          },
+          {
+            line: 8,
+            variables: [{ name: 'm1', value: '{"Budi", 95.0}', type: 'struct Mahasiswa' }],
+            output: ['Nilai akhir: 95.0'],
+            note: 'Mencetak Nilai akhir: 95.0.',
           },
         ],
       },
@@ -1071,220 +1820,399 @@ int main() {
         id: 'drill-struct-1',
         type: 'fill',
         levelLabel: 'Dasar',
-        title: 'Latihan 1: Mendefinisikan & Mengakses Array of Struct',
+        title: 'Mengisi Array of Struct & Akses Pointer',
         instruction:
-          'Lengkapi definisi struct dan cara mengakses field pada elemen array struct.',
+          'Lengkapi strcpy untuk nama mahasiswa, dan operator panah (->) untuk pointer struct.',
         segments: [
-          { type: 'code', text: 'typedef ' },
+          { type: 'code', text: 'struct Mahasiswa mhs[2];\n' },
           {
             type: 'blank',
             id: 'b1',
-            answers: ['struct'],
-            placeholder: 'kata kunci',
-            widthCh: 8,
-            hint: 'Kata kunci C untuk membuat tipe data bentukan.',
-            explanation: 'typedef struct digunakan agar kita tidak perlu mengetik kata struct berulang kali.',
+            answers: ['strcpy(mhs[0].nama, "Raka")', 'strcpy(mhs[0].nama,"Raka")'],
+            placeholder: 'isi nama mhs[0]',
+            widthCh: 27,
+            hint: 'Gunakan strcpy pada mhs[0].nama.',
+            explanation: 'String di dalam struct wajib diisi memakai strcpy(mhs[0].nama, "Raka").',
           },
-          { type: 'code', text: ' {\n  char nim[15];\n  float ipk;\n} Mahasiswa;\n\nint main() {\n  Mahasiswa kelas[2];\n  ' },
+          { type: 'code', text: ';\nmhs[0].nilai = 88.5;\nstruct Mahasiswa *ptrMhs = &mhs[0];\nprintf("%s - %.1f", ' },
           {
             type: 'blank',
             id: 'b2',
-            answers: ['kelas[0].ipk'],
-            placeholder: 'akses ipk ke-0',
+            answers: ['ptrMhs->nama'],
+            placeholder: 'nama via pointer',
             widthCh: 14,
-            hint: 'Pilih indeks [0] lalu gunakan operator titik untuk field ipk.',
-            explanation: 'kelas[0] adalah variabel struct biasa, sehingga diakses dengan titik: kelas[0].ipk.',
+            hint: 'Akses nama melalui pointer ptrMhs memakai ->.',
+            explanation: 'Karena ptrMhs adalah pointer, gunakan ptrMhs->nama.',
           },
-          { type: 'code', text: ' = 3.75;\n  return 0;\n}' },
+          { type: 'code', text: ', ptrMhs->nilai);' },
         ],
       },
       {
         id: 'drill-struct-2',
         type: 'fill',
         levelLabel: 'Menengah',
-        title: 'Latihan 2: Mengakses Struct Melalui Pointer',
-        instruction:
-          'Pilih operator yang benar ketika menerima parameter berupa pointer ke struct.',
+        title: 'Definisi Struct & Penutup Titik Koma',
+        instruction: 'Lengkapi definisi struct Mahasiswa beserta penutup sintaks yang wajib ada.',
         segments: [
-          { type: 'code', text: 'void tampil(Mahasiswa *m) {\n  printf("IPK: %.2f\\n", ' },
+          { type: 'code', text: '' },
           {
             type: 'blank',
             id: 'b1',
-            answers: ['m->ipk'],
-            placeholder: 'akses via pointer',
-            widthCh: 9,
-            hint: 'Gunakan tanda panah (->) karena m adalah pointer.',
-            explanation: 'm adalah pointer ke Mahasiswa, sehingga field ipk diakses dengan m->ipk.',
+            answers: ['struct'],
+            placeholder: 'kata kunci',
+            widthCh: 8,
+            hint: 'Kata kunci C untuk tipe data bentukan.',
+            explanation: 'struct dipakai untuk mengelompokkan beberapa tipe data.',
           },
-          { type: 'code', text: ');\n}' },
+          { type: 'code', text: ' Mahasiswa {\n  char nim[15];\n  char nama[50];\n  float nilai;\n' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['};'],
+            placeholder: 'tutup struct',
+            widthCh: 5,
+            hint: 'Jangan lupa tanda titik koma setelah kurung kurawal tutup.',
+            explanation: 'Definisi struct wajib diakhiri dengan };.',
+          },
         ],
       },
       {
         id: 'drill-struct-3',
         type: 'mcq',
-        levelLabel: 'Bug Hunter',
-        title: 'Latihan 3: Perbaiki Operator Akses yang Salah',
-        instruction: 'Baris mana yang menyebabkan error kompilasi pada kode berikut?',
-        code: 'typedef struct { int id; } Buku;\nBuku rak[3];\nBuku *p = &rak[1];\n(*p)->id = 10; // Baris X',
+        levelLabel: 'Jebakan Umum',
+        title: 'Salah Operator Akses pada Pointer Struct',
+        instruction: 'Mengapa baris terakhir pada potongan kode berikut menghasilkan compile error?',
+        code: 'struct Mahasiswa *ptrMhs = &mhs[0];\nptrMhs.nilai = 90.0;',
         options: [
-          { id: 'a', label: 'Benar semua, tidak ada error', isCorrect: false },
-          { id: 'b', label: 'Baris X salah: (*p) sudah bertipe Buku, harusnya (*p).id atau p->id', isCorrect: true },
-          { id: 'c', label: 'Buku *p = &rak[1] tidak valid di C', isCorrect: false },
-          { id: 'd', label: 'Array struct tidak boleh ditunjuk oleh pointer', isCorrect: false },
+          { text: 'ptrMhs adalah pointer ke struct sehingga wajib memakai panah (ptrMhs->nilai), bukan titik', isCorrect: true },
+          { text: 'Field nilai bertipe float tidak boleh diisi 90.0', isCorrect: false },
+          { text: 'mhs[0] tidak boleh diambil alamatnya memakai &', isCorrect: false },
+          { text: 'Harus memakai strcpy untuk mengisi float', isCorrect: false },
+        ],
+        explanation: 'Pointer ke struct wajib menggunakan operator -> (panah), bukan . (titik).',
+      },
+      {
+        id: 'drill-struct-4',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Mengisi Field Nama di Struct dengan =',
+        instruction: 'Manakah cara yang BENAR untuk mengisi nama "Raka" ke dalam struct Mahasiswa mhs[0]?',
+        code: 'struct Mahasiswa mhs[2];',
+        options: [
+          { text: 'strcpy(mhs[0].nama, "Raka");', isCorrect: true },
+          { text: 'mhs[0].nama = "Raka";', isCorrect: false },
+          { text: 'mhs[0]->nama = "Raka";', isCorrect: false },
+          { text: 'strcmp(mhs[0].nama, "Raka");', isCorrect: false },
         ],
         explanation:
-          'p adalah pointer (pakai p->id), sedangkan *p sudah di-dereference menjadi struct biasa (pakai (*p).id). Memakai (*p)->id akan ditolak compiler!',
+          'mhs[0] adalah struct biasa (pakai titik .) dan nama adalah array char (wajib strcpy, bukan =).',
+      },
+      {
+        id: 'drill-struct-5',
+        type: 'mcq',
+        levelLabel: 'Tebak Output',
+        title: 'Pass by Value pada Struct',
+        instruction: 'Berapa nilai yang dicetak oleh printf di main()?',
+        code: 'struct Mhs { int skor; };\nvoid reset(struct Mhs x) { x.skor = 0; }\nint main() {\n  struct Mhs a = {85};\n  reset(a);\n  printf("%d", a.skor);\n}',
+        options: [
+          { text: '85', isCorrect: true },
+          { text: '0', isCorrect: false },
+          { text: 'Error compile', isCorrect: false },
+          { text: 'Nilai sampah', isCorrect: false },
+        ],
+        explanation:
+          'Fungsi reset(struct Mhs x) menerima salinan struct (pass-by-value), sehingga a.skor di main() tetap 85.',
+      },
+      {
+        id: 'drill-struct-6',
+        type: 'fill',
+        levelLabel: 'Menengah',
+        title: 'Fungsi Menerima Pointer Struct',
+        instruction: 'Lengkapi fungsi cetakMhs yang menerima pointer struct Mahasiswa *p.',
+        segments: [
+          { type: 'code', text: 'void cetakMhs(struct Mahasiswa *p) {\n  printf("%s: %.1f\\n", ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['p->nama, p->nilai', 'p->nama,p->nilai'],
+            placeholder: 'akses nama dan nilai',
+            widthCh: 20,
+            hint: 'Gunakan p->nama dan p->nilai.',
+            explanation: 'Karena p bertipe struct Mahasiswa*, kedua field diakses memakai ->.',
+          },
+          { type: 'code', text: ');\n}' },
+        ],
       },
     ],
     challenge: {
       title: 'Proyek Mini Tahap 5: Array of Struct Mahasiswa',
       scenario:
-        'Gabungkan Array, String, Function, dan Struct untuk menyimpan profil lengkap 3 mahasiswa dalam satu Array of Struct bernama Mahasiswa daftar[3].',
+        'Gabungkan struct Mahasiswa (nim, nama, array nilai 3 matkul, rata-rata) dan Array of Struct untuk menampung daftar mahasiswa pada "Sistem Rekap Nilai Mahasiswa".',
       checklist: [
-        'Buat typedef struct Mahasiswa dengan field: nim, nama, tugas, uts, uas, akhir, dan grade.',
-        'Isi data 3 mahasiswa menggunakan loop.',
-        'Cetak tabel rekap lengkap dengan rapi menggunakan fungsi void cetakRekap(Mahasiswa data[], int jumlah).',
+        'Buat struct Mahasiswa { char nim[15]; char nama[50]; int nilai[3]; float rata; }; (jangan lupa ;).',
+        'Buat array struct Mahasiswa daftar[3]; dan isi data memakai strcpy() untuk nim dan nama.',
+        'Buat fungsi void tampil(struct Mahasiswa *p) menggunakan operator panah (->) untuk mencetak data mahasiswa.',
       ],
       solutionCode: `#include <stdio.h>
+#include <string.h>
 
-typedef struct {
+struct Mahasiswa {
     char nim[15];
-    char nama[30];
-    int tugas, uts, uas;
-    float akhir;
-    char grade;
-} Mahasiswa;
+    char nama[50];
+    int nilai[3];
+    float rata;
+};
 
-void cetakRekap(Mahasiswa data[], int n) {
-    printf("\\n%-10s %-15s %-6s %-5s\\n", "NIM", "Nama", "Akhir", "Grade");
-    for (int i = 0; i < n; i++) {
-        printf("%-10s %-15s %-6.2f %-5c\\n",
-               data[i].nim, data[i].nama, data[i].akhir, data[i].grade);
-    }
+void tampil(struct Mahasiswa *p) {
+    printf("%s | %-12s | Rata: %.2f\\n", p->nim, p->nama, p->rata);
 }
 
 int main() {
-    Mahasiswa daftar[2] = {
-        {"260101", "Andi Pratama", 85, 80, 90, 85.5f, 'A'},
-        {"260102", "Siti Aminah", 70, 75, 72, 72.3f, 'C'}
-    };
-    cetakRekap(daftar, 2);
+    struct Mahasiswa daftar[2];
+    strcpy(daftar[0].nim, "2406123456");
+    strcpy(daftar[0].nama, "Raka");
+    daftar[0].nilai[0] = 85; daftar[0].nilai[1] = 90; daftar[0].nilai[2] = 90;
+    daftar[0].rata = (85 + 90 + 90) / 3.0f;
+
+    strcpy(daftar[1].nim, "2406123457");
+    strcpy(daftar[1].nama, "Budi");
+    daftar[1].nilai[0] = 75; daftar[1].nilai[1] = 80; daftar[1].nilai[2] = 85;
+    daftar[1].rata = (75 + 80 + 85) / 3.0f;
+
+    for (int i = 0; i < 2; i++) {
+        tampil(&daftar[i]);
+    }
     return 0;
 }`,
       solutionNotes:
-        'Menggunakan Array of Struct jauh lebih aman dan terstruktur dibanding memelihara 5 array terpisah.',
+        'Ingat tiga hal: tutup struct dengan };, isi string dengan strcpy(), dan pakai -> saat mengakses lewat pointer.',
     },
   },
   {
     id: 'file-handling',
     number: 6,
-    title: 'File Handling (fopen, fprintf, fscanf)',
+    title: 'File Handling (I/O File Eksternal)',
     shortTitle: 'File Handling',
-    subtitle: 'Menyimpan dan membaca data secara permanen ke file .txt agar tidak hilang saat program ditutup.',
+    subtitle:
+      'Menyimpan & membaca data permanen dengan siklus fopen -> fprintf/fscanf/fgets -> fclose.',
     iconName: 'FileText',
     estimatedTime: '15 menit',
     conceptSummary: {
       overview:
-        'Variabel di RAM akan hilang begitu program selesai ditutup. Dengan File Handling di C, kita bisa menyimpan data ke harddisk dalam bentuk file teks (.txt) agar bisa dibuka lagi kapan saja.',
+        'File Handling menyimpan data secara permanen ke file eksternal (.txt) agar tidak hilang saat program ditutup. Siklus wajibnya adalah 3 langkah: Buka file (fopen) -> Baca/Tulis (fscanf/fgets/fprintf) -> Tutup file (fclose).',
+      pythonNote:
+        'Catatan Python: Menggunakan with open("rekap_nilai.txt", "r") as f: yang otomatis menutup file.',
       keyPoints: [
         {
-          title: '3 Langkah Wajib: Buka → Proses → Tutup',
-          code: 'FILE *fp = fopen("data.txt", "w");\nfprintf(fp, "Halo File\\n");\nfclose(fp);',
-          explanation: 'Selalu deklarasikan pointer FILE*, buka file dengan fopen(), tulis/baca dengan fprintf()/fscanf(), dan WAJIB tutup dengan fclose().',
+          title: 'Menulis ke File ("w" atau "a")',
+          code: 'FILE *fp;\nfp = fopen("rekap_nilai.txt", "w");\nif (fp != NULL) {\n    fprintf(fp, "Raka 88.5\\n");\n    fclose(fp);\n}',
+          explanation:
+            'Mode "w" membuat file baru atau menimpa isi lama. Mode "a" menambah di baris akhir tanpa menghapus isi lama.',
         },
         {
-          title: '3 Mode Utama fopen()',
-          code: '"w" // Write  : buat baru / timpa isi lama\n"a" // Append : tambah di baris paling bawah\n"r" // Read   : hanya membaca (NULL jika file tidak ada)',
-          explanation: 'Hati-hati memilih mode "w" karena akan menghapus seluruh isi file lama jika file sudah ada!',
+          title: 'Membaca dari File ("r") dengan Cek NULL',
+          code: 'char nama[50]; float nilai;\nfp = fopen("rekap_nilai.txt", "r");\nif (fp != NULL) {\n    while (fscanf(fp, "%s %f", nama, &nilai) != EOF) {\n        printf("Nama: %s | Nilai: %.1f\\n", nama, nilai);\n    }\n    fclose(fp);\n}',
+          explanation:
+            'Mode "r" mengembalikan NULL jika file belum ada, sehingga wajib dicek if (fp != NULL) sebelum membaca dengan fscanf() sampai EOF.',
         },
       ],
-      commonMistake: {
-        title: 'Tidak mengecek NULL saat mode "r" dan lupa fclose()',
-        wrongCode: 'FILE *fp = fopen("tidak_ada.txt", "r");\nfscanf(fp, "%d", &x); // CRASH jika file belum ada!',
-        rightCode: 'FILE *fp = fopen("data.txt", "r");\nif (fp == NULL) { printf("File tidak ditemukan!"); return 1; }',
-        explanation: 'Jika file tidak ditemukan saat mode "r", fopen() mengembalikan NULL. Selalu cek if (fp == NULL) sebelum membaca file.',
-      },
+      functionBreakdown: [
+        {
+          signature: 'fopen("rekap_nilai.txt", mode)',
+          purpose:
+            'Membuka file eksternal sesuai mode: "r" (Read), "w" (Write/timpa), atau "a" (Append/tambah di akhir).',
+          parameters: 'Argumen 1: nama file. Argumen 2: mode akses ("r", "w", atau "a").',
+          returnValue: 'Pointer FILE* jika sukses, atau NULL jika gagal (misal file belum ada pada mode "r").',
+          example: 'FILE *fp = fopen("rekap_uas.txt", "w");',
+        },
+        {
+          signature: 'fprintf(fp, "Raka 88.5\\n")',
+          purpose:
+            'Menulis data terformat ke dalam file yang sedang dibuka pada mode "w" atau "a".',
+          parameters: 'fp (FILE*), string format, dan nilai/variabel yang ditulis.',
+          returnValue: 'Jumlah karakter yang ditulis ke stream buffer.',
+          example: 'fprintf(fp, "%s %.1f\\n", nama, nilai);',
+        },
+        {
+          signature: 'fscanf(fp, "%s %f", nama, &nilai) / fgets()',
+          purpose:
+            'fscanf membaca data terformat kata-per-kata dari file hingga EOF; fgets membaca satu baris utuh termasuk spasi.',
+          parameters: 'fp (FILE* mode "r"), format, dan alamat variabel tujuan (&nilai untuk angka).',
+          returnValue: 'Jumlah item terbaca, atau EOF saat mencapai akhir file.',
+          example: 'while (fscanf(fp, "%s %f", nama, &nilai) != EOF) { ... }',
+        },
+        {
+          signature: 'fclose(fp)',
+          purpose:
+            'Mendorong sisa data di buffer memori agar tersimpan sempurna ke file di disk lalu menutup stream file.',
+          parameters: 'fp: pointer FILE* yang terbuka.',
+          returnValue: '0 jika file berhasil ditutup dengan aman.',
+          example: 'fclose(fp);',
+        },
+      ],
+      commonMistakes: [
+        {
+          title: '1. Tidak Mengecek fp == NULL Saat Mode "r"',
+          wrongCode: 'fp = fopen("tidak_ada.txt", "r");\nfscanf(fp, "%s", nama); // CRASH jika file belum ada!',
+          rightCode: 'fp = fopen("rekap_uas.txt", "r");\nif (fp == NULL) { printf("File tidak ada!"); return 1; }',
+          explanation:
+            'Jika file belum ada, fopen(..., "r") mengembalikan NULL. Selalu cek fp != NULL sebelum membaca.',
+        },
+        {
+          title: '2. Salah Pilih Mode "w" vs "a"',
+          wrongCode: 'for (int i = 0; i < 3; i++) {\n  fp = fopen("rekap_uas.txt", "w"); // Data i sebelumnya terhapus terus!\n}',
+          rightCode: 'fp = fopen("rekap_uas.txt", "a"); // Mode "a" menambah tanpa menghapus isi lama',
+          explanation:
+            'Mode "w" selalu mengosongkan isi file lama setiap kali dibuka. Pakai "a" jika ingin menambah data baru.',
+        },
+        {
+          title: '3. Lupa fclose(fp)',
+          wrongCode: 'fp = fopen("rekap_uas.txt", "w");\nfprintf(fp, "Raka 88.5\\n");\n// Tidak ada fclose(fp)!',
+          rightCode: 'fp = fopen("rekap_uas.txt", "w");\nfprintf(fp, "Raka 88.5\\n");\nfclose(fp); // Data tersimpan sempurna',
+          explanation:
+            'Tanpa fclose(fp), data di buffer berisiko tidak tertulis sempurna ke dalam file.',
+        },
+      ],
     },
     tracingCases: [
       {
         id: 'trace-file-1',
-        title: 'Menulis & Menambah Data ke File rekap.txt',
+        title: 'Menulis ("w") dan Menambah ("a") ke rekap_uas.txt',
         description:
-          'Ikuti perbedaan efek mode "w" (menulis ulang) dan mode "a" (menambahkan di akhir) pada isi file.',
+          'Ikuti perubahan isi buffer memori dan isi file rekap_uas.txt saat mode "w" lalu "a" dijalankan.',
         language: 'c',
-        question: 'Tebak apa isi akhir file rekap.txt dan output di layar!',
-        expectedOutput: 'Data tersimpan!',
+        question: 'Tebak isi akhir file rekap_uas.txt dan output di konsol!',
+        expectedOutput: 'Tersimpan!',
         logicSummary:
-          'fopen dengan "w" membuat file kosong lalu menulis "Andi 85". Setelah ditutup dan dibuka lagi dengan "a", baris "Budi 90" ditambahkan di bawahnya tanpa menghapus Andi.',
+          'Mode "w" menulis "Raka 88.5\\n" lalu ditutup fclose(fp). Mode "a" menambahkan "Budi 80.0\\n" di baris kedua tanpa menghapus Raka.',
         lines: [
-          'FILE *fp = fopen("rekap.txt", "w");',
-          'fprintf(fp, "Andi 85\\n");',
+          'FILE *fp = fopen("rekap_uas.txt", "w");',
+          'fprintf(fp, "Raka 88.5\\n");',
           'fclose(fp);',
-          'fp = fopen("rekap.txt", "a");',
-          'fprintf(fp, "Budi 90\\n");',
+          'fp = fopen("rekap_uas.txt", "a");',
+          'fprintf(fp, "Budi 80.0\\n");',
           'fclose(fp);',
-          'printf("Data tersimpan!");',
+          'printf("Tersimpan!");',
         ],
         steps: [
           {
             line: 1,
             variables: [
               { name: 'fp', value: '0xF01 (mode: w)', type: 'FILE*', changed: true },
-              { name: 'rekap.txt', value: '"" (kosong)', type: 'Disk File', changed: true },
+              { name: 'rekap_uas.txt', value: '"" (kosong)', type: 'File Disk', changed: true },
             ],
             output: [],
-            note: 'Membuka rekap.txt dengan mode "w". Jika file sudah ada sebelumnya, isinya dikosongkan.',
+            note: 'Membuka rekap_uas.txt mode "w" (isi lama dihapus/file baru dibuat).',
           },
           {
             line: 2,
             variables: [
               { name: 'fp', value: '0xF01 (mode: w)', type: 'FILE*' },
-              { name: 'rekap.txt', value: '"Andi 85\\n"', type: 'Disk File', changed: true },
+              { name: 'rekap_uas.txt', value: '"Raka 88.5\\n"', type: 'File Disk', changed: true },
             ],
             output: [],
-            note: 'fprintf menulis teks "Andi 85" ke dalam stream file fp.',
+            note: 'fprintf menulis "Raka 88.5" ke buffer file.',
           },
           {
             line: 3,
             variables: [
               { name: 'fp', value: '(ditutup)', type: 'FILE*', changed: true },
-              { name: 'rekap.txt', value: '"Andi 85\\n"', type: 'Disk File' },
+              { name: 'rekap_uas.txt', value: '"Raka 88.5\\n"', type: 'File Disk' },
             ],
             output: [],
-            note: 'fclose(fp) menyimpan buffer ke disk secara permanen dan melepas file.',
+            note: 'fclose(fp) menyimpan data secara permanen ke disk.',
           },
           {
             line: 4,
             variables: [
               { name: 'fp', value: '0xF02 (mode: a)', type: 'FILE*', changed: true },
-              { name: 'rekap.txt', value: '"Andi 85\\n"', type: 'Disk File' },
+              { name: 'rekap_uas.txt', value: '"Raka 88.5\\n"', type: 'File Disk' },
             ],
             output: [],
-            note: 'Membuka kembali rekap.txt dengan mode "a" (Append). Data lama tetap aman.',
+            note: 'Membuka lagi dengan mode "a" (Append); data Raka tetap aman.',
           },
           {
             line: 5,
             variables: [
               { name: 'fp', value: '0xF02 (mode: a)', type: 'FILE*' },
-              { name: 'rekap.txt', value: '"Andi 85\\nBudi 90\\n"', type: 'Disk File', changed: true },
+              { name: 'rekap_uas.txt', value: '"Raka 88.5\\nBudi 80.0\\n"', type: 'File Disk', changed: true },
             ],
             output: [],
-            note: 'fprintf menulis "Budi 90" tepat di baris setelah "Andi 85".',
+            note: 'fprintf menambahkan "Budi 80.0" di baris berikutnya.',
           },
           {
             line: 6,
             variables: [
               { name: 'fp', value: '(ditutup)', type: 'FILE*', changed: true },
-              { name: 'rekap.txt', value: '"Andi 85\\nBudi 90\\n"', type: 'Disk File' },
+              { name: 'rekap_uas.txt', value: '"Raka 88.5\\nBudi 80.0\\n"', type: 'File Disk' },
             ],
             output: [],
-            note: 'File kembali ditutup dengan aman.',
+            note: 'fclose(fp) menutup stream dengan aman.',
           },
           {
             line: 7,
-            variables: [{ name: 'rekap.txt', value: '"Andi 85\\nBudi 90\\n"', type: 'Disk File' }],
-            output: ['Data tersimpan!'],
-            note: 'Program selesai dan mencetak konfirmasi di layar.',
+            variables: [{ name: 'rekap_uas.txt', value: '"Raka 88.5\\nBudi 80.0\\n"', type: 'File Disk' }],
+            output: ['Tersimpan!'],
+            note: 'Program selesai.',
+          },
+        ],
+      },
+      {
+        id: 'trace-file-2',
+        title: 'Membaca rekap_nilai.txt dengan Cek fp != NULL & EOF',
+        description:
+          'Ikuti loop while(fscanf(...) != EOF) membaca isi file baris demi baris.',
+        language: 'c',
+        question: 'Tebak output yang dicetak jika file berisi "Raka 88.5"!',
+        expectedOutput: 'Nama: Raka | Nilai: 88.5',
+        logicSummary:
+          'fopen("r") berhasil sehingga fp != NULL. fscanf membaca "Raka" ke nama dan 88.5 ke nilai, mencetaknya, lalu putaran berikutnya mencapai EOF dan menutup file.',
+        lines: [
+          'char nama[50]; float nilai;',
+          'FILE *fp = fopen("rekap_nilai.txt", "r");',
+          'if (fp != NULL) {',
+          '  while (fscanf(fp, "%s %f", nama, &nilai) != EOF) {',
+          '    printf("Nama: %s | Nilai: %.1f", nama, nilai);',
+          '  }',
+          '  fclose(fp);',
+          '}',
+        ],
+        steps: [
+          {
+            line: 2,
+            variables: [{ name: 'fp', value: '0xF03 (mode: r)', type: 'FILE*', changed: true }],
+            output: [],
+            note: 'File rekap_nilai.txt ada di disk, sehingga fopen mengembalikan pointer valid.',
+          },
+          {
+            line: 3,
+            variables: [{ name: 'fp != NULL', value: 'BENAR', type: 'kondisi', changed: true }],
+            output: [],
+            note: 'Pengecekan NULL mencegah program crash.',
+          },
+          {
+            line: 4,
+            variables: [
+              { name: 'nama', value: '"Raka"', type: 'char[50]', changed: true },
+              { name: 'nilai', value: '88.5', type: 'float', changed: true },
+            ],
+            output: [],
+            note: 'fscanf membaca 1 pasang nama & nilai (tidak sama dengan EOF).',
+          },
+          {
+            line: 5,
+            variables: [
+              { name: 'nama', value: '"Raka"', type: 'char[50]' },
+              { name: 'nilai', value: '88.5', type: 'float' },
+            ],
+            output: ['Nama: Raka | Nilai: 88.5'],
+            note: 'Mencetak data mahasiswa yang berhasil dibaca.',
+          },
+          {
+            line: 7,
+            variables: [{ name: 'fp', value: '(ditutup)', type: 'FILE*', changed: true }],
+            output: ['Nama: Raka | Nilai: 88.5'],
+            note: 'Iterasi berikutnya bertemu EOF, loop selesai, lalu fclose(fp) dipanggil.',
           },
         ],
       },
@@ -1294,38 +2222,38 @@ int main() {
         id: 'drill-file-1',
         type: 'fill',
         levelLabel: 'Dasar',
-        title: 'Latihan 1: Menambah Catatan Tanpa Menghapus Isi Lama',
-        instruction: 'Lengkapi mode fopen, fungsi tulis file, dan fungsi penutup file.',
+        title: 'Menambah Data Tanpa Menghapus Isi Lama',
+        instruction: 'Lengkapi mode append, fungsi tulis file, dan penutup stream file.',
         segments: [
-          { type: 'code', text: 'FILE *f = fopen("log.txt", "' },
+          { type: 'code', text: 'FILE *fp = fopen("rekap_uas.txt", "' },
           {
             type: 'blank',
             id: 'b1',
             answers: ['a'],
             placeholder: 'mode',
             widthCh: 4,
-            hint: 'Ingin menambah (append) tanpa menimpa isi lama.',
-            explanation: 'Mode "a" (append) menambahkan tulisan baru di akhir file.',
+            hint: 'Mode Append agar data lama tidak terhapus.',
+            explanation: 'Mode "a" menambahkan data baru di baris paling akhir file.',
           },
-          { type: 'code', text: '");\nif (f != NULL) {\n  ' },
+          { type: 'code', text: '");\nif (fp != NULL) {\n  ' },
           {
             type: 'blank',
             id: 'b2',
             answers: ['fprintf'],
             placeholder: 'fungsi tulis',
             widthCh: 9,
-            hint: 'Mirip printf, tapi diawali huruf f untuk file.',
-            explanation: 'fprintf(f, ...) menulis teks terformat ke dalam file f.',
+            hint: 'Fungsi cetak terformat ke file.',
+            explanation: 'fprintf(fp, ...) menulis data ke file.',
           },
-          { type: 'code', text: '(f, "Sesi selesai\\n");\n  ' },
+          { type: 'code', text: '(fp, "Raka 88.5\\n");\n  ' },
           {
             type: 'blank',
             id: 'b3',
-            answers: ['fclose(f)'],
+            answers: ['fclose(fp)'],
             placeholder: 'tutup file',
-            widthCh: 11,
-            hint: 'Jangan lupa menutup pointer f.',
-            explanation: 'fclose(f) memastikan seluruh data di buffer benar-benar tersimpan ke file.',
+            widthCh: 12,
+            hint: 'Wajib tutup file agar tersimpan di disk.',
+            explanation: 'fclose(fp) menyinkronkan buffer dan menutup file.',
           },
           { type: 'code', text: ';\n}' },
         ],
@@ -1334,195 +2262,351 @@ int main() {
         id: 'drill-file-2',
         type: 'fill',
         levelLabel: 'Menengah',
-        title: 'Latihan 2: Membaca Data dari File dengan fscanf',
-        instruction: 'Lengkapi pengecekan file gagal dibuka dan pembacaan baris memakai fscanf.',
+        title: 'Membaca Data dengan Cek NULL & EOF',
+        instruction: 'Lengkapi pengecekan NULL dan loop fscanf sampai EOF.',
         segments: [
-          { type: 'code', text: 'FILE *fp = fopen("skor.txt", "r");\nif (' },
+          { type: 'code', text: 'char nama[50]; float nilai;\nFILE *fp = fopen("rekap_nilai.txt", "r");\nif (' },
           {
             type: 'blank',
             id: 'b1',
-            answers: ['fp == NULL', 'fp==NULL'],
-            placeholder: 'cek gagal',
+            answers: ['fp != NULL', 'fp!=NULL'],
+            placeholder: 'cek file ada',
             widthCh: 12,
-            hint: 'Periksa apakah fp bernilai NULL.',
-            explanation: 'Jika file skor.txt tidak ada, fopen("r") mengembalikan NULL.',
+            hint: 'Pastikan fp tidak sama dengan NULL.',
+            explanation: 'Mengecek fp != NULL mencegah crash jika file belum ada.',
           },
-          { type: 'code', text: ') {\n  printf("File tidak ada!\\n");\n  return 1;\n}\nint skor;\nwhile (' },
+          { type: 'code', text: ') {\n  while (' },
           {
             type: 'blank',
             id: 'b2',
-            answers: ['fscanf(fp, "%d", &skor)', 'fscanf(fp,"%d",&skor)'],
-            placeholder: 'baca integer dari fp',
-            widthCh: 24,
-            hint: 'Gunakan fscanf(fp, "%d", &skor) untuk membaca satu angka tiap iterasi.',
-            explanation: 'fscanf mengembalikan jumlah data yang berhasil dibaca (1), atau EOF jika file sudah habis.',
+            answers: ['fscanf(fp, "%s %f", nama, &nilai)', 'fscanf(fp,"%s %f",nama,&nilai)'],
+            placeholder: 'baca nama & nilai',
+            widthCh: 33,
+            hint: 'Gunakan fscanf(fp, "%s %f", nama, &nilai).',
+            explanation: 'fscanf membaca string nama (tanpa &) dan float nilai (dengan &).',
           },
-          { type: 'code', text: ' != EOF) {\n  printf("Skor: %d\\n", skor);\n}\nfclose(fp);' },
+          { type: 'code', text: ' != EOF) {\n    printf("%s %.1f\\n", nama, nilai);\n  }\n  fclose(fp);\n}' },
         ],
       },
       {
         id: 'drill-file-3',
         type: 'mcq',
-        levelLabel: 'Analisis Mode',
-        title: 'Latihan 3: Apa Isi Akhir catatan.txt?',
-        instruction: 'Telusuri urutan operasi file berikut dengan cermat!',
-        code: 'FILE *f = fopen("catatan.txt", "w");\nfprintf(f, "Baris 1\\n");\nfclose(f);\n\nf = fopen("catatan.txt", "w");\nfprintf(f, "Baris 2\\n");\nfclose(f);',
+        levelLabel: 'Jebakan Umum',
+        title: 'Salah Pakai Mode "w" di Dalam Loop',
+        instruction: 'Jika loop berjalan 3 kali dan selalu memanggil fopen("rekap_uas.txt", "w"), apa isi akhir file tersebut?',
+        code: 'for (int i = 1; i <= 3; i++) {\n  FILE *fp = fopen("rekap_uas.txt", "w");\n  fprintf(fp, "Data %d\\n", i);\n  fclose(fp);\n}',
         options: [
-          { id: 'a', label: 'Baris 1 diikuti Baris 2', isCorrect: false },
-          { id: 'b', label: 'Hanya Baris 2 saja', isCorrect: true },
-          { id: 'c', label: 'Hanya Baris 1 saja', isCorrect: false },
-          { id: 'd', label: 'File menjadi kosong', isCorrect: false },
+          { text: 'Hanya berisi "Data 3" karena mode "w" menimpa isi sebelumnya tiap kali dibuka', isCorrect: true },
+          { text: 'Berisi Data 1, Data 2, dan Data 3', isCorrect: false },
+          { text: 'File kosong karena dibuka 3 kali', isCorrect: false },
+          { text: 'Terjadi compile error', isCorrect: false },
         ],
         explanation:
-          'Pemanggilan fopen("catatan.txt", "w") yang kedua menghapus seluruh isi file sebelumnya ("Baris 1"), lalu menuliskan "Baris 2". Jika ingin menambah, harus memakai mode "a".',
+          'Mode "w" menghapus isi lama setiap kali fopen dipanggil. Untuk menambah di dalam loop, gunakan mode "a" atau buka "w" sekali di luar loop.',
+      },
+      {
+        id: 'drill-file-4',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Membuka File yang Belum Ada dengan Mode "r"',
+        instruction: 'Apa yang terjadi jika memanggil fopen("kosong.txt", "r") saat file belum ada, lalu langsung memanggil fscanf tanpa cek NULL?',
+        code: 'FILE *fp = fopen("kosong.txt", "r");\nfscanf(fp, "%s", nama);',
+        options: [
+          { text: 'fopen mengembalikan NULL sehingga fscanf() akan crash', isCorrect: true },
+          { text: 'C otomatis membuatkan file kosong.txt yang baru', isCorrect: false },
+          { text: 'nama otomatis diisi kata "kosong"', isCorrect: false },
+          { text: 'fscanf() mengembalikan 0 tanpa error', isCorrect: false },
+        ],
+        explanation: 'Mode "r" hanya membaca file yang sudah ada; jika tidak ada, fopen mengembalikan NULL.',
+      },
+      {
+        id: 'drill-file-5',
+        type: 'fill',
+        levelLabel: 'Menengah',
+        title: 'Membaca Satu Baris Kalimat dengan fgets()',
+        instruction: 'Lengkapi pemanggilan fgets untuk membaca maksimal 99 karakter per baris dari fp.',
+        segments: [
+          { type: 'code', text: 'char baris[100];\nwhile (' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['fgets(baris, 100, fp)', 'fgets(baris, sizeof(baris), fp)'],
+            placeholder: 'baca baris',
+            widthCh: 23,
+            hint: 'Format: fgets(buffer, ukuran, fp).',
+            explanation: 'fgets membaca satu baris teks utuh termasuk spasi hingga \\n atau EOF.',
+          },
+          { type: 'code', text: ' != NULL) {\n  printf("%s", baris);\n}' },
+        ],
+      },
+      {
+        id: 'drill-file-6',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Dampak Lupa Memanggil fclose(fp)',
+        instruction: 'Mengapa menutup file dengan fclose(fp) diwajibkan setelah selesai menulis?',
+        code: 'FILE *fp = fopen("rekap_uas.txt", "w");\nfprintf(fp, "Raka 88.5\\n");\n// Lupa fclose(fp);',
+        options: [
+          { text: 'Agar data yang masih tertahan di buffer memori tersimpan sempurna ke file di disk', isCorrect: true },
+          { text: 'Agar tipe variabel FILE* berubah menjadi integer', isCorrect: false },
+          { text: 'Agar compiler menghapus file .txt setelah selesai', isCorrect: false },
+          { text: 'Karena printf tidak bisa jalan sebelum fclose', isCorrect: false },
+        ],
+        explanation: 'fclose(fp) memastikan seluruh buffer ditulis ke disk secara utuh dan membebaskan file.',
       },
     ],
     challenge: {
-      title: 'Proyek Mini Tahap 6: Ekspor Rekap Nilai ke rekap_nilai.txt',
+      title: 'Proyek Mini Tahap 6: Simpan & Baca rekap_uas.txt',
       scenario:
-        'Tambahkan fitur ekspor agar data Array of Struct Mahasiswa yang sudah dihitung di Modul 5 tersimpan permanen ke dalam file rekap_nilai.txt.',
+        'Sesuai Studi Kasus Terpadu di silabus, simpan hasil rekap array of struct Mahasiswa ke file "rekap_uas.txt" lalu baca kembali isinya dari disk.',
       checklist: [
-        'Buat fungsi void simpanKeFile(Mahasiswa data[], int n).',
-        'Buka file "rekap_nilai.txt" dengan mode "w" dan cek if (fp == NULL).',
-        'Tulis seluruh baris mahasiswa menggunakan fprintf() dan tutup dengan fclose(fp).',
+        'Buka "rekap_uas.txt" dengan mode "w" (atau "a"), cek fp != NULL, tulis seluruh mahasiswa via fprintf(), dan tutup dengan fclose(fp).',
+        'Buka kembali "rekap_uas.txt" dengan mode "r", cek fp != NULL, lalu baca memakai while (fscanf(...) != EOF).',
+        'Tutup file dengan fclose(fp) setelah selesai membaca.',
       ],
       solutionCode: `#include <stdio.h>
+#include <string.h>
 
-typedef struct {
+struct Mahasiswa {
     char nim[15];
-    char nama[30];
-    float akhir;
-    char grade;
-} Mahasiswa;
-
-void simpanKeFile(Mahasiswa data[], int n) {
-    FILE *fp = fopen("rekap_nilai.txt", "w");
-    if (fp == NULL) {
-        printf("Gagal membuat file!\\n");
-        return;
-    }
-    fprintf(fp, "NIM,Nama,NilaiAkhir,Grade\\n");
-    for (int i = 0; i < n; i++) {
-        fprintf(fp, "%s,%s,%.2f,%c\\n",
-                data[i].nim, data[i].nama, data[i].akhir, data[i].grade);
-    }
-    fclose(fp);
-    printf("Berhasil disimpan ke rekap_nilai.txt!\\n");
-}
+    char nama[50];
+    float rata;
+};
 
 int main() {
-    Mahasiswa mhs[2] = {
-        {"260101", "Andi", 85.5f, 'A'},
-        {"260102", "Siti", 72.3f, 'C'}
+    struct Mahasiswa mhs[2] = {
+        {"2406123456", "Raka", 88.5f},
+        {"2406123457", "Budi", 79.0f}
     };
-    simpanKeFile(mhs, 2);
+
+    // 1. Simpan ke rekap_uas.txt
+    FILE *fp = fopen("rekap_uas.txt", "w");
+    if (fp != NULL) {
+        for (int i = 0; i < 2; i++) {
+            fprintf(fp, "%s %s %.1f\\n", mhs[i].nim, mhs[i].nama, mhs[i].rata);
+        }
+        fclose(fp);
+    }
+
+    // 2. Baca kembali dari rekap_uas.txt
+    char nim[15], nama[50];
+    float rata;
+    fp = fopen("rekap_uas.txt", "r");
+    if (fp == NULL) {
+        printf("File tidak ditemukan!\\n");
+        return 1;
+    }
+    while (fscanf(fp, "%s %s %f", nim, nama, &rata) != EOF) {
+        printf("NIM: %s | Nama: %s | Rata: %.1f\\n", nim, nama, rata);
+    }
+    fclose(fp);
     return 0;
 }`,
       solutionNotes:
-        'Format dipisahkan koma seperti ini juga bisa langsung dibuka di Microsoft Excel sebagai file CSV jika ekstensinya diganti .csv!',
+        'Selalu pastikan format fscanf() saat membaca persis sama dengan format fprintf() saat menulis.',
     },
   },
   {
     id: 'git',
     number: 7,
-    title: 'Git & GitHub Workflow',
+    title: 'Git & GitHub Dasar',
     shortTitle: 'Git & GitHub',
-    subtitle: 'Mengelola riwayat versi kode, membuat branch fitur, dan sinkronisasi ke GitHub.',
+    subtitle:
+      'Mengelola riwayat versi kode di Working Directory, Staging Area, Local Repo, dan GitHub Remote.',
     iconName: 'GitBranch',
     estimatedTime: '15 menit',
     conceptSummary: {
       overview:
-        'Pernah menyimpan file bernama "tugas_final.c", "tugas_final_revisi.c", "tugas_final_fix_beneran.c"? Git menyelesaikan masalah itu! Git mencatat setiap perubahan kode di 4 area kerja agar kita bisa kembali ke versi lama atau bekerja tim tanpa saling menimpa file.',
+        'Git adalah Version Control System (VCS) untuk mencatat riwayat perubahan kode dan kolaborasi. Perubahan bergerak melalui 3 area kerja lokal (Working Directory -> Staging Area -> Local Repository) hingga ke Remote Repository (GitHub).',
       keyPoints: [
         {
-          title: '3 Area Lokal + 1 Remote GitHub',
-          code: 'Working Dir  --(git add)-->  Staging Area\nStaging Area --(git commit)--> Local Repo\nLocal Repo   --(git push)-->   GitHub Remote',
-          explanation: 'File yang diedit berada di Working Directory. Pilih file yang siap disimpan dengan git add, catat permanen dengan git commit, lalu kirim ke cloud GitHub dengan git push.',
+          title: 'Alur Simpan Kode ke GitHub',
+          code: 'git init\ngit status\ngit add .\ngit commit -m "Pesan commit"\ngit push origin main',
+          explanation:
+            'git add memindahkan perubahan dari Working Directory ke Staging Area; git commit merekamnya di Local Repo; git push mengunggahnya ke GitHub.',
         },
         {
-          title: 'Branching untuk Fitur Baru',
-          code: 'git branch fitur-ekspor\ngit checkout fitur-ekspor',
-          explanation: 'Branch membuat jalur kerja paralel agar eksperimen fitur baru tidak merusak kode utama yang sudah stabil di branch main.',
+          title: 'Branching & Sinkronisasi Tim',
+          code: 'git clone <url-repo>\ngit branch fitur-rekap\ngit checkout -b fitur-rekap\ngit pull origin main',
+          explanation:
+            'Gunakan branch baru (checkout -b) untuk fitur eksperimen agar branch main tetap stabil, dan git pull untuk mengambil update terbaru dari GitHub.',
         },
       ],
-      commonMistake: {
-        title: 'Menjalankan git commit sebelum git add',
-        wrongCode: 'git commit -m "update kode" // ERROR: nothing added to commit!',
-        rightCode: 'git add .\ngit commit -m "update kode"',
-        explanation: 'Git mewajibkan kita memasukkan perubahan ke Staging Area (git add) terlebih dahulu sebelum membuat snapshot (git commit).',
-      },
+      functionBreakdown: [
+        {
+          signature: 'git init & git clone <url-repo>',
+          purpose:
+            'git init menginisialisasi folder proyek lokal baru menjadi repo Git; git clone menyalin repositori yang sudah ada di GitHub ke lokal.',
+          parameters: 'git init tanpa argumen; git clone diikuti URL repositori GitHub.',
+          returnValue: 'Folder proyek memiliki pelacakan riwayat Git (.git).',
+          example: 'git init',
+        },
+        {
+          signature: 'git status & git add <file | .>',
+          purpose:
+            'git status mengecek file untracked/modified/staged; git add memindahkan perubahan ke Staging Area sebelum di-commit.',
+          parameters: 'Nama file spesifik atau titik (.) untuk semua perubahan.',
+          returnValue: 'File siap dicatat dalam snapshot commit.',
+          example: 'git add .',
+        },
+        {
+          signature: 'git commit -m "Pesan commit"',
+          purpose:
+            'Menyimpan snapshot permanen dari Staging Area ke Local Repository dengan catatan deskriptif.',
+          parameters: '-m diikuti pesan singkat dalam tanda kutip.',
+          returnValue: 'Terbentuk commit ID baru di riwayat Local Repo.',
+          example: 'git commit -m "Tambah fungsi hitungRata"',
+        },
+        {
+          signature: 'git branch <nama> & git checkout -b <nama>',
+          purpose:
+            'git branch membuat cabang baru; git checkout -b membuat sekaligus langsung berpindah ke cabang tersebut.',
+          parameters: 'Nama branch (misal fitur-ekspor).',
+          returnValue: 'Pengembangan terisolasi tanpa menimpa kode stabil di main.',
+          example: 'git checkout -b fitur-file',
+        },
+        {
+          signature: 'git push origin <branch> vs git pull origin <branch>',
+          purpose:
+            'git push mengunggah commit lokal ke GitHub; git pull mengambil dan menggabungkan update terbaru dari GitHub ke lokal.',
+          parameters: 'Remote origin dan nama branch tujuan/sumber.',
+          returnValue: 'Sinkronisasi antara Local Repo dan GitHub Remote.',
+          example: 'git push origin main',
+        },
+      ],
+      commonMistakes: [
+        {
+          title: '1. Langsung git commit Tanpa git add',
+          wrongCode: 'git commit -m "update" // Perubahan tidak tercatat karena belum di-stage!',
+          rightCode: 'git add .\ngit commit -m "update"',
+          explanation:
+            'Perubahan baru/modifikasi di Working Directory harus masuk ke Staging Area (git add) sebelum di-commit.',
+        },
+        {
+          title: '2. Tertukar Fungsi git push vs git pull',
+          wrongCode: 'git push origin main // Salah jika niatnya mau MENGAMBIL update teman dari GitHub!',
+          rightCode: 'git pull origin main // BENAR untuk mengambil & menggabungkan update dari GitHub',
+          explanation:
+            'push = kirim lokal ke GitHub; pull = tarik GitHub ke lokal.',
+        },
+        {
+          title: '3. Bekerja Langsung di main Tanpa Branch',
+          wrongCode: '# Mengedit fitur eksperimen langsung di branch main yang stabil',
+          rightCode: 'git checkout -b fitur-pencarian // Aman di branch terpisah!',
+          explanation:
+            'Membuat branch terpisah melindungi kode stabil di main saat mencoba fitur baru.',
+        },
+      ],
     },
     tracingCases: [
       {
         id: 'trace-git-1',
-        title: 'Alur Harian Simpan Kode dari Lokal hingga GitHub',
+        title: 'Alur Simpan Kode: Working Dir -> Staging -> Local Repo -> GitHub',
         description:
-          'Ikuti perpindahan status file rekap.c dan posisi branch dari awal inisialisasi hingga terunggah ke GitHub.',
+          'Ikuti perpindahan file rekap_uas.c melewati 4 area kerja Git.',
         language: 'bash',
-        question: 'Tebak berada di area mana file rekap.c setelah perintah git commit -m "selesai" dijalankan!',
+        question: 'Tebak status akhir proyek setelah git push origin main dijalankan!',
         expectedOutput: 'Branch main | Remote synced',
         logicSummary:
-          'git init mengaktifkan Git, git add . memindah perubahan ke Staging Area, git commit menyimpannya di Local Repository, dan git push mengunggah commit tersebut ke GitHub Remote.',
+          'git init memulai repo, git add memindah ke Staging Area, git commit menyimpan snapshot di Local Repo, dan git push mengunggah ke GitHub.',
         lines: [
           'git init',
-          'git add rekap.c',
-          'git commit -m "Tambah program rekap nilai"',
-          'git branch -M main',
-          'git push -u origin main',
+          'git add rekap_uas.c',
+          'git commit -m "Sistem rekap nilai"',
+          'git push origin main',
         ],
         steps: [
           {
             line: 1,
             variables: [
-              { name: 'Working Dir', value: 'rekap.c (Untracked)', type: 'Area', changed: true },
+              { name: 'Working Dir', value: 'rekap_uas.c (Untracked)', type: 'Area', changed: true },
               { name: 'Staging Area', value: '(kosong)', type: 'Area' },
-              { name: 'Local Repo', value: '(belum ada commit)', type: 'Area' },
+              { name: 'Local Repo', value: '(kosong)', type: 'Area' },
               { name: 'GitHub Remote', value: '(kosong)', type: 'Remote' },
             ],
-            output: ['Initialized empty Git repository in .git/'],
-            note: 'git init membuat folder tersembunyi .git untuk mulai melacak proyek.',
+            output: ['Initialized empty Git repository'],
+            note: 'git init mengaktifkan pelacakan Git di folder proyek.',
           },
           {
             line: 2,
             variables: [
-              { name: 'Working Dir', value: 'rekap.c (Tracked)', type: 'Area' },
-              { name: 'Staging Area', value: 'rekap.c (Staged)', type: 'Area', changed: true },
-              { name: 'Local Repo', value: '(belum ada commit)', type: 'Area' },
+              { name: 'Working Dir', value: 'clean', type: 'Area', changed: true },
+              { name: 'Staging Area', value: 'rekap_uas.c (Staged)', type: 'Area', changed: true },
+              { name: 'Local Repo', value: '(kosong)', type: 'Area' },
               { name: 'GitHub Remote', value: '(kosong)', type: 'Remote' },
             ],
-            output: ['(rekap.c masuk ke Staging Area)'],
-            note: 'git add rekap.c menandai file siap untuk dicatat pada commit berikutnya.',
+            output: ['(rekap_uas.c masuk Staging Area)'],
+            note: 'git add rekap_uas.c menandai file siap di-commit.',
           },
           {
             line: 3,
             variables: [
-              { name: 'Working Dir', value: 'clean', type: 'Area', changed: true },
               { name: 'Staging Area', value: '(kosong)', type: 'Area', changed: true },
-              { name: 'Local Repo', value: 'Commit #a1b2c3 ("Tambah program...")', type: 'Area', changed: true },
+              { name: 'Local Repo', value: 'Commit #a1b2c3 ("Sistem rekap nilai")', type: 'Area', changed: true },
               { name: 'GitHub Remote', value: '(belum sinkron)', type: 'Remote' },
             ],
-            output: ['[master (root-commit) a1b2c3] Tambah program rekap nilai'],
-            note: 'Snapshot permanen tercipta di Local Repo. Staging Area kembali bersih.',
+            output: ['[main a1b2c3] Sistem rekap nilai'],
+            note: 'Snapshot tersimpan permanen di Local Repo.',
           },
           {
             line: 4,
             variables: [
-              { name: 'Active Branch', value: 'main', type: 'Branch', changed: true },
-              { name: 'Local Repo', value: 'Commit #a1b2c3 di main', type: 'Area' },
-              { name: 'GitHub Remote', value: '(belum sinkron)', type: 'Remote' },
-            ],
-            output: ['(branch utama dinamai main)'],
-            note: 'git branch -M main memastikan nama branch utama adalah "main".',
-          },
-          {
-            line: 5,
-            variables: [
-              { name: 'Active Branch', value: 'main', type: 'Branch' },
               { name: 'Local Repo', value: 'Commit #a1b2c3 di main', type: 'Area' },
               { name: 'GitHub Remote', value: 'origin/main synced (#a1b2c3)', type: 'Remote', changed: true },
             ],
             output: ['Branch main | Remote synced'],
-            note: 'git push mengirim seluruh riwayat commit dari Local Repo ke GitHub Remote!',
+            note: 'git push origin main mengunggah commit lokal ke GitHub.',
+          },
+        ],
+      },
+      {
+        id: 'trace-git-2',
+        title: 'Pengembangan Fitur Aman Menggunakan Branch Baru',
+        description:
+          'Ikuti pembuatan branch fitur-file dengan git checkout -b agar branch main tidak terganggu.',
+        language: 'bash',
+        question: 'Tebak ke branch mana di GitHub commit baru ini dikirim!',
+        expectedOutput: 'origin/fitur-file synced',
+        logicSummary:
+          'git checkout -b fitur-file membuat dan memindahkan posisi aktif ke fitur-file. Commit dan push berikutnya masuk ke origin/fitur-file, sedangkan main tetap aman.',
+        lines: [
+          'git checkout -b fitur-file',
+          'git add .',
+          'git commit -m "Tambah fitur ekspor txt"',
+          'git push origin fitur-file',
+        ],
+        steps: [
+          {
+            line: 1,
+            variables: [{ name: 'Active Branch', value: 'fitur-file', type: 'Branch', changed: true }],
+            output: ["Switched to a new branch 'fitur-file'"],
+            note: 'Membuat sekaligus pindah ke branch baru fitur-file.',
+          },
+          {
+            line: 2,
+            variables: [
+              { name: 'Active Branch', value: 'fitur-file', type: 'Branch' },
+              { name: 'Staging Area', value: 'Semua file terubah', type: 'Area', changed: true },
+            ],
+            output: ['(perubahan masuk Staging Area)'],
+            note: 'git add . memasukkan semua perubahan ke Staging Area.',
+          },
+          {
+            line: 3,
+            variables: [
+              { name: 'Active Branch', value: 'fitur-file', type: 'Branch' },
+              { name: 'Local Repo', value: 'Commit di fitur-file', type: 'Area', changed: true },
+            ],
+            output: ['[fitur-file d4e5f6] Tambah fitur ekspor txt'],
+            note: 'Commit tercatat khusus di branch fitur-file; branch main tetap bersih.',
+          },
+          {
+            line: 4,
+            variables: [
+              { name: 'GitHub Remote', value: 'origin/fitur-file synced', type: 'Remote', changed: true },
+            ],
+            output: ['origin/fitur-file synced'],
+            note: 'Commit dikirim ke branch fitur-file di GitHub.',
           },
         ],
       },
@@ -1532,39 +2616,39 @@ int main() {
         id: 'drill-git-1',
         type: 'fill',
         levelLabel: 'Dasar',
-        title: 'Latihan 1: Menyimpan Perubahan ke Local Repo & Push',
+        title: 'Alur Add, Commit, dan Push ke GitHub',
         instruction:
-          'Lengkapi perintah Git untuk memasukkan semua file ke staging, membuat commit, dan mengirim ke GitHub.',
+          'Lengkapi perintah untuk memasukkan semua perubahan ke Staging, commit dengan pesan "Selesai", dan push ke branch main.',
         segments: [
           { type: 'code', text: '# 1. Masukkan semua perubahan ke Staging Area\n' },
           {
             type: 'blank',
             id: 'b1',
-            answers: ['git add .', 'git add --all', 'git add -A'],
-            placeholder: 'perintah staging',
-            widthCh: 14,
-            hint: 'Gunakan git add diikuti tanda titik (.) untuk semua file.',
-            explanation: 'git add . memindahkan seluruh file baru atau terubah ke Staging Area.',
+            answers: ['git add .'],
+            placeholder: 'stage semua file',
+            widthCh: 11,
+            hint: 'Gunakan git add .',
+            explanation: 'git add . memasukkan semua file baru/berubah ke Staging Area.',
           },
-          { type: 'code', text: '\n# 2. Simpan snapshot dengan pesan "Selesai UAS"\n' },
+          { type: 'code', text: '\n# 2. Simpan ke Local Repository\n' },
           {
             type: 'blank',
             id: 'b2',
-            answers: ['git commit -m "Selesai UAS"', "git commit -m 'Selesai UAS'"],
-            placeholder: 'perintah commit',
-            widthCh: 28,
-            hint: 'Format: git commit -m "pesan"',
-            explanation: 'Flag -m wajib disertakan agar pesan commit tertulis langsung di baris perintah.',
+            answers: ['git commit -m "Selesai"', "git commit -m 'Selesai'"],
+            placeholder: 'commit dengan pesan Selesai',
+            widthCh: 25,
+            hint: 'Format: git commit -m "Pesan"',
+            explanation: 'git commit -m "Selesai" menyimpan snapshot ke Local Repo.',
           },
-          { type: 'code', text: '\n# 3. Kirim ke branch main di GitHub\n' },
+          { type: 'code', text: '\n# 3. Unggah ke GitHub branch main\n' },
           {
             type: 'blank',
             id: 'b3',
-            answers: ['git push origin main', 'git push -u origin main', 'git push'],
-            placeholder: 'perintah push',
+            answers: ['git push origin main'],
+            placeholder: 'push ke origin main',
             widthCh: 22,
             hint: 'Gunakan git push origin main.',
-            explanation: 'git push origin main mengunggah commit lokal ke remote origin pada branch main.',
+            explanation: 'git push origin main mengirim commit lokal ke GitHub.',
           },
         ],
       },
@@ -1572,377 +2656,926 @@ int main() {
         id: 'drill-git-2',
         type: 'fill',
         levelLabel: 'Menengah',
-        title: 'Latihan 2: Membuat dan Pindah Branch Baru',
+        title: 'Cek Status & Buat Sekaligus Pindah Branch',
         instruction:
-          'Lengkapi perintah untuk membuat branch bernama "fitur-cari" dan melihat status file saat ini.',
+          'Lengkapi perintah untuk mengecek status file serta membuat sekaligus pindah ke branch fitur-nilai.',
         segments: [
-          { type: 'code', text: '# Cek status file di working directory & staging\n' },
+          { type: 'code', text: '# Cek untracked / modified / staged\n' },
           {
             type: 'blank',
             id: 'b1',
             answers: ['git status'],
             placeholder: 'cek status',
             widthCh: 13,
-            hint: 'Perintah paling sering dipakai untuk mengecek status file.',
-            explanation: 'git status menampilkan file mana yang merah (unstaged) dan hijau (staged).',
+            hint: 'Perintah untuk mengecek status file.',
+            explanation: 'git status menampilkan status Working Directory dan Staging Area.',
           },
-          { type: 'code', text: '\n# Buat branch baru bernama fitur-cari\n' },
+          { type: 'code', text: '\n# Buat sekaligus pindah ke branch fitur-nilai\n' },
           {
             type: 'blank',
             id: 'b2',
-            answers: ['git branch fitur-cari', 'git checkout -b fitur-cari', 'git switch -c fitur-cari'],
-            placeholder: 'buat branch',
-            widthCh: 26,
-            hint: 'Gunakan git branch nama-branch (atau git checkout -b nama-branch).',
-            explanation: 'git branch fitur-cari membuat cabang baru dari posisi commit saat ini.',
+            answers: ['git checkout -b fitur-nilai'],
+            placeholder: 'buat + pindah branch',
+            widthCh: 28,
+            hint: 'Gunakan git checkout -b <nama-branch>.',
+            explanation: 'git checkout -b fitur-nilai membuat branch baru sekaligus langsung berpindah ke dalamnya.',
           },
         ],
       },
       {
         id: 'drill-git-3',
         type: 'mcq',
-        levelLabel: 'Skenario Tim',
-        title: 'Latihan 3: Mengambil Perubahan Terbaru dari GitHub',
-        instruction: 'Rekan setimmu baru saja mengunggah kode terbaru ke branch main di GitHub. Perintah apa yang kamu jalankan untuk memperbarui proyek lokalmu?',
-        code: '# Kamu berada di branch main lokal yang tertinggal 2 commit dari GitHub',
+        levelLabel: 'Jebakan Umum',
+        title: 'Langsung git commit Tanpa git add',
+        instruction: 'Mengapa setelah mengetik git commit -m "fix", perubahan file C yang baru kamu edit tidak ikut tersimpan?',
+        code: '$ git commit -m "fix"\nChanges not staged for commit:\n  modified: main.c',
         options: [
-          { id: 'a', label: 'git init', isCorrect: false },
-          { id: 'b', label: 'git pull origin main', isCorrect: true },
-          { id: 'c', label: 'git push origin main', isCorrect: false },
-          { id: 'd', label: 'git add .', isCorrect: false },
+          { text: 'Karena belum menjalankan git add untuk memindahkan perubahan ke Staging Area', isCorrect: true },
+          { text: 'Karena belum menjalankan git pull', isCorrect: false },
+          { text: 'Karena branch main tidak boleh di-commit', isCorrect: false },
+          { text: 'Karena pesan commit harus lebih dari 10 kata', isCorrect: false },
         ],
         explanation:
-          'git pull mengambil (fetch) commit terbaru dari GitHub Remote sekaligus menggabungkannya (merge) ke branch lokalmu.',
+          'Git hanya merekam file yang sudah dimasukkan ke Staging Area lewat git add.',
+      },
+      {
+        id: 'drill-git-4',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Membedakan git push vs git pull',
+        instruction: 'Rekanmu sudah mengunggah update terbaru ke GitHub branch main. Perintah apa yang kamu jalankan untuk mengambil update tersebut ke komputermu?',
+        code: '# Ingin mengambil & menggabungkan update terbaru dari GitHub ke lokal',
+        options: [
+          { text: 'git pull origin main', isCorrect: true },
+          { text: 'git push origin main', isCorrect: false },
+          { text: 'git init', isCorrect: false },
+          { text: 'git branch main', isCorrect: false },
+        ],
+        explanation:
+          'git pull mengambil dan menggabungkan commit terbaru dari GitHub ke lokal, sedangkan git push mengirim dari lokal ke GitHub.',
+      },
+      {
+        id: 'drill-git-5',
+        type: 'fill',
+        levelLabel: 'Dasar',
+        title: 'Menyalin Repo dari GitHub (Clone)',
+        instruction: 'Lengkapi perintah untuk menyalin repositori dari GitHub ke komputer lokal.',
+        segments: [
+          { type: 'code', text: '' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['git clone'],
+            placeholder: 'salin repo',
+            widthCh: 11,
+            hint: 'Gunakan git clone.',
+            explanation: 'git clone <url-repo> menyalin repositori GitHub beserta seluruh riwayat Git-nya.',
+          },
+          { type: 'code', text: ' https://github.com/user/rekap-uas.git' },
+        ],
+      },
+      {
+        id: 'drill-git-6',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Risiko Bekerja Langsung di Branch main',
+        instruction: 'Mengapa mahasiswa disarankan membuat branch baru saat mencoba fitur baru ketimbang langsung mengedit di branch main?',
+        code: 'git checkout -b fitur-pencarian',
+        options: [
+          { text: 'Agar kode stabil di branch main tidak rusak jika terjadi bug saat eksperimen fitur baru', isCorrect: true },
+          { text: 'Karena branch main tidak mendukung perintah git add .', isCorrect: false },
+          { text: 'Karena GitHub melarang commit di branch main', isCorrect: false },
+          { text: 'Agar ukuran file C di disk menjadi lebih kecil', isCorrect: false },
+        ],
+        explanation:
+          'Branch baru mengisolasi pengerjaan fitur baru sehingga branch main selalu aman dan siap dikumpulkan.',
       },
     ],
     challenge: {
-      title: 'Proyek Mini Tahap 7 (Final): Backup Proyek UAS ke GitHub',
+      title: 'Proyek Mini Tahap 7 (Final): Commit Bertahap & Push ke GitHub',
       scenario:
-        'Sebagai tahap akhir persiapan UAS, simpan seluruh kode Sistem Rekap Nilai Mahasiswa yang telah kamu buat ke dalam repositori Git lokal dan unggah ke GitHub dengan rapi.',
+        'Sebagai langkah terakhir "Sistem Rekap Nilai Mahasiswa", inisialisasi repositori Git, buat commit bertahap tiap fitur selesai, gunakan branch untuk fitur tambahan, dan push ke GitHub.',
       checklist: [
-        'Buka folder proyek di terminal VS Code lalu jalankan git init.',
-        'Tambahkan file sumber C (misal main.c) dan hasil ekspor menggunakan git add .',
-        'Buat commit awal dengan pesan jelas: git commit -m "Versi final sistem rekap nilai".',
-        'Buat branch eksperimen (git checkout -b fitur-pencarian) untuk mencoba fitur cari NIM, lalu push ke GitHub!',
+        'Jalankan git init di folder proyek Sistem Rekap Nilai Mahasiswa.',
+        'Lakukan git add . dan git commit -m "..." setiap selesai satu fitur (misal struct, hitung rata-rata, file I/O).',
+        'Buat branch fitur baru memakai git checkout -b fitur-ekspor sebelum menambah kode baru, lalu git push origin main / fitur-ekspor ke GitHub.',
       ],
-      solutionCode: `# Di terminal folder proyek Anda:
+      solutionCode: `# Inisialisasi proyek lokal
 git init
+git status
+
+# Commit bertahap fitur inti
 git add main.c
-git commit -m "Versi final sistem rekap nilai mahasiswa"
-git branch -M main
+git commit -m "Tambah struct Mahasiswa dan matriks nilai"
 
-# Hubungkan ke repo GitHub Anda lalu unggah:
-git remote add origin https://github.com/username/rekap-nilai-c.git
-git push -u origin main
+# Buat & pindah branch untuk fitur file handling
+git checkout -b fitur-file
+git add main.c rekap_uas.txt
+git commit -m "Simpan dan baca rekap_uas.txt"
 
-# Membuat branch baru untuk fitur tambahan:
-git checkout -b fitur-pencarian`,
+# Unggah ke GitHub
+git push origin fitur-file`,
       solutionNotes:
-        'Biasakan melakukan commit kecil secara berkala setiap satu fungsi selesai, bukan menumpuk semuanya di akhir!',
+        'Selalu cek git status sebelum git commit untuk memastikan seluruh file yang diubah sudah masuk Staging Area.',
     },
   },
 ];
 
-// Sistem Latihan Bertingkat Level 1 (Pemula) hingga Level 10 (Boss UAS Tersulit)
+// Sistem Mock / Drill Exam Bertingkat: Level 1 hingga Level 10 (Boss UAS)
+// 100% mengacu pada cakupan silabus materials.md (tanpa topik di luar silabus).
 export const LEVEL_CHALLENGES = [
   {
     level: 1,
     difficulty: 'Pemula',
     topic: 'Array 2D',
-    type: 'mcq',
-    title: 'Level 1: Memetakan Koordinat Matriks',
-    question:
-      'Diberikan deklarasi matriks int grid[3][4]. Berapa indeks maksimum yang sah untuk mengakses elemen paling kanan-bawah tanpa melampaui batas memori?',
-    code: 'int grid[3][4] = {\n  {1, 2, 3, 4},\n  {5, 6, 7, 8},\n  {9, 10, 11, 12}\n};',
-    options: [
-      { id: 'a', label: 'grid[3][4]', isCorrect: false },
-      { id: 'b', label: 'grid[2][3]', isCorrect: true },
-      { id: 'c', label: 'grid[3][3]', isCorrect: false },
-      { id: 'd', label: 'grid[1][2]', isCorrect: false },
+    variants: [
+      {
+        id: 'lvl1-v1',
+        type: 'mcq',
+        title: 'Level 1: Urutan Indeks Baris & Kolom',
+        question:
+          'Diberikan int matriks[2][3] = {{10, 20, 30}, {40, 50, 60}}. Manakah cara akses yang BENAR untuk mendapatkan angka 60?',
+        code: 'int matriks[2][3] = {\n  {10, 20, 30},\n  {40, 50, 60}\n};',
+        options: [
+          { text: 'matriks[1][2]', isCorrect: true },
+          { text: 'matriks[2][3]', isCorrect: false },
+          { text: 'matriks[2][1]', isCorrect: false },
+          { text: 'matriks[0][2]', isCorrect: false },
+        ],
+        explanation:
+          'Urutan akses wajib [indeks_baris][indeks_kolom] dimulai dari 0. Baris ke-2 adalah indeks 1, kolom ke-3 adalah indeks 2 -> matriks[1][2] = 60.',
+      },
+      {
+        id: 'lvl1-v2',
+        type: 'fill',
+        title: 'Level 1: Traversal Matriks 2x3',
+        instruction:
+          'Lengkapi kondisi loop baris dan akses elemen matriks[2][3] di bawah ini.',
+        segments: [
+          { type: 'code', text: 'int matriks[2][3] = {{10, 20, 30}, {40, 50, 60}};\nfor (int i = 0; ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['i < 2', 'i<2'],
+            placeholder: 'batas baris',
+            widthCh: 8,
+            hint: 'Gunakan < 2 (bukan <= 2) agar tidak out-of-bounds.',
+            explanation: 'i < 2 menjalankan indeks baris 0 dan 1.',
+          },
+          { type: 'code', text: '; i++) {\n  for (int j = 0; j < 3; j++) {\n    printf("%d ", ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['matriks[i][j]'],
+            placeholder: 'akses elemen',
+            widthCh: 15,
+            hint: 'Baris dulu (i), lalu kolom (j).',
+            explanation: 'matriks[i][j] mengikuti aturan [baris][kolom].',
+          },
+          { type: 'code', text: ');\n  }\n  printf("\\n");\n}' },
+        ],
+      },
+      {
+        id: 'lvl1-v3',
+        type: 'mcq',
+        title: 'Level 1: Jebakan Posisi printf("\\n")',
+        question: 'Apa akibatnya jika printf("\\n") diletakkan di dalam inner loop saat mencetak matriks[2][3]?',
+        code: 'for (int i = 0; i < 2; i++) {\n  for (int j = 0; j < 3; j++) {\n    printf("%d\\n", matriks[i][j]);\n  }\n}',
+        options: [
+          { text: 'Seluruh 6 angka tercetak memanjang ke bawah, tidak membentuk tabel 2x3', isCorrect: true },
+          { text: 'Angka tercetak rapi dalam 2 baris x 3 kolom', isCorrect: false },
+          { text: 'Program mengalami error kompilasi', isCorrect: false },
+          { text: 'Hanya baris pertama yang tercetak', isCorrect: false },
+        ],
+        explanation: 'printf("\\n") harus ditaruh tepat di luar inner loop agar pergantian baris hanya terjadi setelah 1 baris selesai dicetak.',
+      },
     ],
-    explanation:
-      'Karena indeks di C selalu dimulai dari 0, matriks [3][4] memiliki indeks baris 0..2 dan indeks kolom 0..3. Elemen paling kanan-bawah adalah grid[2][3] = 12.',
   },
   {
     level: 2,
     difficulty: 'Pemula',
     topic: 'String C',
-    type: 'fill',
-    title: 'Level 2: Panjang String & Null Terminator',
-    instruction:
-      'Lengkapi ukuran minimal array karakter untuk kata "UAS2026" (7 karakter) dan fungsi pengecekan panjangnya.',
-    segments: [
-      { type: 'code', text: '#include <stdio.h>\n#include <string.h>\n\nint main() {\n  // Ukuran minimal agar muat "UAS2026" + null terminator\n  char kode[' },
+    variants: [
       {
-        type: 'blank',
-        id: 'b1',
-        answers: ['8'],
-        placeholder: 'ukuran',
-        widthCh: 4,
-        hint: '7 huruf + 1 kotak wajib untuk \\0.',
-        explanation: '"UAS2026" punya 7 karakter. Ditambah 1 karakter \\0 menjadi 8.',
+        id: 'lvl2-v1',
+        type: 'fill',
+        title: 'Level 2: Ruang Null Terminator & strlen()',
+        instruction:
+          'Lengkapi ukuran minimal array untuk kata "Budi" (4 huruf) dan fungsi pengukur panjangnya.',
+        segments: [
+          { type: 'code', text: '#include <stdio.h>\n#include <string.h>\n\nint main() {\n  char nama[' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['5'],
+            placeholder: 'min',
+            widthCh: 4,
+            hint: '4 huruf + 1 ruang wajib untuk \'\\0\'.',
+            explanation: 'Ukuran array char minimal jumlah karakter + 1 = 5.',
+          },
+          { type: 'code', text: '] = "Budi";\n  int pjg = ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['strlen(nama)'],
+            placeholder: 'panjang string',
+            widthCh: 14,
+            hint: 'Fungsi <string.h> untuk menghitung panjang teks tanpa \'\\0\'.',
+            explanation: 'strlen(nama) mengembalikan 4.',
+          },
+          { type: 'code', text: ';\n  return 0;\n}' },
+        ],
       },
-      { type: 'code', text: '] = "UAS2026";\n  int len = ' },
       {
-        type: 'blank',
-        id: 'b2',
-        answers: ['strlen(kode)'],
-        placeholder: 'panjang string',
-        widthCh: 14,
-        hint: 'Fungsi <string.h> yang menghitung panjang string tanpa \\0.',
-        explanation: 'strlen(kode) mengembalikan nilai 7.',
+        id: 'lvl2-v2',
+        type: 'mcq',
+        title: 'Level 2: Jebakan == pada String C',
+        question: 'Mengapa if (str1 == str2) di Bahasa C merupakan jebakan yang salah untuk membandingkan isi teks?',
+        code: 'char str1[20] = "Budi";\nchar str2[20] = "Budi";\nif (str1 == str2) printf("Sama");',
+        options: [
+          { text: 'Karena == membandingkan alamat memori kedua array, bukan isi karakternya; wajib pakai strcmp(str1, str2) == 0', isCorrect: true },
+          { text: 'Karena str1 dan str2 harus bertipe int agar bisa memakai ==', isCorrect: false },
+          { text: 'Karena C tidak mendukung operator == di dalam if', isCorrect: false },
+          { text: 'Karena ukuran array terlalu besar (20)', isCorrect: false },
+        ],
+        explanation: 'Di C, membandingkan isi dua string wajib memakai strcmp(str1, str2) == 0.',
       },
-      { type: 'code', text: ';\n  return 0;\n}' },
+      {
+        id: 'lvl2-v3',
+        type: 'fill',
+        title: 'Level 2: Menyalin & Menggabung String',
+        instruction: 'Lengkapi fungsi dari <string.h> untuk menyalin dan menggabungkan teks.',
+        segments: [
+          { type: 'code', text: 'char nama[20] = "Budi";\nchar salinan[20];\n' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['strcpy(salinan, nama)', 'strcpy(salinan,nama)'],
+            placeholder: 'salin nama ke salinan',
+            widthCh: 23,
+            hint: 'Pakai strcpy(tujuan, sumber).',
+            explanation: 'strcpy menyalin isi nama ke salinan.',
+          },
+          { type: 'code', text: ';\n' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['strcat(salinan, " Santoso")', 'strcat(salinan," Santoso")'],
+            placeholder: 'gabungkan " Santoso"',
+            widthCh: 28,
+            hint: 'Pakai strcat(salinan, " Santoso").',
+            explanation: 'strcat menempelkan " Santoso" ke belakang "Budi".',
+          },
+          { type: 'code', text: ';' },
+        ],
+      },
     ],
   },
   {
     level: 3,
     difficulty: 'Mudah',
     topic: 'Function & Scope',
-    type: 'mcq',
-    title: 'Level 3: Jebakan Return Value vs Pass by Value',
-    question:
-      'Telusuri alur pemanggilan fungsi hitung() di bawah ini. Output apa yang muncul di layar?',
-    code: 'int kaliDua(int x) {\n  x = x * 2;\n  return x;\n}\nint main() {\n  int a = 3, b = 4;\n  b = kaliDua(a);\n  printf("%d %d", a, b);\n  return 0;\n}',
-    options: [
-      { id: 'a', label: '6 6', isCorrect: false },
-      { id: 'b', label: '3 8', isCorrect: false },
-      { id: 'c', label: '3 6', isCorrect: true },
-      { id: 'd', label: '6 4', isCorrect: false },
+    variants: [
+      {
+        id: 'lvl3-v1',
+        type: 'mcq',
+        title: 'Level 3: Jebakan Pass-by-Value & Scope',
+        question: 'Telusuri program berikut. Nilai apa yang dicetak oleh printf terakhir?',
+        code: 'void naik(int total) {\n  total = total + 30;\n}\nint main() {\n  int total = 240;\n  naik(total);\n  printf("%d", total);\n  return 0;\n}',
+        options: [
+          { text: '240', isCorrect: true },
+          { text: '270', isCorrect: false },
+          { text: '30', isCorrect: false },
+          { text: 'Error compile karena nama variabel sama', isCorrect: false },
+        ],
+        explanation:
+          'Variabel total di naik() hanya menerima salinan nilai (pass-by-value) dan hidup di local scope fungsi tersebut. Nilai total asli di main() tetap 240.',
+      },
+      {
+        id: 'lvl3-v2',
+        type: 'mcq',
+        title: 'Level 3: Jebakan Lupa Function Prototype',
+        question: 'Apa fungsi dari dua baris di atas main() pada contoh kode berikut?',
+        code: 'float hitungRata(int total, int jumlah);\nvoid cetakGaris();\n\nint main() {\n  cetakGaris();\n  float rata = hitungRata(240, 3);\n}',
+        options: [
+          { text: 'Function prototype agar compiler mengenali fungsi yang definisinya ditulis di bawah main()', isCorrect: true },
+          { text: 'Untuk menjalankan kedua fungsi secara otomatis sebelum main()', isCorrect: false },
+          { text: 'Untuk mengubah tipe return void menjadi float', isCorrect: false },
+          { text: 'Untuk membuat variabel global bernama hitungRata', isCorrect: false },
+        ],
+        explanation:
+          'Jika definisi fungsi diletakkan di bawah main(), function prototype wajib ditulis di atas main().',
+      },
+      {
+        id: 'lvl3-v3',
+        type: 'fill',
+        title: 'Level 3: Fungsi hitungRata dengan Casting Float',
+        instruction: 'Lengkapi function prototype dan return statement agar hitungRata(240, 3) menghasilkan 80.00.',
+        segments: [
+          { type: 'code', text: '' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['float hitungRata(int total, int jumlah);', 'float hitungRata(int, int);'],
+            placeholder: 'prototipe hitungRata',
+            widthCh: 38,
+            hint: 'Tulis prototipe float hitungRata(int total, int jumlah);.',
+            explanation: 'Prototipe mendeklarasikan tanda tangan fungsi di atas main().',
+          },
+          { type: 'code', text: '\nint main() {\n  printf("%.2f", hitungRata(240, 3));\n  return 0;\n}\nfloat hitungRata(int total, int jumlah) {\n  return ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['(float)total / jumlah', '(float) total / jumlah', 'total / (float)jumlah'],
+            placeholder: 'return float',
+            widthCh: 23,
+            hint: 'Gunakan (float)total / jumlah.',
+            explanation: 'Casting (float) memastikan pembagian menghasilkan pecahan 80.00.',
+          },
+          { type: 'code', text: ';\n}' },
+        ],
+      },
     ],
-    explanation:
-      'kaliDua(a) mengirim nilai 3 (pass by value). Nilai a asli di main() tetap 3, sedangkan hasil kembalian 6 disimpan ke variabel b. Jadi tercetak: 3 6.',
   },
   {
     level: 4,
     difficulty: 'Menengah',
     topic: 'Pointer & Memori',
-    type: 'fill',
-    title: 'Level 4: Menggandakan Nilai Variabel Asli via Pointer',
-    instruction:
-      'Lengkapi fungsi void kuadratkan() agar variabel skor di main() berubah dari 5 menjadi 25 tanpa return.',
-    segments: [
-      { type: 'code', text: 'void kuadratkan(int ' },
+    variants: [
       {
-        type: 'blank',
-        id: 'b1',
-        answers: ['*p', '* p'],
-        placeholder: 'param pointer',
-        widthCh: 5,
-        hint: 'Deklarasikan parameter bertipe pointer ke int.',
-        explanation: 'Parameter int *p menerima alamat memori milik variabel di main().',
+        id: 'lvl4-v1',
+        type: 'fill',
+        title: 'Level 4: Pass by Reference pada ubahNilai()',
+        instruction:
+          'Lengkapi parameter pointer dan pengiriman alamat agar variabel angka di main() berubah dari 20 menjadi 30.',
+        segments: [
+          { type: 'code', text: 'void ubahNilai(int ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['*p', '* p'],
+            placeholder: 'param pointer',
+            widthCh: 5,
+            hint: 'Tambahkan * agar p bertipe pointer.',
+            explanation: 'int *p menampung alamat memori variabel angka.',
+          },
+          { type: 'code', text: ') {\n  ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['*p = *p + 10', '*p += 10'],
+            placeholder: 'tambah isi *p sebesar 10',
+            widthCh: 15,
+            hint: 'Gunakan *p untuk mengubah nilai di alamat tujuan.',
+            explanation: '*p = *p + 10; mengubah nilai asli angka menjadi 30.',
+          },
+          { type: 'code', text: ';\n}\n\nint main() {\n  int angka = 20;\n  ubahNilai(' },
+          {
+            type: 'blank',
+            id: 'b3',
+            answers: ['&angka'],
+            placeholder: 'kirim alamat',
+            widthCh: 9,
+            hint: 'Gunakan operator Address-of (&).',
+            explanation: 'ubahNilai(&angka) mengirim alamat memori angka.',
+          },
+          { type: 'code', text: ');\n  printf("%d", angka);\n  return 0;\n}' },
+        ],
       },
-      { type: 'code', text: ') {\n  ' },
       {
-        type: 'blank',
-        id: 'b2',
-        answers: ['*p = (*p) * (*p)', '*p = *p * *p', '*p *= *p'],
-        placeholder: 'kalikan isi p',
-        widthCh: 18,
-        hint: 'Simpan hasil perkalian (*p) * (*p) kembali ke *p.',
-        explanation: '*p = (*p) * (*p); mengubah nilai asli di alamat yang ditunjuk p.',
+        id: 'lvl4-v2',
+        type: 'mcq',
+        title: 'Level 4: Jebakan Makna Simbol * & Wild Pointer',
+        question: 'Dari keempat potongan kode di bawah ini, manakah yang AMAN dan BENAR menurut aturan pointer di C?',
+        code: '// Pilih implementasi pointer yang tidak crash dan sesuai sintaks',
+        options: [
+          { text: 'int angka = 20; int *ptr = &angka; *ptr = 50;', isCorrect: true },
+          { text: 'int *ptr; *ptr = 50;', isCorrect: false },
+          { text: 'int angka = 20; int *ptr; *ptr = &angka;', isCorrect: false },
+          { text: 'int angka = 20; int ptr = &angka;', isCorrect: false },
+        ],
+        explanation:
+          'ptr harus diinisialisasi terlebih dahulu dengan alamat variabel valid (&angka) sebelum kita mengubah isinya via *ptr = 50.',
       },
-      { type: 'code', text: ';\n}\n\nint main() {\n  int skor = 5;\n  kuadratkan(' },
       {
-        type: 'blank',
-        id: 'b3',
-        answers: ['&skor'],
-        placeholder: 'kirim alamat',
-        widthCh: 8,
-        hint: 'Gunakan operator alamat & pada variabel skor.',
-        explanation: '&skor mengirim alamat memori skor ke fungsi kuadratkan().',
+        id: 'lvl4-v3',
+        type: 'mcq',
+        title: 'Level 4: Trace Alamat & Nilai Pointer',
+        question: 'Berapa output yang tercetak oleh printf terakhir?',
+        code: 'int x = 15, y = 5;\nint *p = &x;\n*p += y;\np = &y;\n*p = x - 2;\nprintf("%d %d", x, y);',
+        options: [
+          { text: '20 18', isCorrect: true },
+          { text: '15 3', isCorrect: false },
+          { text: '20 5', isCorrect: false },
+          { text: '18 18', isCorrect: false },
+        ],
+        explanation:
+          'Pertama *p += y mengubah x menjadi 15 + 5 = 20. Lalu p diarahkan ke &y, dan *p = x - 2 mengubah y menjadi 20 - 2 = 18.',
       },
-      { type: 'code', text: ');\n  printf("%d", skor); // Harus 25\n  return 0;\n}' },
     ],
   },
   {
     level: 5,
     difficulty: 'Menengah',
     topic: 'Struct',
-    type: 'mcq',
-    title: 'Level 5: Debugging Array of Struct + Pointer',
-    question:
-      'Perhatikan kode berikut. Mengapa baris yang ditandai menghasilkan output yang salah atau error saat dikompilasi?',
-    code: 'typedef struct {\n  char nama[20];\n  float ipk;\n} Mhs;\n\nint main() {\n  Mhs kelas[2] = {{"Ali", 3.5}, {"Bea", 3.9}};\n  Mhs *ptr = kelas;\n  printf("%.1f", ptr[1]->ipk); // BARIS ERROR\n}',
-    options: [
-      { id: 'a', label: 'Mhs *ptr = kelas; tidak boleh tanpa tanda &', isCorrect: false },
-      { id: 'b', label: 'ptr[1] bertipe Mhs (bukan pointer), jadi harusnya ptr[1].ipk atau (ptr + 1)->ipk', isCorrect: true },
-      { id: 'c', label: 'Format %.1f seharusnya %d', isCorrect: false },
-      { id: 'd', label: 'Inisialisasi array of struct tidak boleh pakai kurung kurawal', isCorrect: false },
+    variants: [
+      {
+        id: 'lvl5-v1',
+        type: 'mcq',
+        title: 'Level 5: Jebakan Operator Akses . vs ->',
+        question: 'Perhatikan pointer struct ptrMhs. Mengapa baris printf di bawah ini menghasilkan error kompilasi?',
+        code: 'struct Mahasiswa { char nama[50]; float nilai; };\nint main() {\n  struct Mahasiswa mhs[2];\n  mhs[0].nilai = 88.5;\n  struct Mahasiswa *ptrMhs = &mhs[0];\n  printf("%.1f", ptrMhs.nilai); // BARIS ERROR\n}',
+        options: [
+          { text: 'ptrMhs adalah pointer ke struct sehingga wajib diakses memakai panah (ptrMhs->nilai), bukan titik', isCorrect: true },
+          { text: 'Array mhs[2] tidak boleh diambil alamatnya memakai &mhs[0]', isCorrect: false },
+          { text: 'Definisi struct harus memakai typedef', isCorrect: false },
+          { text: 'Format %.1f seharusnya %d', isCorrect: false },
+        ],
+        explanation:
+          'Variabel struct biasa memakai titik (mhs[0].nilai), sedangkan pointer ke struct wajib memakai panah (ptrMhs->nilai).',
+      },
+      {
+        id: 'lvl5-v2',
+        type: 'fill',
+        title: 'Level 5: Mengisi String & Nilai pada Array of Struct',
+        instruction: 'Lengkapi cara mengisi nama "Raka" pada mhs[0] dan mencetaknya via pointer ptrMhs.',
+        segments: [
+          { type: 'code', text: 'struct Mahasiswa mhs[2];\n' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['strcpy(mhs[0].nama, "Raka")', 'strcpy(mhs[0].nama,"Raka")'],
+            placeholder: 'isi nama mhs[0]',
+            widthCh: 27,
+            hint: 'Jangan pakai =; gunakan strcpy(mhs[0].nama, "Raka").',
+            explanation: 'Field string di struct wajib diisi memakai strcpy().',
+          },
+          { type: 'code', text: ';\nmhs[0].nilai = 88.5;\nstruct Mahasiswa *ptrMhs = &mhs[0];\nprintf("%s - %.1f", ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['ptrMhs->nama, ptrMhs->nilai', 'ptrMhs->nama,ptrMhs->nilai'],
+            placeholder: 'akses via ptrMhs',
+            widthCh: 29,
+            hint: 'Gunakan operator panah (->) pada ptrMhs.',
+            explanation: 'ptrMhs->nama dan ptrMhs->nilai mengakses field objek yang ditunjuk pointer.',
+          },
+          { type: 'code', text: ');' },
+        ],
+      },
+      {
+        id: 'lvl5-v3',
+        type: 'mcq',
+        title: 'Level 5: Lupa Titik Koma & Operator = pada Struct',
+        question: 'Ada berapa kesalahan sintaks C pada potongan kode berikut?',
+        code: 'struct Mahasiswa {\n  char nama[50];\n  float nilai;\n}\nint main() {\n  struct Mahasiswa m;\n  m.nama = "Raka";\n  return 0;\n}',
+        options: [
+          { text: '2 kesalahan: kurang titik koma (;) setelah } struct, dan m.nama = "Raka" harusnya pakai strcpy()', isCorrect: true },
+          { text: '1 kesalahan: hanya kurang titik koma (;) setelah } struct', isCorrect: false },
+          { text: '1 kesalahan: hanya m.nama = "Raka" yang salah', isCorrect: false },
+          { text: '0 kesalahan, kode sudah valid', isCorrect: false },
+        ],
+        explanation:
+          'Definisi struct wajib diakhiri }; dan field string char nama[50] wajib diisi menggunakan strcpy(m.nama, "Raka").',
+      },
     ],
-    explanation:
-      'Nama array kelas otomatis menunjuk ke elemen ke-0 (Mhs *). Saat diindeks dengan ptr[1], hasilnya sudah menjadi nilai struct Mhs (bukan pointer lagi), sehingga wajib memakai titik: ptr[1].ipk.',
   },
   {
     level: 6,
     difficulty: 'Menengah-Sulit',
     topic: 'File Handling',
-    type: 'mcq',
-    title: 'Level 6: Melacak Isi File Setelah Rangkaian Mode "w", "a", "r"',
-    question:
-      'Anggap awalnya belum ada file data.txt di komputer. Setelah seluruh blok kode C berikut selesai dijalankan, apa isi persis file data.txt?',
-    code: 'FILE *fp = fopen("data.txt", "w");\nfprintf(fp, "A\\n");\nfclose(fp);\n\nfp = fopen("data.txt", "a");\nfprintf(fp, "B\\n");\nfclose(fp);\n\nfp = fopen("data.txt", "r");\nfprintf(fp, "C\\n");\nfclose(fp);',
-    options: [
-      { id: 'a', label: 'Baris A, B, dan C', isCorrect: false },
-      { id: 'b', label: 'Hanya C saja', isCorrect: false },
-      { id: 'c', label: 'Baris A dan B (C gagal ditulis karena mode "r" hanya untuk membaca)', isCorrect: true },
-      { id: 'd', label: 'File kosong karena ditutup 3 kali', isCorrect: false },
+    variants: [
+      {
+        id: 'lvl6-v1',
+        type: 'mcq',
+        title: 'Level 6: Melacak Isi File Setelah Mode "w", "a", "r"',
+        question:
+          'Awalnya belum ada file rekap_uas.txt. Setelah kode C berikut selesai dijalankan, apa isi persis file rekap_uas.txt?',
+        code: 'FILE *fp = fopen("rekap_uas.txt", "w");\nfprintf(fp, "Raka 88.5\\n");\nfclose(fp);\n\nfp = fopen("rekap_uas.txt", "a");\nfprintf(fp, "Budi 80.0\\n");\nfclose(fp);\n\nfp = fopen("rekap_uas.txt", "r");\nfprintf(fp, "Sinta 90.0\\n");\nfclose(fp);',
+        options: [
+          { text: 'Baris Raka 88.5 dan Budi 80.0 (Sinta gagal ditulis karena mode "r" hanya untuk membaca)', isCorrect: true },
+          { text: 'Baris Raka 88.5, Budi 80.0, dan Sinta 90.0', isCorrect: false },
+          { text: 'Hanya baris Sinta 90.0 saja', isCorrect: false },
+          { text: 'File kosong karena ditutup 3 kali', isCorrect: false },
+        ],
+        explanation:
+          'Mode "w" menulis Raka, mode "a" menambah Budi di baris akhir. Pembukaan ketiga memakai mode "r" (read-only), sehingga fprintf(fp, "Sinta...") gagal menulis.',
+      },
+      {
+        id: 'lvl6-v2',
+        type: 'fill',
+        title: 'Level 6: Membaca rekap_nilai.txt Sampai EOF',
+        instruction: 'Lengkapi pengecekan NULL, pembacaan fscanf, dan fclose.',
+        segments: [
+          { type: 'code', text: 'char nama[50]; float nilai;\nFILE *fp = fopen("rekap_nilai.txt", "r");\nif (' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['fp != NULL', 'fp!=NULL'],
+            placeholder: 'cek tidak NULL',
+            widthCh: 12,
+            hint: 'Pastikan fp != NULL sebelum membaca.',
+            explanation: 'Mengecek fp != NULL mencegah crash bila file belum ada.',
+          },
+          { type: 'code', text: ') {\n  while (' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['fscanf(fp, "%s %f", nama, &nilai) != EOF', 'fscanf(fp,"%s %f",nama,&nilai)!=EOF'],
+            placeholder: 'baca hingga EOF',
+            widthCh: 39,
+            hint: 'Gunakan fscanf(fp, "%s %f", nama, &nilai) != EOF.',
+            explanation: 'Loop berjalan sampai fscanf mencapai akhir file (EOF).',
+          },
+          { type: 'code', text: ') {\n    printf("%s %.1f\\n", nama, nilai);\n  }\n  ' },
+          {
+            type: 'blank',
+            id: 'b3',
+            answers: ['fclose(fp)'],
+            placeholder: 'tutup file',
+            widthCh: 12,
+            hint: 'Tutup stream fp.',
+            explanation: 'fclose(fp) wajib dipanggil setelah selesai membaca.',
+          },
+          { type: 'code', text: ';\n}' },
+        ],
+      },
+      {
+        id: 'lvl6-v3',
+        type: 'mcq',
+        title: 'Level 6: Jebakan Mode "w" vs "a" & Lupa fclose()',
+        question: 'Apa akibatnya jika lupa memanggil fclose(fp) setelah menulis dengan fprintf()?',
+        code: 'FILE *fp = fopen("rekap_uas.txt", "w");\nfprintf(fp, "Raka 88.5\\n");\n// tidak ada fclose(fp)',
+        options: [
+          { text: 'Data di buffer memori berisiko tidak tersimpan sempurna ke dalam file di disk', isCorrect: true },
+          { text: 'Mode "w" otomatis berubah menjadi mode "r"', isCorrect: false },
+          { text: 'Compiler menolak mengkompilasi file C', isCorrect: false },
+          { text: 'Isi file langsung terhapus oleh sistem operasi', isCorrect: false },
+        ],
+        explanation: 'fclose(fp) memaksa seluruh isi buffer memori ditulis ke disk dan menutup stream file dengan aman.',
+      },
     ],
-    explanation:
-      'Mode "w" menulis "A", lalu mode "a" menambah "B". Pembukaan ketiga memakai mode "r" (read-only), sehingga pemanggilan fprintf(fp, "C\\n") gagal menulis ke file!',
   },
   {
     level: 7,
     difficulty: 'Sulit',
-    topic: 'Array 2D (Algoritma)',
-    type: 'fill',
-    title: 'Level 7: Algoritma Transpose Matriks 3x3',
-    instruction:
-      'Transpose matriks menukar baris menjadi kolom (baris i, kolom j menjadi baris j, kolom i). Lengkapi loop transpose berikut!',
-    segments: [
-      { type: 'code', text: 'int asal[3][3] = {{1,2,3}, {4,5,6}, {7,8,9}};\nint trans[3][3];\nfor (int i = 0; i < 3; i++) {\n  for (int j = 0; j < 3; j++) {\n    ' },
+    topic: 'Array 2D + Function',
+    variants: [
       {
-        type: 'blank',
-        id: 'b1',
-        answers: ['trans[j][i]'],
-        placeholder: 'target transpose',
-        widthCh: 13,
-        hint: 'Tukar posisi indeks i dan j pada matriks tujuan.',
-        explanation: 'Elemen asal[i][j] diletakkan ke trans[j][i] agar baris menjadi kolom.',
+        id: 'lvl7-v1',
+        type: 'fill',
+        title: 'Level 7: Fungsi Menghitung Rata-Rata Matriks Nilai Mahasiswa',
+        instruction:
+          'Lengkapi fungsi yang menerima Array 2D int nilai[2][3] untuk mencetak rata-rata setiap mahasiswa.',
+        segments: [
+          { type: 'code', text: 'void cetakRataMhs(int nilai[2][3]) {\n  for (int i = 0; i < 2; i++) {\n    int total = 0;\n    for (int j = 0; j < 3; j++) {\n      total += ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['nilai[i][j]'],
+            placeholder: 'elemen ke-[i][j]',
+            widthCh: 13,
+            hint: 'i = baris mahasiswa, j = kolom mata kuliah.',
+            explanation: 'nilai[i][j] menjumlahkan 3 mata kuliah milik mahasiswa ke-i.',
+          },
+          { type: 'code', text: ';\n    }\n    printf("Mhs %d: %.2f\\n", i + 1, ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['(float)total / 3', '(float) total / 3', 'total / 3.0', 'total / 3.0f'],
+            placeholder: 'rata-rata float',
+            widthCh: 18,
+            hint: 'Gunakan (float)total / 3 agar hasil desimal tidak terpotong.',
+            explanation: '(float)total / 3 menghasilkan rata-rata bertipe pecahan.',
+          },
+          { type: 'code', text: ');\n  }\n}' },
+        ],
       },
-      { type: 'code', text: ' = ' },
       {
-        type: 'blank',
-        id: 'b2',
-        answers: ['asal[i][j]'],
-        placeholder: 'elemen asal',
-        widthCh: 12,
-        hint: 'Ambil nilai dari matriks asal pada posisi [i][j].',
-        explanation: 'trans[j][i] = asal[i][j] menukar setiap elemen terhadap diagonal utama.',
+        id: 'lvl7-v2',
+        type: 'mcq',
+        title: 'Level 7: Menjumlahkan Elemen Diagonal Utama Matriks 3x3',
+        question: 'Berapa nilai akhir variabel diag yang dicetak kode berikut?',
+        code: 'int m[3][3] = {\n  {10, 1, 2},\n  {3, 20, 4},\n  {5, 6, 30}\n};\nint diag = 0;\nfor (int i = 0; i < 3; i++) {\n  for (int j = 0; j < 3; j++) {\n    if (i == j) diag += m[i][j];\n  }\n}\nprintf("%d", diag);',
+        options: [
+          { text: '60 (karena 10 + 20 + 30)', isCorrect: true },
+          { text: '27 (karena 2 + 20 + 5)', isCorrect: false },
+          { text: '81 (total semua angka)', isCorrect: false },
+          { text: '30 (hanya elemen terakhir)', isCorrect: false },
+        ],
+        explanation: 'Syarat i == j memilih m[0][0]=10, m[1][1]=20, dan m[2][2]=30. Jumlahnya = 60.',
       },
-      { type: 'code', text: ';\n  }\n}' },
+      {
+        id: 'lvl7-v3',
+        type: 'fill',
+        title: 'Level 7: Mencari Nilai Tertinggi di Matriks Nilai 2x3',
+        instruction: 'Lengkapi inisialisasi max awal dan pembaruan nilai max pada nested loop.',
+        segments: [
+          { type: 'code', text: 'int m[2][3] = {{70, 88, 65}, {92, 75, 81}};\nint max = ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['m[0][0]'],
+            placeholder: 'nilai awal max',
+            widthCh: 10,
+            hint: 'Mulai dengan elemen pertama m[0][0].',
+            explanation: 'm[0][0] adalah nilai acuan awal sebelum dibandingkan dengan sel lainnya.',
+          },
+          { type: 'code', text: ';\nfor (int i = 0; i < 2; i++) {\n  for (int j = 0; j < 3; j++) {\n    if (' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['m[i][j] > max', 'max < m[i][j]'],
+            placeholder: 'bandingkan max',
+            widthCh: 15,
+            hint: 'Cek apakah elemen saat ini lebih besar dari max.',
+            explanation: 'Jika m[i][j] > max, perbarui max = m[i][j].',
+          },
+          { type: 'code', text: ') max = m[i][j];\n  }\n}' },
+        ],
+      },
     ],
   },
   {
     level: 8,
     difficulty: 'Sulit',
-    topic: 'Pointer + Struct + Function',
-    type: 'fill',
-    title: 'Level 8: Mencari Mahasiswa IPK Tertinggi via Pointer',
-    instruction:
-      'Lengkapi fungsi yang menerima array struct Mahasiswa dan mengembalikan alamat (pointer) mahasiswa dengan IPK tertinggi!',
-    segments: [
-      { type: 'code', text: 'Mahasiswa* cariTerbaik(Mahasiswa *data, int n) {\n  Mahasiswa *best = ' },
+    topic: 'Pointer + Struct + String',
+    variants: [
       {
-        type: 'blank',
-        id: 'b1',
-        answers: ['&data[0]', 'data'],
-        placeholder: 'alamat awal',
-        widthCh: 10,
-        hint: 'Mulai dengan menganggap elemen indeks ke-0 sebagai yang terbaik (&data[0] atau data).',
-        explanation: 'Pointer best awalnya menunjuk ke mahasiswa pertama (&data[0]).',
+        id: 'lvl8-v1',
+        type: 'fill',
+        title: 'Level 8: Update Nilai Mahasiswa by Nama via Pointer Struct',
+        instruction:
+          'Lengkapi pencarian nama memakai strcmp dan pembaruan nilai via pointer struct (->)!',
+        segments: [
+          { type: 'code', text: 'void updateNilai(struct Mahasiswa mhs[], int n, char cari[], float baru) {\n  for (int i = 0; i < n; i++) {\n    if (' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['strcmp(mhs[i].nama, cari) == 0', 'strcmp(mhs[i].nama,cari)==0'],
+            placeholder: 'cocokkan nama dengan strcmp',
+            widthCh: 31,
+            hint: 'Bandingkan mhs[i].nama dengan cari memakai strcmp() == 0.',
+            explanation: 'String di C wajib dibandingkan dengan strcmp(a, b) == 0.',
+          },
+          { type: 'code', text: ') {\n      struct Mahasiswa *p = &mhs[i];\n      ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['p->nilai = baru', 'p->nilai=baru'],
+            placeholder: 'ubah nilai via pointer',
+            widthCh: 17,
+            hint: 'Akses field nilai milik pointer p memakai operator panah (->).',
+            explanation: 'p->nilai = baru langsung memperbarui nilai mhs[i] di array asli.',
+          },
+          { type: 'code', text: ';\n    }\n  }\n}' },
+        ],
       },
-      { type: 'code', text: ';\n  for (int i = 1; i < n; i++) {\n    if (data[i].ipk > ' },
       {
-        type: 'blank',
-        id: 'b2',
-        answers: ['best->ipk'],
-        placeholder: 'ipk terbaik',
-        widthCh: 11,
-        hint: 'best adalah pointer ke struct, akses field ipk memakai ->.',
-        explanation: 'Karena best bertipe Mahasiswa*, akses IPK-nya wajib memakai best->ipk.',
+        id: 'lvl8-v2',
+        type: 'mcq',
+        title: 'Level 8: Trace Pointer ke Elemen Array of Struct',
+        question: 'Apa output yang dicetak ke layar oleh kode berikut?',
+        code: 'struct Mahasiswa { char nama[50]; float nilai; };\nint main() {\n  struct Mahasiswa mhs[2];\n  strcpy(mhs[0].nama, "Raka"); mhs[0].nilai = 80.0;\n  strcpy(mhs[1].nama, "Budi"); mhs[1].nilai = 75.0;\n  struct Mahasiswa *ptr = &mhs[1];\n  ptr->nilai += 10.0;\n  printf("%s %.1f", mhs[1].nama, mhs[1].nilai);\n}',
+        options: [
+          { text: 'Budi 85.0', isCorrect: true },
+          { text: 'Budi 75.0', isCorrect: false },
+          { text: 'Raka 90.0', isCorrect: false },
+          { text: 'Raka 80.0', isCorrect: false },
+        ],
+        explanation:
+          'ptr menunjuk &mhs[1] ("Budi", 75.0). Perintah ptr->nilai += 10.0 langsung mengubah mhs[1].nilai menjadi 85.0.',
       },
-      { type: 'code', text: ') {\n      best = ' },
       {
-        type: 'blank',
-        id: 'b3',
-        answers: ['&data[i]', 'data + i', 'data+i'],
-        placeholder: 'alamat ke-i',
-        widthCh: 10,
-        hint: 'Simpan alamat elemen ke-i ke pointer best.',
-        explanation: '&data[i] memperbarui pointer best agar menunjuk mahasiswa ke-i.',
+        id: 'lvl8-v3',
+        type: 'fill',
+        title: 'Level 8: Menyalin Nama & Menghitung Rata-Rata via Pointer Struct',
+        instruction: 'Lengkapi fungsi prosesMhs(struct Mahasiswa *p) untuk mengisi nama dan rata-rata 3 nilai.',
+        segments: [
+          { type: 'code', text: 'void prosesMhs(struct Mahasiswa *p, char namaBaru[], int n1, int n2, int n3) {\n  ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['strcpy(p->nama, namaBaru)', 'strcpy(p->nama,namaBaru)'],
+            placeholder: 'salin nama ke p->nama',
+            widthCh: 26,
+            hint: 'Gunakan strcpy(p->nama, namaBaru).',
+            explanation: 'p->nama mengakses field array char melalui pointer struct p.',
+          },
+          { type: 'code', text: ';\n  ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['p->nilai'],
+            placeholder: 'field nilai via ptr',
+            widthCh: 11,
+            hint: 'Akses field nilai milik p memakai ->.',
+            explanation: 'p->nilai menyimpan hasil rata-rata pecahan ke struct yang ditunjuk p.',
+          },
+          { type: 'code', text: ' = (float)(n1 + n2 + n3) / 3;\n}' },
+        ],
       },
-      { type: 'code', text: ';\n    }\n  }\n  return best;\n}' },
     ],
   },
   {
     level: 9,
     difficulty: 'Sangat Sulit',
     topic: 'File Handling + Git Workflow',
-    type: 'mcq',
-    title: 'Level 9: Kasus Nyata Bug EOF & Alur Branch Git',
-    question:
-      'Saat mengerjakan proyek UAS di branch "fitur-baca", kamu menemukan bug: baris terakhir file ikut terbaca 2x karena memakai while(!feof(fp)). Setelah kamu perbaiki menjadi while(fscanf(fp, "%s %d", nama, &nilai) == 2), urutan perintah Git yang PALING AMAN untuk menyimpannya di branch fitur lalu mengirim ke GitHub adalah...',
-    code: '// Perbaikan bug pembacaan file:\nwhile (fscanf(fp, "%s %d", nama, &nilai) == 2) {\n  printf("%s: %d\\n", nama, nilai);\n}',
-    options: [
-      { id: 'a', label: 'git commit -m "fix" -> git push origin main', isCorrect: false },
-      { id: 'b', label: 'git add . -> git commit -m "fix loop EOF" -> git push origin fitur-baca', isCorrect: true },
-      { id: 'c', label: 'git init -> git push origin main -> git add .', isCorrect: false },
-      { id: 'd', label: 'git branch fitur-baca -> git status -> git commit', isCorrect: false },
+    variants: [
+      {
+        id: 'lvl9-v1',
+        type: 'mcq',
+        title: 'Level 9: Membaca rekap_uas.txt & Menyimpan Fitur di Branch Aman',
+        question:
+          'Kamu selesai memperbaiki bug pembacaan file rekap_uas.txt agar mengecek fp != NULL dan menutup dengan fclose(fp) pada branch "fitur-rekap". Urutan perintah Git yang BENAR untuk mencatat lalu mengirimnya ke GitHub adalah...',
+        code: '// Setelah file main.c disimpan di branch fitur-rekap\nFILE *fp = fopen("rekap_uas.txt", "r");\nif (fp != NULL) { ... fclose(fp); }',
+        options: [
+          { text: 'git add . -> git commit -m "fix file handling" -> git push origin fitur-rekap', isCorrect: true },
+          { text: 'git commit -m "fix" -> git push origin main', isCorrect: false },
+          { text: 'git init -> git pull origin main -> git add .', isCorrect: false },
+          { text: 'git push origin fitur-rekap -> git add . -> git commit -m "fix"', isCorrect: false },
+        ],
+        explanation:
+          'Perubahan harus masuk Staging Area (git add .), lalu direkam di Local Repo (git commit -m "..."), baru diunggah ke GitHub branch fitur-rekap (git push origin fitur-rekap).',
+      },
+      {
+        id: 'lvl9-v2',
+        type: 'mcq',
+        title: 'Level 9: Memahami Alur File "r" vs "w" vs "a" & git pull',
+        question:
+          'Rekan setimmu mengirim perubahan program Sistem Rekap Nilai ke branch main di GitHub yang kini memakai mode "a" (Append) agar rekap_uas.txt tidak tertimpa. Perintah apa yang kamu jalankan untuk mengambil pembaruan itu ke branch main lokalmu?',
+        code: '# Posisi saat ini berada di branch main lokal',
+        options: [
+          { text: 'git pull origin main', isCorrect: true },
+          { text: 'git push origin main', isCorrect: false },
+          { text: 'git checkout -b main', isCorrect: false },
+          { text: 'git add origin main', isCorrect: false },
+        ],
+        explanation:
+          'git pull origin main mengambil dan menggabungkan commit terbaru dari GitHub ke branch main lokal.',
+      },
+      {
+        id: 'lvl9-v3',
+        type: 'fill',
+        title: 'Level 9: Membuat Branch Baru, Commit, & Push ke GitHub',
+        instruction:
+          'Lengkapi 3 perintah Git CLI: buat sekaligus pindah ke branch "fitur-baca", stage semua file, dan push ke branch tersebut.',
+        segments: [
+          { type: 'code', text: '# 1. Buat sekaligus pindah ke branch fitur-baca\n' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['git checkout -b fitur-baca'],
+            placeholder: 'buat & pindah branch',
+            widthCh: 27,
+            hint: 'Gunakan git checkout -b <nama-branch>.',
+            explanation: 'git checkout -b fitur-baca membuat dan langsung berpindah ke branch baru.',
+          },
+          { type: 'code', text: '\n# 2. Masukkan main.c ke Staging Area\n' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['git add main.c', 'git add .'],
+            placeholder: 'stage main.c',
+            widthCh: 16,
+            hint: 'Gunakan git add main.c atau git add .',
+            explanation: 'git add menyiapkan file sebelum git commit.',
+          },
+          { type: 'code', text: '\ngit commit -m "Tambah baca rekap_uas.txt"\n# 3. Kirim ke GitHub branch fitur-baca\n' },
+          {
+            type: 'blank',
+            id: 'b3',
+            answers: ['git push origin fitur-baca'],
+            placeholder: 'push ke origin fitur-baca',
+            widthCh: 28,
+            hint: 'Format: git push origin <nama-branch>.',
+            explanation: 'git push origin fitur-baca mengunggah commit ke branch fitur-baca di GitHub.',
+          },
+        ],
+      },
     ],
-    explanation:
-      'Perubahan wajib dimasukkan ke Staging (git add .), lalu dicatat di Local Repo (git commit -m "..."), kemudian di-push ke branch yang sama di GitHub (git push origin fitur-baca) agar tidak mencemari branch main sebelum diuji.',
   },
   {
     level: 10,
     difficulty: 'BOSS UAS (Level 10)',
-    topic: 'Komprehensif: Struct + Pointer + String + File',
-    type: 'fill',
-    title: 'Level 10 (FINAL BOSS): Ekspor Mahasiswa Berprestasi ke File',
-    instruction:
-      'Ini soal simulasi UAS level tertinggi! Lengkapi fungsi yang menyaring mahasiswa dengan status "LULUS" menggunakan strcmp, mengubah pointer jumlahTersimpan, dan mengekspornya ke file teks!',
-    segments: [
-      { type: 'code', text: 'void eksporLulus(Mahasiswa *mhs, int n, int *jumlahTersimpan) {\n  FILE *fp = fopen("lulus.txt", "' },
+    topic: 'Studi Kasus Terpadu: Sistem Rekap Nilai Mahasiswa',
+    variants: [
       {
-        type: 'blank',
-        id: 'b1',
-        answers: ['w'],
-        placeholder: 'mode',
-        widthCh: 4,
-        hint: 'Kita ingin membuat laporan baru yang bersih setiap kali fungsi dipanggil.',
-        explanation: 'Mode "w" membuat file lulus.txt baru atau menimpa laporan lama.',
+        id: 'lvl10-v1',
+        type: 'fill',
+        title: 'Level 10 (FINAL BOSS): Hitung Nilai, Update Struct via Pointer & Simpan ke rekap_uas.txt',
+        instruction:
+          'Soal UAS komprehensif! Lengkapi fungsi rekapAkhir() yang menghitung rata-rata 3 matkul dari array nilai[3], memperbarui status "LULUS"/"REMIDI" via pointer struct (->), lalu menyimpannya ke rekap_uas.txt!',
+        segments: [
+          { type: 'code', text: 'void rekapAkhir(struct Mahasiswa *p) {\n  int total = 0;\n  for (int j = 0; j < 3; j++) total += p->nilai[j];\n  ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['p->rata'],
+            placeholder: 'field rata via ptr',
+            widthCh: 9,
+            hint: 'Simpan hasil ke field rata milik pointer p memakai ->.',
+            explanation: 'p->rata menyimpan rata-rata nilai ke struct Mahasiswa yang ditunjuk p.',
+          },
+          { type: 'code', text: ' = (float)total / 3;\n  if (p->rata >= 60.0) ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['strcpy(p->status, "LULUS")', 'strcpy(p->status,"LULUS")'],
+            placeholder: 'isi status LULUS',
+            widthCh: 26,
+            hint: 'Gunakan strcpy(p->status, "LULUS").',
+            explanation: 'Field string di struct wajib diisi dengan strcpy().',
+          },
+          { type: 'code', text: ';\n  else strcpy(p->status, "REMIDI");\n\n  FILE *fp = fopen("rekap_uas.txt", "' },
+          {
+            type: 'blank',
+            id: 'b3',
+            answers: ['a'],
+            placeholder: 'mode append',
+            widthCh: 4,
+            hint: 'Gunakan mode "a" agar data mahasiswa sebelumnya di rekap_uas.txt tidak tertimpa.',
+            explanation: 'Mode "a" (Append) menambahkan baris baru di akhir file.',
+          },
+          { type: 'code', text: '");\n  if (' },
+          {
+            type: 'blank',
+            id: 'b4',
+            answers: ['fp != NULL', 'fp!=NULL'],
+            placeholder: 'cek file valid',
+            widthCh: 12,
+            hint: 'Pastikan fp != NULL sebelum memanggil fprintf.',
+            explanation: 'Pengecekan fp != NULL mencegah crash bila file gagal dibuka.',
+          },
+          { type: 'code', text: ') {\n    fprintf(fp, "%s %s %.2f %s\\n", p->nim, p->nama, p->rata, p->status);\n    ' },
+          {
+            type: 'blank',
+            id: 'b5',
+            answers: ['fclose(fp)'],
+            placeholder: 'tutup file',
+            widthCh: 12,
+            hint: 'Tutup file agar data tersimpan ke disk.',
+            explanation: 'fclose(fp) menyinkronkan buffer ke rekap_uas.txt.',
+          },
+          { type: 'code', text: ';\n  }\n}' },
+        ],
       },
-      { type: 'code', text: '");\n  if (' },
       {
-        type: 'blank',
-        id: 'b2',
-        answers: ['fp == NULL', 'fp==NULL'],
-        placeholder: 'cek gagal',
-        widthCh: 11,
-        hint: 'Pastikan file berhasil dibuka sebelum dipakai.',
-        explanation: 'Selalu tangani kondisi fp == NULL agar program tidak crash.',
+        id: 'lvl10-v2',
+        type: 'fill',
+        title: 'Level 10 (FINAL BOSS): Cari Mahasiswa di Matriks & File rekap_uas.txt',
+        instruction:
+          'Varian Boss kedua! Lengkapi fungsi yang mencari nama mahasiswa memakai strcmp, mencetak nilainya dari array of struct, serta menulis laporan ringkas memakai fprintf dan fclose!',
+        segments: [
+          { type: 'code', text: 'void cariDanSimpan(struct Mahasiswa daftar[], int n, char target[]) {\n  FILE *fp = fopen("rekap_uas.txt", "w");\n  if (fp == NULL) return;\n  for (int i = 0; i < n; i++) {\n    if (' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['strcmp(daftar[i].nama, target) == 0', 'strcmp(daftar[i].nama,target)==0'],
+            placeholder: 'cocokkan nama',
+            widthCh: 33,
+            hint: 'Gunakan strcmp(daftar[i].nama, target) == 0.',
+            explanation: 'strcmp() == 0 membandingkan isi nama mahasiswa ke-i dengan target.',
+          },
+          { type: 'code', text: ') {\n      ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['fprintf'],
+            placeholder: 'tulis file',
+            widthCh: 9,
+            hint: 'Fungsi untuk menulis string terformat ke FILE *fp.',
+            explanation: 'fprintf(fp, ...) menulis data mahasiswa yang ditemukan ke rekap_uas.txt.',
+          },
+          { type: 'code', text: '(fp, "Ditemukan: %s (%.1f)\\n", daftar[i].nama, daftar[i].rata);\n    }\n  }\n  ' },
+          {
+            type: 'blank',
+            id: 'b3',
+            answers: ['fclose(fp)'],
+            placeholder: 'tutup file',
+            widthCh: 12,
+            hint: 'Wajib tutup fp.',
+            explanation: 'fclose(fp) memastikan hasil tulisan tersimpan permanen di rekap_uas.txt.',
+          },
+          { type: 'code', text: ';\n}' },
+        ],
       },
-      { type: 'code', text: ') return;\n  *jumlahTersimpan = 0;\n  for (int i = 0; i < n; i++) {\n    if (' },
       {
-        type: 'blank',
-        id: 'b3',
-        answers: ['strcmp(mhs[i].status, "LULUS") == 0', 'strcmp(mhs[i].status,"LULUS")==0', 'strcmp((mhs + i)->status, "LULUS") == 0'],
-        placeholder: 'bandingkan status == LULUS',
-        widthCh: 35,
-        hint: 'Gunakan strcmp(mhs[i].status, "LULUS") == 0.',
-        explanation: 'String di C wajib dibandingkan dengan strcmp() == 0, bukan ==.',
+        id: 'lvl10-v3',
+        type: 'mcq',
+        title: 'Level 10 (FINAL BOSS): Audit Bug Sistem Rekap Nilai UAS',
+        question:
+          'Kode di bawah ini mengandung kombinasi jebakan dari materi Modul 3–6. Analisis manakah yang PALING TEPAT menjelaskan mengapa program gagal bekerja sesuai harapan?',
+        code: 'struct Mahasiswa { char nama[50]; float rata; }\nvoid bonus(struct Mahasiswa m) { m.rata += 5.0; }\nint main() {\n  struct Mahasiswa mhs[1];\n  strcpy(mhs[0].nama, "Raka");\n  mhs[0].rata = 80.0;\n  bonus(mhs[0]);\n  FILE *fp = fopen("rekap_uas.txt", "w");\n  fprintf(fp, "%s %.1f", mhs[0].nama, mhs[0].rata);\n  fclose(fp);\n}',
+        options: [
+          { text: 'Kurang titik koma (;) setelah definisi struct, dan bonus(struct Mahasiswa m) memakai pass-by-value sehingga mhs[0].rata tetap 80.0 (harusnya pakai pointer struct Mahasiswa *p)', isCorrect: true },
+          { text: 'strcpy(mhs[0].nama, "Raka") salah karena harus memakai tanda ==', isCorrect: false },
+          { text: 'fopen("rekap_uas.txt", "w") tidak boleh dipakai jika file belum ada di folder', isCorrect: false },
+          { text: 'Array of struct tidak bisa berukuran [1] di bahasa C', isCorrect: false },
+        ],
+        explanation:
+          'Ada dua jebakan klasik UAS: definisi struct lupa ditutup dengan ; dan fungsi bonus menerima struct non-pointer (pass-by-value) sehingga perubahan m.rata tidak berdampak ke mhs[0] di main().',
       },
-      { type: 'code', text: ') {\n      ' },
-      {
-        type: 'blank',
-        id: 'b4',
-        answers: ['fprintf'],
-        placeholder: 'tulis file',
-        widthCh: 9,
-        hint: 'Fungsi untuk menulis string terformat ke FILE *fp.',
-        explanation: 'fprintf(fp, ...) menuliskan data mahasiswa ke file lulus.txt.',
-      },
-      { type: 'code', text: '(fp, "%s %.2f\\n", mhs[i].nama, mhs[i].akhir);\n      (*jumlahTersimpan)++;\n    }\n  }\n  ' },
-      {
-        type: 'blank',
-        id: 'b5',
-        answers: ['fclose(fp)'],
-        placeholder: 'tutup file',
-        widthCh: 12,
-        hint: 'Tutup stream file agar data tersimpan ke disk.',
-        explanation: 'fclose(fp) menyinkronkan buffer ke disk dan menutup pointer file.',
-      },
-      { type: 'code', text: ';\n}' },
     ],
   },
 ];

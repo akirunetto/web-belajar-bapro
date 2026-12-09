@@ -9,10 +9,53 @@ import {
   ArrowLeft,
   Flame,
   Lightbulb,
+  Shuffle,
 } from 'lucide-react';
 
 function normalizeAnswer(str) {
   return str.trim().replace(/\s+/g, ' ');
+}
+
+function shuffleArray(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+function prepareVariant(levelObj, prevVariantId = null) {
+  const pool = levelObj.variants || [];
+  const candidates =
+    prevVariantId && pool.length > 1
+      ? pool.filter((v) => v.id !== prevVariantId)
+      : pool;
+  const picked = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+
+  if (picked.type !== 'mcq') {
+    return picked;
+  }
+
+  return {
+    ...picked,
+    options: shuffleArray(picked.options).map((opt, idx) => ({
+      ...opt,
+      uid: `${picked.id}-opt-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      letter: LETTERS[idx] || String(idx + 1),
+    })),
+  };
+}
+
+function buildInitialExamMap(levels, prevMap = null) {
+  const map = {};
+  levels.forEach((lvl) => {
+    const prevId = prevMap?.[lvl.level]?.id || null;
+    map[lvl.level] = prepareVariant(lvl, prevId);
+  });
+  return map;
 }
 
 export default function LevelArena({
@@ -21,19 +64,26 @@ export default function LevelArena({
   onMarkLevelSolved,
   onResetLevels,
 }) {
+  const [attemptNumber, setAttemptNumber] = useState(1);
   const [currentLevelNum, setCurrentLevelNum] = useState(1);
+  const [activeVariants, setActiveVariants] = useState(() =>
+    buildInitialExamMap(levels)
+  );
   // fillInputs: { [levelNum]: { [blankId]: string } }
   const [fillInputs, setFillInputs] = useState({});
-  // mcqSelections: { [levelNum]: optionId }
+  // mcqSelections: { [levelNum]: optionUid }
   const [mcqSelections, setMcqSelections] = useState({});
   // checkedMap: { [levelNum]: boolean }
   const [checkedMap, setCheckedMap] = useState({});
   const [showHint, setShowHint] = useState(false);
 
-  const activeChallenge =
+  const activeLevelMeta =
     levels.find((l) => l.level === currentLevelNum) || levels[0];
-  const isSolved = solvedLevels.includes(activeChallenge.level);
-  const isChecked = !!checkedMap[activeChallenge.level];
+  const activeChallenge =
+    activeVariants[activeLevelMeta.level] || activeLevelMeta.variants[0];
+
+  const isSolved = solvedLevels.includes(activeLevelMeta.level);
+  const isChecked = !!checkedMap[activeLevelMeta.level];
   const solvedCount = solvedLevels.length;
   const progressPct = Math.round((solvedCount / levels.length) * 100);
 
@@ -50,12 +100,12 @@ export default function LevelArena({
   };
 
   const handleCheck = () => {
-    const lvl = activeChallenge.level;
+    const lvl = activeLevelMeta.level;
     setCheckedMap((prev) => ({ ...prev, [lvl]: true }));
 
     if (activeChallenge.type === 'mcq') {
-      const selectedId = mcqSelections[lvl];
-      const chosen = activeChallenge.options.find((o) => o.id === selectedId);
+      const selectedUid = mcqSelections[lvl];
+      const chosen = activeChallenge.options.find((o) => o.uid === selectedUid);
       if (chosen?.isCorrect) {
         onMarkLevelSolved(lvl);
       }
@@ -69,11 +119,37 @@ export default function LevelArena({
   };
 
   const handleResetCurrent = () => {
-    const lvl = activeChallenge.level;
+    const lvl = activeLevelMeta.level;
     setCheckedMap((prev) => ({ ...prev, [lvl]: false }));
     setFillInputs((prev) => ({ ...prev, [lvl]: {} }));
     setMcqSelections((prev) => ({ ...prev, [lvl]: null }));
     setShowHint(false);
+  };
+
+  // Re-attempt 1 level dengan soal varian berbeda & opsi pilihan ganda diacak ulang
+  const handleReattemptSingleLevel = () => {
+    const lvl = activeLevelMeta.level;
+    const prevId = activeChallenge.id;
+    setActiveVariants((prev) => ({
+      ...prev,
+      [lvl]: prepareVariant(activeLevelMeta, prevId),
+    }));
+    setCheckedMap((prev) => ({ ...prev, [lvl]: false }));
+    setFillInputs((prev) => ({ ...prev, [lvl]: {} }));
+    setMcqSelections((prev) => ({ ...prev, [lvl]: null }));
+    setShowHint(false);
+  };
+
+  // Re-attempt seluruh Mock Exam (semua 10 level diganti soalnya & diacak opsinya)
+  const handleReattemptFullExam = () => {
+    setActiveVariants((prev) => buildInitialExamMap(levels, prev));
+    setAttemptNumber((n) => n + 1);
+    setFillInputs({});
+    setMcqSelections({});
+    setCheckedMap({});
+    setShowHint(false);
+    setCurrentLevelNum(1);
+    onResetLevels();
   };
 
   const getDifficultyStyle = (diff) => {
@@ -89,13 +165,13 @@ export default function LevelArena({
       ? activeChallenge.segments.filter((s) => s.type === 'blank')
       : [];
   const correctBlankCount = blanks.filter((b) =>
-    isBlankCorrect(activeChallenge.level, b)
+    isBlankCorrect(activeLevelMeta.level, b)
   ).length;
 
-  const selectedMcqId = mcqSelections[activeChallenge.level];
+  const selectedMcqUid = mcqSelections[activeLevelMeta.level];
   const selectedMcqOption =
     activeChallenge.type === 'mcq'
-      ? activeChallenge.options.find((o) => o.id === selectedMcqId)
+      ? activeChallenge.options.find((o) => o.uid === selectedMcqUid)
       : null;
 
   const isCurrentAnswerCorrect =
@@ -106,7 +182,7 @@ export default function LevelArena({
 
   return (
     <div className="space-y-6">
-      {/* Arena Header & Level 1-10 Map */}
+      {/* Drill / Mock Exam Header & Level 1-10 Map */}
       <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
@@ -114,39 +190,45 @@ export default function LevelArena({
               <Trophy className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <span className="inline-block rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-bold tracking-wide text-zinc-700 uppercase">
-                Ujian Bertingkat · Level 1 s/d Level 10
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-block rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-bold tracking-wide text-zinc-700 uppercase">
+                  Mock Exam · Level 1 s/d Level 10
+                </span>
+                <span className="inline-block rounded-md bg-zinc-950 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                  Attempt #{attemptNumber}
+                </span>
+              </div>
               <h2 className="mt-1 text-xl font-extrabold tracking-tight text-zinc-950 sm:text-2xl">
                 Drill Exam (Level 1–10)
               </h2>
               <p className="mt-0.5 text-xs text-zinc-600 sm:text-sm">
-                Uji pemahamanmu dari dasar hingga soal integrasi Boss Level 10 dengan variasi tipe soal.
+                Soal berubah dan urutan pilihan ganda diacak otomatis di setiap re-attempt hingga Level 10 Boss UAS.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col items-start gap-1.5 sm:items-end">
+          <div className="flex flex-col items-start gap-2 sm:items-end">
             <div className="flex items-center gap-2 font-mono text-xs font-bold text-zinc-900">
               <span>
                 {solvedCount}/{levels.length} Level Selesai ({progressPct}%)
               </span>
-              {solvedCount > 0 && (
-                <button
-                  type="button"
-                  onClick={onResetLevels}
-                  className="rounded-md px-2 py-0.5 text-[11px] font-medium text-zinc-500 hover:bg-rose-50 hover:text-rose-600"
-                >
-                  Reset
-                </button>
-              )}
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 sm:w-44">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 sm:w-48">
               <div
                 className="h-full rounded-full bg-zinc-950 transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
+            {solvedCount < levels.length && (
+              <button
+                type="button"
+                onClick={handleReattemptFullExam}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-900 transition-colors hover:bg-zinc-200"
+              >
+                <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                Re-attempt Mock Exam Baru
+              </button>
+            )}
           </div>
         </div>
 
@@ -190,12 +272,34 @@ export default function LevelArena({
         </div>
       </section>
 
+      {/* Banner Saat Semua 10 Level Selesai */}
+      {solvedCount === levels.length && (
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-5 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex items-center gap-2 text-base font-extrabold text-emerald-950">
+              <Trophy className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+              <span>Selamat! Semua 10 Level Mock Exam Tertaklukkan!</span>
+            </div>
+            <p className="mt-1 text-xs text-emerald-900 sm:text-sm">
+              Siap uji ulang dengan paket soal baru dan urutan pilihan ganda yang diacak ulang?
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleReattemptFullExam}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800"
+          >
+            <Shuffle className="h-4 w-4" aria-hidden="true" />
+            Mulai Re-attempt #{attemptNumber + 1}
+          </button>
+        </div>
+      )}
+
       {/* Active Level Question Card */}
       <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs">
-        {/* Card Header */}
         <div
           className={`border-b px-5 py-4 sm:px-6 ${
-            activeChallenge.level === 10
+            activeLevelMeta.level === 10
               ? 'border-zinc-800 bg-zinc-950 text-white'
               : 'border-zinc-100 bg-zinc-50/80 text-zinc-950'
           }`}
@@ -204,31 +308,33 @@ export default function LevelArena({
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-mono text-xs font-bold ${getDifficultyStyle(
-                  activeChallenge.difficulty
+                  activeLevelMeta.difficulty
                 )}`}
               >
-                {activeChallenge.level === 10 && (
+                {activeLevelMeta.level === 10 && (
                   <Flame className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                 )}
-                Level {activeChallenge.level} · {activeChallenge.difficulty}
+                Level {activeLevelMeta.level} · {activeLevelMeta.difficulty}
               </span>
               <span
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                  activeChallenge.level === 10
+                  activeLevelMeta.level === 10
                     ? 'bg-zinc-800 text-zinc-200'
                     : 'bg-zinc-200/70 text-zinc-700'
                 }`}
               >
-                Topik: {activeChallenge.topic}
+                Topik: {activeLevelMeta.topic}
               </span>
               <span
                 className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold ${
-                  activeChallenge.level === 10
+                  activeLevelMeta.level === 10
                     ? 'bg-zinc-800 text-zinc-300'
-                    : 'bg-white text-zinc-600 border border-zinc-200'
+                    : 'border border-zinc-200 bg-white text-zinc-600'
                 }`}
               >
-                {activeChallenge.type === 'mcq' ? 'Pilihan Ganda / Analisis' : 'Lengkapi Kode'}
+                {activeChallenge.type === 'mcq'
+                  ? 'Pilihan Ganda (Acak)'
+                  : 'Lengkapi Kode'}
               </span>
             </div>
 
@@ -245,7 +351,7 @@ export default function LevelArena({
           </h3>
           <p
             className={`mt-1 text-sm leading-relaxed ${
-              activeChallenge.level === 10 ? 'text-zinc-300' : 'text-zinc-600'
+              activeLevelMeta.level === 10 ? 'text-zinc-300' : 'text-zinc-600'
             }`}
           >
             {activeChallenge.question || activeChallenge.instruction}
@@ -264,45 +370,46 @@ export default function LevelArena({
 
               <div className="grid grid-cols-1 gap-2.5">
                 {activeChallenge.options.map((opt) => {
-                  const selected = selectedMcqId === opt.id;
+                  const selected = selectedMcqUid === opt.uid;
                   let style =
                     'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50';
                   if (selected && !isChecked) {
                     style = 'border-zinc-950 bg-zinc-950 text-white shadow-xs';
                   } else if (isChecked && opt.isCorrect) {
-                    style = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-300';
+                    style =
+                      'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-300';
                   } else if (isChecked && selected && !opt.isCorrect) {
                     style = 'border-rose-400 bg-rose-50 text-rose-950';
                   }
 
                   return (
                     <button
-                      key={opt.id}
+                      key={opt.uid}
                       type="button"
                       onClick={() => {
                         setMcqSelections((prev) => ({
                           ...prev,
-                          [activeChallenge.level]: opt.id,
+                          [activeLevelMeta.level]: opt.uid,
                         }));
                         if (isChecked) {
                           setCheckedMap((prev) => ({
                             ...prev,
-                            [activeChallenge.level]: false,
+                            [activeLevelMeta.level]: false,
                           }));
                         }
                       }}
                       className={`flex items-start gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:outline-none ${style}`}
                     >
                       <span
-                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold uppercase ${
+                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${
                           selected && !isChecked
                             ? 'bg-zinc-800 text-white'
                             : 'bg-zinc-100 text-zinc-700'
                         }`}
                       >
-                        {opt.id}
+                        {opt.letter}
                       </span>
-                      <span className="flex-1 leading-relaxed">{opt.label}</span>
+                      <span className="flex-1 leading-relaxed">{opt.text}</span>
                     </button>
                   );
                 })}
@@ -310,15 +417,14 @@ export default function LevelArena({
             </>
           ) : (
             <>
-              {/* Fill-in-the-blank interactive code */}
               <div className="overflow-x-auto rounded-xl bg-zinc-950 p-4 font-mono text-[13.5px] leading-8 text-zinc-100 sm:p-5 sm:text-[14px]">
                 <div className="min-w-max whitespace-pre">
                   {activeChallenge.segments.map((seg, idx) => {
                     if (seg.type === 'code') {
                       return <span key={idx}>{seg.text}</span>;
                     }
-                    const val = fillInputs[activeChallenge.level]?.[seg.id] || '';
-                    const ok = isBlankCorrect(activeChallenge.level, seg);
+                    const val = fillInputs[activeLevelMeta.level]?.[seg.id] || '';
+                    const ok = isBlankCorrect(activeLevelMeta.level, seg);
                     let border =
                       'border-zinc-600 bg-zinc-900 text-amber-200 focus:border-white focus:ring-2 focus:ring-zinc-500';
                     if (isChecked) {
@@ -335,15 +441,15 @@ export default function LevelArena({
                         onChange={(e) => {
                           setFillInputs((prev) => ({
                             ...prev,
-                            [activeChallenge.level]: {
-                              ...(prev[activeChallenge.level] || {}),
+                            [activeLevelMeta.level]: {
+                              ...(prev[activeLevelMeta.level] || {}),
                               [seg.id]: e.target.value,
                             },
                           }));
                           if (isChecked) {
                             setCheckedMap((prev) => ({
                               ...prev,
-                              [activeChallenge.level]: false,
+                              [activeLevelMeta.level]: false,
                             }));
                           }
                         }}
@@ -351,7 +457,7 @@ export default function LevelArena({
                         style={{
                           width: `${Math.max(seg.widthCh || 12, val.length + 2)}ch`,
                         }}
-                        className={`mx-1 inline-block rounded-md border-2 px-2 py-0.5 font-mono text-[13.5px] leading-tight placeholder:text-xs placeholder:text-zinc-500 focus:outline-none sm:text-[14px] ${border}`}
+                        className={`mx-1 inline-block rounded-md border-2 px-2 py-0.5 font-mono text-[16px] leading-tight placeholder:text-xs placeholder:text-zinc-500 focus:outline-none sm:text-[14px] ${border}`}
                         spellCheck={false}
                         autoComplete="off"
                       />
@@ -360,7 +466,6 @@ export default function LevelArena({
                 </div>
               </div>
 
-              {/* Optional Hints for Fill-in-the-blank */}
               <div>
                 <button
                   type="button"
@@ -389,7 +494,7 @@ export default function LevelArena({
               <button
                 type="button"
                 onClick={handleCheck}
-                disabled={activeChallenge.type === 'mcq' && !selectedMcqId}
+                disabled={activeChallenge.type === 'mcq' && !selectedMcqUid}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -403,6 +508,16 @@ export default function LevelArena({
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 Ulangi
               </button>
+              {isChecked && (
+                <button
+                  type="button"
+                  onClick={handleReattemptSingleLevel}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-900 bg-zinc-100 px-3.5 py-2.5 text-xs font-bold text-zinc-950 transition-colors hover:bg-zinc-200"
+                >
+                  <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                  Soal Baru di Level {activeLevelMeta.level}
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -442,7 +557,7 @@ export default function LevelArena({
                     {isCurrentAnswerCorrect ? (
                       <>
                         <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
-                        <span>Jawaban Benar! Level {activeChallenge.level} Tertaklukkan.</span>
+                        <span>Jawaban Benar! Level {activeLevelMeta.level} Tertaklukkan.</span>
                       </>
                     ) : (
                       <>
@@ -458,7 +573,7 @@ export default function LevelArena({
               ) : (
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {blanks.map((b, i) => {
-                    const ok = isBlankCorrect(activeChallenge.level, b);
+                    const ok = isBlankCorrect(activeLevelMeta.level, b);
                     return (
                       <div
                         key={b.id}

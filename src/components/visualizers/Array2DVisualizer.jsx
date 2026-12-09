@@ -1,20 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { Play, RotateCcw, StepForward, Pause, Shuffle } from 'lucide-react';
 
-const DEFAULT_MATRIX = [
+const MATRIX_2X3 = [
+  [10, 20, 30],
+  [40, 50, 60],
+];
+
+const MATRIX_3X3 = [
   [80, 85, 90],
   [75, 88, 92],
   [95, 78, 84],
 ];
 
 export default function Array2DVisualizer() {
-  const [matrix, setMatrix] = useState(DEFAULT_MATRIX);
+  const [sizeMode, setSizeMode] = useState('2x3'); // '2x3' sesuai materials.md | '3x3'
+  const [matrix, setMatrix] = useState(MATRIX_2X3);
   const [step, setStep] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [inspectedCell, setInspectedCell] = useState(null);
 
-  const rows = 3;
-  const cols = 3;
+  const rows = matrix.length;
+  const cols = matrix[0].length;
   const totalCells = rows * cols;
 
   const activeI = step >= 0 && step < totalCells ? Math.floor(step / cols) : null;
@@ -32,6 +38,14 @@ export default function Array2DVisualizer() {
     }, 850);
     return () => clearTimeout(timer);
   }, [isPlaying, step, totalCells]);
+
+  const handleSizeChange = (mode) => {
+    setIsPlaying(false);
+    setStep(-1);
+    setInspectedCell(null);
+    setSizeMode(mode);
+    setMatrix(mode === '2x3' ? MATRIX_2X3 : MATRIX_3X3);
+  };
 
   const handleStepNext = () => {
     setIsPlaying(false);
@@ -61,33 +75,60 @@ export default function Array2DVisualizer() {
     setInspectedCell({ r, c, val: num });
   };
 
-  const visitedValues = [];
+  // Susun output per baris untuk memperlihatkan efek printf("\n") di luar inner loop
+  const outputRows = [];
   if (step >= 0) {
     const limit = Math.min(step, totalCells - 1);
     for (let k = 0; k <= limit; k++) {
       const r = Math.floor(k / cols);
-      const c = k % cols;
-      visitedValues.push({ r, c, val: matrix[r][c] });
+      if (!outputRows[r]) outputRows[r] = [];
+      outputRows[r].push(matrix[r][k % cols]);
     }
   }
 
-  const progressPercent = step < 0 ? 0 : Math.min(100, Math.round(((step + 1) / totalCells) * 100));
+  const progressPercent =
+    step < 0 ? 0 : Math.min(100, Math.round(((step + 1) / totalCells) * 100));
 
   return (
     <div className="space-y-5 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-base font-bold text-zinc-950">
-            Simulator Nested Loop Matriks 3×3
+            Simulator Nested Loop <code className="font-mono">matriks[{rows}][{cols}]</code>
           </h3>
           <p className="text-xs text-zinc-500">
-            Tekan &ldquo;Step Next&rdquo; untuk melihat pergerakan loop luar{' '}
+            Tekan &ldquo;Step Next&rdquo; untuk melihat pergerakan outer loop{' '}
             <code className="font-mono font-semibold text-zinc-950">i</code> (baris) dan
-            loop dalam <code className="font-mono font-semibold text-amber-600">j</code> (kolom).
+            inner loop <code className="font-mono font-semibold text-amber-600">j</code> (kolom).
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-xl bg-zinc-100 p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => handleSizeChange('2x3')}
+              className={`rounded-lg px-2.5 py-1 font-mono transition ${
+                sizeMode === '2x3'
+                  ? 'bg-zinc-950 text-white'
+                  : 'text-zinc-600 hover:text-zinc-950'
+              }`}
+            >
+              2×3
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSizeChange('3x3')}
+              className={`rounded-lg px-2.5 py-1 font-mono transition ${
+                sizeMode === '3x3'
+                  ? 'bg-zinc-950 text-white'
+                  : 'text-zinc-600 hover:text-zinc-950'
+              }`}
+            >
+              3×3
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={handleStepNext}
@@ -154,7 +195,7 @@ export default function Array2DVisualizer() {
         <div className="flex flex-col items-center justify-center overflow-x-auto rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-5 lg:col-span-6">
           {/* Column Header Indices */}
           <div className="mb-2 flex items-center gap-1.5 pl-12 sm:gap-2 sm:pl-16">
-            {[0, 1, 2].map((colIdx) => (
+            {Array.from({ length: cols }).map((_, colIdx) => (
               <div
                 key={colIdx}
                 className={`w-16 text-center font-mono text-xs font-bold transition-colors sm:w-20 ${
@@ -171,7 +212,6 @@ export default function Array2DVisualizer() {
           <div className="space-y-1.5 sm:space-y-2">
             {matrix.map((rowArr, rIdx) => (
               <div key={rIdx} className="flex items-center gap-1.5 sm:gap-2">
-                {/* Row Label */}
                 <div
                   className={`w-11 pr-1.5 text-right font-mono text-[11px] font-bold transition-colors sm:w-14 sm:pr-2 sm:text-xs ${
                     activeI === rIdx
@@ -182,7 +222,6 @@ export default function Array2DVisualizer() {
                   i = {rIdx}
                 </div>
 
-                {/* Cells */}
                 {rowArr.map((val, cIdx) => {
                   const isActive = activeI === rIdx && activeJ === cIdx;
                   const isRowActive = activeI === rIdx;
@@ -214,7 +253,7 @@ export default function Array2DVisualizer() {
                           isActive ? 'text-zinc-300' : 'text-zinc-400'
                         }`}
                       >
-                        arr[{rIdx}][{cIdx}]
+                        [{rIdx}][{cIdx}]
                       </span>
                     </button>
                   );
@@ -232,7 +271,7 @@ export default function Array2DVisualizer() {
         <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-6">
           <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 p-4 font-mono text-[13px] leading-7 text-zinc-200 sm:text-[13.5px]">
             <div className={activeI !== null ? 'font-semibold text-white' : ''}>
-              for (int i = 0; i &lt; 3; i++) {'{'}
+              for (int i = 0; i &lt; {rows}; i++) {'{'}
               {activeI !== null && (
                 <span className="ml-2 rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-100">
                   i = {activeI}
@@ -240,7 +279,7 @@ export default function Array2DVisualizer() {
               )}
             </div>
             <div className={`pl-4 ${activeJ !== null ? 'font-semibold text-amber-300' : ''}`}>
-              for (int j = 0; j &lt; 3; j++) {'{'}
+              for (int j = 0; j &lt; {cols}; j++) {'{'}
               {activeJ !== null && (
                 <span className="ml-2 rounded bg-amber-500/30 px-1.5 py-0.5 text-xs text-amber-200">
                   j = {activeJ}
@@ -254,9 +293,10 @@ export default function Array2DVisualizer() {
                   : ''
               }`}
             >
-              printf(&quot;%d &quot;, arr[i][j]);
+              printf(&quot;%d &quot;, matriks[i][j]);
             </div>
             <div className="pl-4">{'}'}</div>
+            <div className="pl-4 text-sky-300">printf(&quot;\n&quot;);</div>
             <div>{'}'}</div>
           </div>
 
@@ -277,7 +317,7 @@ export default function Array2DVisualizer() {
                 <div>
                   Kotak{' '}
                   <code className="font-mono font-bold">
-                    arr[{inspectedCell.r}][{inspectedCell.c}]
+                    matriks[{inspectedCell.r}][{inspectedCell.c}]
                   </code>{' '}
                   (Baris {inspectedCell.r + 1}, Kolom {inspectedCell.c + 1})
                 </div>
@@ -300,21 +340,21 @@ export default function Array2DVisualizer() {
             {activeI !== null && activeJ !== null && (
               <div className="mt-2 space-y-1.5 font-mono text-xs">
                 <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-white px-3 py-2">
-                  <span className="text-zinc-600">Kondisi Baris (i &lt; 3):</span>
+                  <span className="text-zinc-600">Kondisi Baris (i &lt; {rows}):</span>
                   <span className="font-bold text-zinc-950">
-                    {activeI} &lt; 3 → BENAR
+                    {activeI} &lt; {rows} → BENAR
                   </span>
                 </div>
                 <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-white px-3 py-2">
-                  <span className="text-zinc-600">Kondisi Kolom (j &lt; 3):</span>
+                  <span className="text-zinc-600">Kondisi Kolom (j &lt; {cols}):</span>
                   <span className="font-bold text-amber-700">
-                    {activeJ} &lt; 3 → BENAR
+                    {activeJ} &lt; {cols} → BENAR
                   </span>
                 </div>
                 <div className="flex items-center justify-between rounded-lg border border-zinc-900 bg-zinc-950 px-3 py-2 text-white">
                   <span className="text-zinc-300">Akses Elemen Aktif:</span>
                   <span className="font-bold text-emerald-400">
-                    arr[{activeI}][{activeJ}] = {matrix[activeI][activeJ]}
+                    matriks[{activeI}][{activeJ}] = {matrix[activeI][activeJ]}
                   </span>
                 </div>
               </div>
@@ -322,25 +362,28 @@ export default function Array2DVisualizer() {
 
             {isFinished && (
               <div className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-900">
-                <code className="font-mono font-bold">i = 3</code> tidak memenuhi{' '}
-                <code className="font-mono">i &lt; 3</code>, sehingga nested loop berhenti!
+                <code className="font-mono font-bold">i = {rows}</code> tidak memenuhi{' '}
+                <code className="font-mono">i &lt; {rows}</code>, sehingga nested loop berhenti!
               </div>
             )}
           </div>
 
           <div className="rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 font-mono text-xs text-zinc-300">
-            <div className="mb-1 text-[11px] text-zinc-500">Urutan Output Tercetak:</div>
-            <div className="flex min-h-[24px] flex-wrap gap-1.5">
-              {visitedValues.length === 0 ? (
+            <div className="mb-1.5 text-[11px] text-zinc-500">
+              Output Tabel (efek <code className="text-sky-400">printf(&quot;\n&quot;)</code> di luar inner loop):
+            </div>
+            <div className="min-h-[40px] space-y-1">
+              {outputRows.length === 0 ? (
                 <span className="text-zinc-600 italic">(kosong)</span>
               ) : (
-                visitedValues.map((item, idx) => (
-                  <span
-                    key={idx}
-                    className="rounded bg-zinc-800 px-1.5 py-0.5 text-emerald-400"
-                  >
-                    {item.val}
-                  </span>
+                outputRows.map((rowVals, idx) => (
+                  <div key={idx} className="flex gap-2 text-emerald-400">
+                    {rowVals.map((v, vi) => (
+                      <span key={vi} className="rounded bg-zinc-800 px-1.5 py-0.5">
+                        {v}
+                      </span>
+                    ))}
+                  </div>
                 ))
               )}
             </div>

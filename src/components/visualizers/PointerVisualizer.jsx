@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { Link2, Zap, RotateCcw, AlertCircle, ArrowRight } from 'lucide-react';
 
 export default function PointerVisualizer() {
-  const [aValue, setAValue] = useState(10);
+  const [angkaValue, setAngkaValue] = useState(20);
   const [pointerAddr, setPointerAddr] = useState(null);
   const [logs, setLogs] = useState([
-    'int a = 10;     // Alamat 0x100 bernilai 10',
-    'int *p = NULL;  // Pointer p belum menunjuk ke mana pun',
+    'int angka = 20;   // Alamat 0x100 bernilai 20',
+    'int *ptr = NULL;  // Pointer ptr belum menunjuk ke alamat mana pun',
   ]);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -15,40 +15,49 @@ export default function PointerVisualizer() {
   const handleBind = () => {
     setErrorMsg('');
     setPointerAddr('0x100');
-    setLogs((prev) => [...prev, 'p = &a;         // p sekarang menyimpan alamat a (0x100)']);
+    setLogs((prev) => [
+      ...prev,
+      'ptr = &angka;     // ptr sekarang menyimpan alamat angka (0x100)',
+    ]);
   };
 
-  const handleSet25 = () => {
+  const handleSet50 = () => {
     if (!isLinked) {
       setErrorMsg(
-        'Akses ditolak! Pointer p masih NULL. Hubungkan dulu dengan menekan tombol "p = &a".'
+        'Bahaya Wild/NULL Pointer! Pointer ptr belum menunjuk ke alamat yang valid. Hubungkan dulu dengan menekan "ptr = &angka;".'
       );
       return;
     }
     setErrorMsg('');
-    setAValue(25);
-    setLogs((prev) => [...prev, '*p = 25;        // Nilai di alamat 0x100 diubah menjadi 25']);
+    setAngkaValue(50);
+    setLogs((prev) => [
+      ...prev,
+      '*ptr = 50;        // Nilai di alamat 0x100 diubah menjadi 50',
+    ]);
   };
 
-  const handleAdd10 = () => {
+  const handleUbahNilai = () => {
     if (!isLinked) {
       setErrorMsg(
-        'Akses ditolak! Pointer p masih NULL. Hubungkan dulu dengan menekan tombol "p = &a".'
+        'Hubungkan pointer terlebih dahulu ("ptr = &angka;") atau kirim &angka ke ubahNilai(&angka).'
       );
       return;
     }
     setErrorMsg('');
-    setAValue((v) => v + 10);
-    setLogs((prev) => [...prev, '*p += 10;       // Nilai di alamat 0x100 ditambah 10']);
+    setAngkaValue((v) => v + 10);
+    setLogs((prev) => [
+      ...prev,
+      'ubahNilai(&angka); // *p = *p + 10 -> nilai di 0x100 bertambah 10',
+    ]);
   };
 
   const handleReset = () => {
-    setAValue(10);
+    setAngkaValue(20);
     setPointerAddr(null);
     setErrorMsg('');
     setLogs([
-      'int a = 10;     // Alamat 0x100 bernilai 10',
-      'int *p = NULL;  // Pointer p belum menunjuk ke mana pun',
+      'int angka = 20;   // Alamat 0x100 bernilai 20',
+      'int *ptr = NULL;  // Pointer ptr belum menunjuk ke alamat mana pun',
     ]);
   };
 
@@ -57,10 +66,10 @@ export default function PointerVisualizer() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-base font-bold text-zinc-950">
-            Visualisasi Blok Memori: Variabel Biasa vs Pointer
+            Visualisasi Blok Memori: Variabel <code className="font-mono">angka</code> vs Pointer <code className="font-mono">*ptr</code>
           </h3>
           <p className="text-xs text-zinc-500">
-            Amati hubungan antara alamat memori (<code className="font-mono">&amp;a</code>) dan isi memori (<code className="font-mono">*p</code>) secara langsung.
+            Amati hubungan antara alamat memori (<code className="font-mono">&amp;angka</code>) dan isi memori (<code className="font-mono">*ptr</code>) serta efek Pass by Reference.
           </p>
         </div>
 
@@ -82,24 +91,24 @@ export default function PointerVisualizer() {
           className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 font-mono text-xs font-bold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:bg-emerald-600"
         >
           <Link2 className="h-4 w-4" aria-hidden="true" />
-          {isLinked ? 'p sudah menunjuk &a' : 'p = &a;'}
+          {isLinked ? 'ptr sudah menunjuk &angka' : 'ptr = &angka;'}
         </button>
 
         <button
           type="button"
-          onClick={handleSet25}
+          onClick={handleSet50}
           className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 font-mono text-xs font-bold text-amber-900 transition hover:bg-amber-100"
         >
           <Zap className="h-4 w-4 text-amber-600" aria-hidden="true" />
-          *p = 25;
+          *ptr = 50;
         </button>
 
         <button
           type="button"
-          onClick={handleAdd10}
+          onClick={handleUbahNilai}
           className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-zinc-50 px-4 py-2 font-mono text-xs font-bold text-zinc-800 transition hover:bg-zinc-100"
         >
-          *p += 10;
+          ubahNilai(&amp;angka); (+10)
         </button>
       </div>
 
@@ -112,7 +121,7 @@ export default function PointerVisualizer() {
 
       {/* Two Memory Blocks Side-by-Side */}
       <div className="grid grid-cols-1 items-center gap-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-5 md:grid-cols-11">
-        {/* Pointer Block: int *p */}
+        {/* Pointer Block */}
         <div
           className={`rounded-2xl border-2 p-4 transition-all md:col-span-4 ${
             isLinked
@@ -122,14 +131,14 @@ export default function PointerVisualizer() {
         >
           <div className="flex items-center justify-between gap-2 border-b border-zinc-100 pb-2">
             <span className="font-mono text-xs font-bold text-zinc-950">
-              Pointer: int *p
+              Pointer: int *ptr
             </span>
             <span className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-[11px] text-zinc-500">
               0x104
             </span>
           </div>
           <div className="my-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50 py-4">
-            <span className="text-[11px] text-zinc-500">Isi yang disimpan di p:</span>
+            <span className="text-[11px] text-zinc-500">Isi yang disimpan di ptr:</span>
             <span
               className={`mt-1 font-mono text-2xl font-bold ${
                 isLinked ? 'text-zinc-950' : 'text-rose-500'
@@ -139,9 +148,9 @@ export default function PointerVisualizer() {
             </span>
           </div>
           <div className="font-mono text-xs text-zinc-600">
-            Dereference (*p):{' '}
+            Dereference (*ptr):{' '}
             <span className="font-bold text-zinc-950">
-              {isLinked ? aValue : 'Error (NULL)'}
+              {isLinked ? angkaValue : 'Error (NULL)'}
             </span>
           </div>
         </div>
@@ -156,11 +165,11 @@ export default function PointerVisualizer() {
             }`}
           >
             <span>{isLinked ? 'Menunjuk 0x100' : 'Belum terhubung'}</span>
-            <ArrowRight className={`h-4 w-4 ${isLinked ? 'text-emerald-600' : ''}`} aria-hidden="true" />
+            <ArrowRight className={`h-4 w-4 rotate-90 md:rotate-0 ${isLinked ? 'text-emerald-600' : ''}`} aria-hidden="true" />
           </div>
         </div>
 
-        {/* Variable Block: int a */}
+        {/* Variable Block */}
         <div
           className={`rounded-2xl border-2 p-4 transition-all md:col-span-4 ${
             isLinked
@@ -170,21 +179,21 @@ export default function PointerVisualizer() {
         >
           <div className="flex items-center justify-between gap-2 border-b border-zinc-100 pb-2">
             <span className="font-mono text-xs font-bold text-emerald-700">
-              Variabel: int a
+              Variabel: int angka
             </span>
             <span className="rounded bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-800">
-              &amp;a: 0x100
+              &amp;angka: 0x100
             </span>
           </div>
           <div className="my-4 flex flex-col items-center justify-center rounded-xl border border-zinc-200 bg-emerald-50/40 py-4">
             <span className="text-[11px] text-zinc-500">Nilai saat ini di 0x100:</span>
             <span className="mt-1 font-mono text-3xl font-bold text-zinc-950">
-              {aValue}
+              {angkaValue}
             </span>
           </div>
           <div className="font-mono text-xs text-zinc-600">
-            Nilai <span className="font-bold text-zinc-950">a</span> dan{' '}
-            <span className="font-bold text-zinc-950">*p</span> selalu sinkron!
+            Nilai <span className="font-bold text-zinc-950">angka</span> dan{' '}
+            <span className="font-bold text-zinc-950">*ptr</span> selalu sinkron!
           </div>
         </div>
       </div>
