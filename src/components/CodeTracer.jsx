@@ -69,13 +69,26 @@ export default function CodeTracer({ tracingCases }) {
                 setUserGuess('');
                 setShowAnswer(false);
               }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
                 idx === selectedCaseIdx
                   ? 'bg-zinc-950 text-white'
-                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                  : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100'
               }`}
             >
-              Kasus {idx + 1}: {tc.title}
+              <span>
+                Kasus {idx + 1}: {tc.title}
+              </span>
+              {tc.isRealWorld && (
+                <span
+                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                    idx === selectedCaseIdx
+                      ? 'bg-emerald-500 text-zinc-950'
+                      : 'bg-emerald-100 text-emerald-800'
+                  }`}
+                >
+                  Program Nyata
+                </span>
+              )}
             </button>
           ))}
         </div>
