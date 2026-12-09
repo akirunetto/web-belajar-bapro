@@ -1,0 +1,23 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Agent Skills & Local AI Configs (jangan ikut ter-push ke Git)
+.agents/
+.agent/
+skills/
+
+# Logs & Editor Files
+logs/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
