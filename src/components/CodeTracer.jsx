@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Play,
   RotateCcw,
@@ -12,20 +12,61 @@ import {
   XCircle,
 } from 'lucide-react';
 
-export default function CodeTracer({ tracingCases }) {
-  const [selectedCaseIdx, setSelectedCaseIdx] = useState(0);
-  const [stepIndex, setStepIndex] = useState(-1); // -1 = sebelum eksekusi
-  const [userGuess, setUserGuess] = useState('');
-  const [showAnswer, setShowAnswer] = useState(false);
+import { readStorage, writeStorage } from '../utils/storage';
+
+const TRACER_STORAGE_PREFIX = 'codeprep_uas_tracer_v1_';
+
+function loadInitialTracerState(moduleId, tracingCases) {
+  const saved = moduleId ? readStorage(`${TRACER_STORAGE_PREFIX}${moduleId}`, null) : null;
+  const maxIdx = Math.max(0, (tracingCases?.length || 1) - 1);
+  const caseIdx =
+    saved && typeof saved.selectedCaseIdx === 'number' && saved.selectedCaseIdx >= 0 && saved.selectedCaseIdx <= maxIdx
+      ? saved.selectedCaseIdx
+      : 0;
+  const maxStep = Math.max(0, (tracingCases?.[caseIdx]?.steps?.length || 1) - 1);
+  const stepIdx =
+    saved && typeof saved.stepIndex === 'number' && saved.stepIndex >= -1 && saved.stepIndex <= maxStep
+      ? saved.stepIndex
+      : -1;
+
+  return {
+    selectedCaseIdx: caseIdx,
+    stepIndex: stepIdx,
+    userGuess: saved && typeof saved.userGuess === 'string' ? saved.userGuess : '',
+    showAnswer: Boolean(saved?.showAnswer),
+  };
+}
+
+export default function CodeTracer({ moduleId, tracingCases }) {
+  const initialState = React.useMemo(
+    () => loadInitialTracerState(moduleId, tracingCases),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [moduleId]
+  );
+
+  const [selectedCaseIdx, setSelectedCaseIdx] = useState(initialState.selectedCaseIdx);
+  const [stepIndex, setStepIndex] = useState(initialState.stepIndex); // -1 = sebelum eksekusi
+  const [userGuess, setUserGuess] = useState(initialState.userGuess);
+  const [showAnswer, setShowAnswer] = useState(initialState.showAnswer);
 
   const activeCase = tracingCases[selectedCaseIdx] || tracingCases[0];
+  const activeLineRef = useRef(null);
 
   useEffect(() => {
-    setSelectedCaseIdx(0);
-    setStepIndex(-1);
-    setUserGuess('');
-    setShowAnswer(false);
-  }, [tracingCases]);
+    if (!moduleId) return;
+    writeStorage(`${TRACER_STORAGE_PREFIX}${moduleId}`, {
+      selectedCaseIdx,
+      stepIndex,
+      userGuess,
+      showAnswer,
+    });
+  }, [moduleId, selectedCaseIdx, stepIndex, userGuess, showAnswer]);
+
+  useEffect(() => {
+    if (stepIndex >= 0 && activeLineRef.current) {
+      activeLineRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [stepIndex, selectedCaseIdx]);
 
   if (!activeCase) return null;
 
@@ -87,6 +128,17 @@ export default function CodeTracer({ tracingCases }) {
                   }`}
                 >
                   Program Nyata
+                </span>
+              )}
+              {tc.isVendingCase && (
+                <span
+                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                    idx === selectedCaseIdx
+                      ? 'bg-amber-400 text-zinc-950'
+                      : 'bg-amber-100 text-amber-900'
+                  }`}
+                >
+                  Vending Machine
                 </span>
               )}
             </button>
@@ -238,13 +290,14 @@ export default function CodeTracer({ tracingCases }) {
           </div>
 
           {/* Code Lines */}
-          <div className="flex-1 overflow-x-auto py-3 font-mono text-[13.5px] leading-7 sm:text-[14px]">
+          <div className="max-h-[460px] flex-1 overflow-x-auto overflow-y-auto py-3 font-mono text-[13.5px] leading-7 sm:text-[14px]">
             {activeCase.lines.map((lineText, idx) => {
               const lineNum = idx + 1;
               const isCurrent = currentStep?.line === lineNum;
               return (
                 <div
                   key={lineNum}
+                  ref={isCurrent ? activeLineRef : null}
                   className={`flex items-center px-3 transition-colors duration-150 sm:px-4 ${
                     isCurrent
                       ? 'border-l-4 border-amber-400 bg-amber-400/15 text-amber-100'

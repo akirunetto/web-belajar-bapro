@@ -27,10 +27,14 @@ import StructVisualizer from './components/visualizers/StructVisualizer';
 import FileHandlingVisualizer from './components/visualizers/FileHandlingVisualizer';
 import GitVisualizer from './components/visualizers/GitVisualizer';
 
+import { readStorage, writeStorage } from './utils/storage';
+
 const STORAGE_COMPLETED_KEY = 'codeprep_uas_completed_modules_v1';
 const STORAGE_ACTIVE_KEY = 'codeprep_uas_active_module_v1';
 const STORAGE_SIDEBAR_KEY = 'codeprep_uas_sidebar_collapsed_v1';
 const STORAGE_LEVELS_KEY = 'codeprep_uas_solved_levels_v1';
+const STORAGE_VIEW_KEY = 'codeprep_uas_active_view_v1';
+const STORAGE_TABS_KEY = 'codeprep_uas_active_tabs_v1';
 
 const VISUALIZER_MAP = {
   'array-2d': Array2DVisualizer,
@@ -49,87 +53,62 @@ const TABS = [
 ];
 
 export default function App() {
-  const [activeView, setActiveView] = useState('module'); // 'module' | 'arena'
+  const [activeView, setActiveView] = useState(() => {
+    const saved = readStorage(STORAGE_VIEW_KEY, 'module');
+    return saved === 'arena' ? 'arena' : 'module';
+  });
+
   const [activeModuleId, setActiveModuleId] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_ACTIVE_KEY);
-      if (saved && CURRICULUM_MODULES.some((m) => m.id === saved)) {
-        return saved;
-      }
-    } catch {
-      // ignore storage errors
+    const saved = readStorage(STORAGE_ACTIVE_KEY, null);
+    if (saved && CURRICULUM_MODULES.some((m) => m.id === saved)) {
+      return saved;
     }
     return CURRICULUM_MODULES[0].id;
   });
 
   const [completedIds, setCompletedIds] = useState(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_COMPLETED_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return [];
+    const parsed = readStorage(STORAGE_COMPLETED_KEY, []);
+    return Array.isArray(parsed) ? parsed : [];
   });
 
   const [solvedLevels, setSolvedLevels] = useState(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_LEVELS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return [];
+    const parsed = readStorage(STORAGE_LEVELS_KEY, []);
+    return Array.isArray(parsed) ? parsed : [];
   });
 
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(STORAGE_SIDEBAR_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
+    () => readStorage(STORAGE_SIDEBAR_KEY, false) === true
+  );
 
-  const [activeTab, setActiveTab] = useState('visualisasi');
+  const [activeTabByModule, setActiveTabByModule] = useState(() => {
+    const parsed = readStorage(STORAGE_TABS_KEY, {});
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  });
   const [isSidebarOpenMobile, setIsSidebarOpenMobile] = useState(false);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_COMPLETED_KEY, JSON.stringify(completedIds));
-    } catch {
-      // ignore
-    }
+    writeStorage(STORAGE_COMPLETED_KEY, completedIds);
   }, [completedIds]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_LEVELS_KEY, JSON.stringify(solvedLevels));
-    } catch {
-      // ignore
-    }
+    writeStorage(STORAGE_LEVELS_KEY, solvedLevels);
   }, [solvedLevels]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_ACTIVE_KEY, activeModuleId);
-    } catch {
-      // ignore
-    }
+    writeStorage(STORAGE_ACTIVE_KEY, activeModuleId);
   }, [activeModuleId]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_SIDEBAR_KEY, String(isSidebarCollapsed));
-    } catch {
-      // ignore
-    }
+    writeStorage(STORAGE_SIDEBAR_KEY, isSidebarCollapsed);
   }, [isSidebarCollapsed]);
+
+  useEffect(() => {
+    writeStorage(STORAGE_VIEW_KEY, activeView);
+  }, [activeView]);
+
+  useEffect(() => {
+    writeStorage(STORAGE_TABS_KEY, activeTabByModule);
+  }, [activeTabByModule]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -144,13 +123,20 @@ export default function App() {
 
   const activeIndex = CURRICULUM_MODULES.findIndex((m) => m.id === activeModuleId);
   const activeModule = CURRICULUM_MODULES[activeIndex] || CURRICULUM_MODULES[0];
+  const activeTab = activeTabByModule[activeModule.id] || 'visualisasi';
   const isCompleted = completedIds.includes(activeModule.id);
   const VisualizerComponent = VISUALIZER_MAP[activeModule.id];
+
+  const handleSetActiveTab = (tabId) => {
+    setActiveTabByModule((prev) => ({
+      ...prev,
+      [activeModule.id]: tabId,
+    }));
+  };
 
   const handleSelectModule = (id) => {
     setActiveView('module');
     setActiveModuleId(id);
-    setActiveTab('visualisasi');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -326,7 +312,7 @@ export default function App() {
                         type="button"
                         role="tab"
                         aria-selected={isTabActive}
-                        onClick={() => setActiveTab(tab.id)}
+                        onClick={() => handleSetActiveTab(tab.id)}
                         className={`inline-flex items-center justify-between gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:outline-none motion-reduce:transition-none sm:justify-start ${
                           isTabActive
                             ? 'bg-zinc-950 text-white shadow-sm'
@@ -495,7 +481,11 @@ export default function App() {
               {/* Tab 2: Code Tracing */}
               {activeTab === 'tracing' && (
                 <div key={`${activeModule.id}-trace`} className="animate-tab-enter">
-                  <CodeTracer tracingCases={activeModule.tracingCases} />
+                  <CodeTracer
+                    key={activeModule.id}
+                    moduleId={activeModule.id}
+                    tracingCases={activeModule.tracingCases}
+                  />
                 </div>
               )}
 
@@ -504,6 +494,7 @@ export default function App() {
                 <div key={`${activeModule.id}-drill`} className="animate-tab-enter">
                   <SyntaxDrill
                     key={activeModule.id}
+                    moduleId={activeModule.id}
                     drills={activeModule.drills}
                     challenge={activeModule.challenge}
                   />

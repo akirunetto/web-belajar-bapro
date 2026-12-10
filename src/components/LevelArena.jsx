@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Trophy,
   CheckCircle2,
@@ -11,21 +11,14 @@ import {
   Lightbulb,
   Shuffle,
 } from 'lucide-react';
+import { readStorage, writeStorage } from '../utils/storage';
+import {
+  normalizeAnswer,
+  withMcqOptions,
+  serializeQuestionRef,
+} from '../utils/quizState';
 
-function normalizeAnswer(str) {
-  return str.trim().replace(/\s+/g, ' ');
-}
-
-function shuffleArray(items) {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+const EXAM_STORAGE_KEY = 'codeprep_uas_exam_v1';
 
 function prepareVariant(levelObj, prevVariantId = null) {
   const pool = levelObj.variants || [];
@@ -34,19 +27,7 @@ function prepareVariant(levelObj, prevVariantId = null) {
       ? pool.filter((v) => v.id !== prevVariantId)
       : pool;
   const picked = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
-
-  if (picked.type !== 'mcq') {
-    return picked;
-  }
-
-  return {
-    ...picked,
-    options: shuffleArray(picked.options).map((opt, idx) => ({
-      ...opt,
-      uid: `${picked.id}-opt-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-      letter: LETTERS[idx] || String(idx + 1),
-    })),
-  };
+  return withMcqOptions(picked);
 }
 
 function buildInitialExamMap(levels, prevMap = null) {
@@ -58,24 +39,83 @@ function buildInitialExamMap(levels, prevMap = null) {
   return map;
 }
 
+function loadInitialExamState(levels) {
+  const saved = readStorage(EXAM_STORAGE_KEY, null);
+  if (saved && saved.variantRefs && typeof saved.variantRefs === 'object') {
+    const hydratedMap = {};
+    levels.forEach((lvl) => {
+      const ref = saved.variantRefs[lvl.level];
+      const match = ref ? lvl.variants.find((v) => v.id === ref.id) : null;
+      hydratedMap[lvl.level] = match
+        ? withMcqOptions(match, ref.optionOrder)
+        : prepareVariant(lvl);
+    });
+
+    const validLevel = levels.some((l) => l.level === saved.currentLevelNum)
+      ? saved.currentLevelNum
+      : 1;
+
+    return {
+      attemptNumber: typeof saved.attemptNumber === 'number' ? saved.attemptNumber : 1,
+      currentLevelNum: validLevel,
+      activeVariants: hydratedMap,
+      fillInputs: saved.fillInputs && typeof saved.fillInputs === 'object' ? saved.fillInputs : {},
+      mcqSelections:
+        saved.mcqSelections && typeof saved.mcqSelections === 'object' ? saved.mcqSelections : {},
+      checkedMap: saved.checkedMap && typeof saved.checkedMap === 'object' ? saved.checkedMap : {},
+    };
+  }
+
+  return {
+    attemptNumber: 1,
+    currentLevelNum: 1,
+    activeVariants: buildInitialExamMap(levels),
+    fillInputs: {},
+    mcqSelections: {},
+    checkedMap: {},
+  };
+}
+
 export default function LevelArena({
   levels,
   solvedLevels,
   onMarkLevelSolved,
   onResetLevels,
 }) {
-  const [attemptNumber, setAttemptNumber] = useState(1);
-  const [currentLevelNum, setCurrentLevelNum] = useState(1);
-  const [activeVariants, setActiveVariants] = useState(() =>
-    buildInitialExamMap(levels)
+  const initialState = useMemo(
+    () => loadInitialExamState(levels),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
   );
+
+  const [attemptNumber, setAttemptNumber] = useState(initialState.attemptNumber);
+  const [currentLevelNum, setCurrentLevelNum] = useState(initialState.currentLevelNum);
+  const [activeVariants, setActiveVariants] = useState(initialState.activeVariants);
   // fillInputs: { [levelNum]: { [blankId]: string } }
-  const [fillInputs, setFillInputs] = useState({});
+  const [fillInputs, setFillInputs] = useState(initialState.fillInputs);
   // mcqSelections: { [levelNum]: optionUid }
-  const [mcqSelections, setMcqSelections] = useState({});
+  const [mcqSelections, setMcqSelections] = useState(initialState.mcqSelections);
   // checkedMap: { [levelNum]: boolean }
-  const [checkedMap, setCheckedMap] = useState({});
+  const [checkedMap, setCheckedMap] = useState(initialState.checkedMap);
   const [showHint, setShowHint] = useState(false);
+
+  useEffect(() => {
+    const variantRefs = {};
+    Object.entries(activeVariants).forEach(([lvlKey, variant]) => {
+      if (variant) {
+        variantRefs[lvlKey] = serializeQuestionRef(variant);
+      }
+    });
+
+    writeStorage(EXAM_STORAGE_KEY, {
+      attemptNumber,
+      currentLevelNum,
+      variantRefs,
+      fillInputs,
+      mcqSelections,
+      checkedMap,
+    });
+  }, [attemptNumber, currentLevelNum, activeVariants, fillInputs, mcqSelections, checkedMap]);
 
   const activeLevelMeta =
     levels.find((l) => l.level === currentLevelNum) || levels[0];

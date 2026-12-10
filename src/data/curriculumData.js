@@ -387,6 +387,132 @@ export const CURRICULUM_MODULES = [
           },
         ],
       },
+      {
+        id: 'trace-array2d-vending',
+        isVendingCase: true,
+        title: 'Mini Project Vending Machine: Rak 2x3, Pembelian & Cek Refill',
+        description:
+          'Program lengkap Vending Machine menggunakan matriks stok[2][3] dan harga[2][3], function prototype, proses pembelian, cetak ulang tabel rak, serta penghitungan slot kosong.',
+        language: 'c',
+        question: 'Tebak berapa jumlah slot kosong yang dilaporkan di akhir program setelah pembelian [0][1]!',
+        expectedOutput: 'Slot kosong: 2',
+        logicSummary:
+          'Awalnya hanya stok[1][1] yang bernilai 0. Pembelian pada [0][1] (stok=1, harga=7000, bayar=10000) berhasil dan mengurangi stok[0][1] menjadi 0. Sehingga hitungKosong(stok) menemukan 2 slot bernilai 0.',
+        lines: [
+          '#include <stdio.h>',
+          'void tampilRak(int stok[2][3], int harga[2][3]);',
+          'int hitungKosong(int stok[2][3]);',
+          'int main() {',
+          '  int stok[2][3] = {{5, 1, 3}, {2, 0, 4}};',
+          '  int harga[2][3] = {{5000, 7000, 8000}, {6000, 9000, 7500}};',
+          '  int bayar = 10000, row = 0, col = 1;',
+          '  if (stok[row][col] > 0 && bayar >= harga[row][col]) {',
+          '    stok[row][col]--;',
+          '    printf("Beli [%d][%d] Kembali: %d\\n", row, col, bayar - harga[row][col]);',
+          '  }',
+          '  tampilRak(stok, harga);',
+          '  int habis = hitungKosong(stok);',
+          '  printf("Slot kosong: %d", habis);',
+          '  return 0;',
+          '}',
+          'void tampilRak(int stok[2][3], int harga[2][3]) {',
+          '  for (int i = 0; i < 2; i++) {',
+          '    for (int j = 0; j < 3; j++) printf("[%d:%d] ", stok[i][j], harga[i][j]);',
+          '    printf("\\n");',
+          '  }',
+          '}',
+          'int hitungKosong(int stok[2][3]) {',
+          '  int c = 0;',
+          '  for (int i = 0; i < 2; i++)',
+          '    for (int j = 0; j < 3; j++) if (stok[i][j] == 0) c++;',
+          '  return c;',
+          '}',
+        ],
+        steps: [
+          {
+            line: 5,
+            variables: [
+              { name: 'stok[0]', value: '{5, 1, 3}', type: 'int[3]', changed: true },
+              { name: 'stok[1]', value: '{2, 0, 4}', type: 'int[3]', changed: true },
+            ],
+            output: [],
+            note: 'Matriks stok 2 rak x 3 slot Vending Machine diinisialisasi.',
+          },
+          {
+            line: 6,
+            variables: [
+              { name: 'harga[0]', value: '{5000, 7000, 8000}', type: 'int[3]', changed: true },
+              { name: 'harga[1]', value: '{6000, 9000, 7500}', type: 'int[3]', changed: true },
+            ],
+            output: [],
+            note: 'Matriks harga per slot disiapkan sejajar dengan matriks stok.',
+          },
+          {
+            line: 7,
+            variables: [
+              { name: 'bayar', value: '10000', type: 'int', changed: true },
+              { name: 'row', value: '0', type: 'int', changed: true },
+              { name: 'col', value: '1', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'Pembeli memilih slot [0][1] dengan uang Rp 10.000.',
+          },
+          {
+            line: 8,
+            variables: [
+              { name: 'stok[0][1]', value: '1', type: 'int' },
+              { name: 'harga[0][1]', value: '7000', type: 'int' },
+            ],
+            output: [],
+            note: 'Validasi: stok[0][1] > 0 (1 > 0) DAN bayar >= 7000 (10000 >= 7000) -> BENAR.',
+          },
+          {
+            line: 9,
+            variables: [{ name: 'stok[0]', value: '{5, 0, 3}', type: 'int[3]', changed: true }],
+            output: [],
+            note: 'stok[0][1]-- mengurangi stok slot [0][1] dari 1 menjadi 0!',
+          },
+          {
+            line: 10,
+            variables: [{ name: 'kembalian', value: '3000', type: 'int', changed: true }],
+            output: ['Beli [0][1] Kembali: 3000'],
+            note: 'Mencetak struk pembelian dan kembalian 10000 - 7000 = 3000.',
+          },
+          {
+            line: 18,
+            variables: [{ name: 'tampilRak', value: 'loop i=0..1, j=0..2', type: 'void' }],
+            output: [
+              'Beli [0][1] Kembali: 3000',
+              '[5:5000] [0:7000] [3:8000] ',
+              '[2:6000] [0:9000] [4:7500] ',
+            ],
+            note: 'tampilRak() mencetak seluruh kondisi stok dan harga rak setelah transaksi.',
+          },
+          {
+            line: 26,
+            variables: [
+              { name: 'hitungKosong::c', value: '2', type: 'int', changed: true },
+            ],
+            output: [
+              'Beli [0][1] Kembali: 3000',
+              '[5:5000] [0:7000] [3:8000] ',
+              '[2:6000] [0:9000] [4:7500] ',
+            ],
+            note: 'hitungKosong() menelusuri 2x3 sel; ditemukan 2 sel bernilai 0 ([0][1] dan [1][1]).',
+          },
+          {
+            line: 14,
+            variables: [{ name: 'habis', value: '2', type: 'int', changed: true }],
+            output: [
+              'Beli [0][1] Kembali: 3000',
+              '[5:5000] [0:7000] [3:8000] ',
+              '[2:6000] [0:9000] [4:7500] ',
+              'Slot kosong: 2',
+            ],
+            note: 'Program selesai dan melaporkan total 2 slot yang perlu di-refill.',
+          },
+        ],
+      },
     ],
     drills: [
       {
@@ -854,6 +980,115 @@ int main() {
             ],
             output: ['Halo, Budi Santoso! (12 huruf)'],
             note: 'Mencetak pesan sambutan lengkap setelah login berhasil.',
+          },
+        ],
+      },
+      {
+        id: 'trace-string-vending',
+        isVendingCase: true,
+        title: 'Mini Project Vending Machine: Pencarian Kode Produk & Voucher Promo',
+        description:
+          'Program lengkap Vending Machine mencari produk berdasarkan kode string memakai strcmp(), menerapkan potongan voucher "HEMAT50", menyusun label struk dengan strcpy() & strcat(), lalu menghitung kembalian.',
+        language: 'c',
+        question: 'Tebak label produk, panjang teks struk, dan kembalian yang tercetak!',
+        expectedOutput: 'TehBotol [PROMO] (16 huruf) | Kembali: 5000',
+        logicSummary:
+          'Loop mencari "A2" dengan strcmp dan menemukan idx = 1 ("TehBotol", harga 7000). Karena voucher "HEMAT50" cocok, harga dipotong 2000 jadi 5000 dan label menjadi "TehBotol [PROMO]" (16 karakter). Kembalian = 10000 - 5000 = 5000.',
+        lines: [
+          '#include <stdio.h>',
+          '#include <string.h>',
+          'int main() {',
+          '  char kode[3][5] = {"A1", "A2", "B1"};',
+          '  char nama[3][25] = {"Air", "TehBotol", "Kopi"};',
+          '  int harga[3] = {5000, 7000, 8000};',
+          '  char pilih[5] = "A2";',
+          '  char voucher[15] = "HEMAT50";',
+          '  char struk[40];',
+          '  int bayar = 10000, idx = -1;',
+          '  for (int i = 0; i < 3; i++) {',
+          '    if (strcmp(kode[i], pilih) == 0) idx = i;',
+          '  }',
+          '  if (idx != -1) {',
+          '    strcpy(struk, nama[idx]);',
+          '    int total = harga[idx];',
+          '    if (strcmp(voucher, "HEMAT50") == 0) {',
+          '      total = total - 2000;',
+          '      strcat(struk, " [PROMO]");',
+          '    }',
+          '    printf("%s (%d huruf) | Kembali: %d", struk, (int)strlen(struk), bayar - total);',
+          '  }',
+          '  return 0;',
+          '}',
+        ],
+        steps: [
+          {
+            line: 6,
+            variables: [
+              { name: 'kode', value: '{"A1", "A2", "B1"}', type: 'char[3][5]', changed: true },
+              { name: 'nama', value: '{"Air", "TehBotol", "Kopi"}', type: 'char[3][25]', changed: true },
+              { name: 'harga', value: '{5000, 7000, 8000}', type: 'int[3]', changed: true },
+            ],
+            output: [],
+            note: 'Katalog produk Vending Machine (kode, nama, harga) disiapkan.',
+          },
+          {
+            line: 10,
+            variables: [
+              { name: 'pilih', value: '"A2"', type: 'char[5]', changed: true },
+              { name: 'voucher', value: '"HEMAT50"', type: 'char[15]', changed: true },
+              { name: 'bayar', value: '10000', type: 'int', changed: true },
+              { name: 'idx', value: '-1', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'Input transaksi pembeli disiapkan; idx = -1 menandakan produk belum ditemukan.',
+          },
+          {
+            line: 12,
+            variables: [
+              { name: 'i', value: '1', type: 'int', changed: true },
+              { name: 'idx', value: '1', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'Pada i=1, strcmp("A2", "A2") == 0 cocok! idx diset menjadi 1 ("TehBotol").',
+          },
+          {
+            line: 15,
+            variables: [{ name: 'struk', value: '"TehBotol"', type: 'char[40]', changed: true }],
+            output: [],
+            note: 'idx != -1 benar; strcpy menyalin nama[1] ("TehBotol") ke array struk.',
+          },
+          {
+            line: 16,
+            variables: [
+              { name: 'struk', value: '"TehBotol"', type: 'char[40]' },
+              { name: 'total', value: '7000', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'total diisi harga awal TehBotol = 7000.',
+          },
+          {
+            line: 18,
+            variables: [{ name: 'total', value: '5000', type: 'int', changed: true }],
+            output: [],
+            note: 'strcmp(voucher, "HEMAT50") == 0 benar! Potongan Rp 2000 diterapkan -> total = 5000.',
+          },
+          {
+            line: 19,
+            variables: [
+              { name: 'total', value: '5000', type: 'int' },
+              { name: 'struk', value: '"TehBotol [PROMO]"', type: 'char[40]', changed: true },
+            ],
+            output: [],
+            note: 'strcat menambahkan " [PROMO]" ke belakang "TehBotol".',
+          },
+          {
+            line: 21,
+            variables: [
+              { name: 'strlen(struk)', value: '16', type: 'int', changed: true },
+              { name: 'kembalian', value: '5000', type: 'int', changed: true },
+            ],
+            output: ['TehBotol [PROMO] (16 huruf) | Kembali: 5000'],
+            note: 'Mencetak struk lengkap, panjang string (16), dan kembalian Rp 5000.',
           },
         ],
       },
@@ -1327,6 +1562,108 @@ int main() {
           },
         ],
       },
+      {
+        id: 'trace-function-vending',
+        isVendingCase: true,
+        title: 'Mini Project Vending Machine: Arsitektur 4 Fungsi Modular',
+        description:
+          'Program lengkap Vending Machine yang memecah seluruh alur menu, cek harga, hitung kembalian, dan cetak struk ke dalam 4 fungsi modular beserta prototype-nya di atas main().',
+        language: 'c',
+        question: 'Tebak output akhir dari pemanggilan 4 fungsi Vending Machine berikut!',
+        expectedOutput: 'Item #2 | Harga: 8000 | Kembali: 7000',
+        logicSummary:
+          'tampilMenu() mencetak header, ambilHarga(2) mengembalikan 8000, lalu karena 15000 >= 8000, hitungKembalian(15000, 8000) mengembalikan 7000 dan cetakStruk(2, 8000, 7000) mencetak struk.',
+        lines: [
+          '#include <stdio.h>',
+          'void tampilMenu();',
+          'int ambilHarga(int kode);',
+          'int hitungKembalian(int uang, int harga);',
+          'void cetakStruk(int kode, int harga, int kembali);',
+          'int main() {',
+          '  tampilMenu();',
+          '  int pilihan = 2, uangMasuk = 15000;',
+          '  int harga = ambilHarga(pilihan);',
+          '  if (harga > 0 && uangMasuk >= harga) {',
+          '    int kembali = hitungKembalian(uangMasuk, harga);',
+          '    cetakStruk(pilihan, harga, kembali);',
+          '  } else {',
+          '    printf("Transaksi gagal!");',
+          '  }',
+          '  return 0;',
+          '}',
+          'void tampilMenu() { printf("=== VENDING MENU ===\\n"); }',
+          'int ambilHarga(int kode) {',
+          '  if (kode == 1) return 5000;',
+          '  if (kode == 2) return 8000;',
+          '  return 0;',
+          '}',
+          'int hitungKembalian(int uang, int harga) { return uang - harga; }',
+          'void cetakStruk(int kode, int harga, int kembali) {',
+          '  printf("Item #%d | Harga: %d | Kembali: %d", kode, harga, kembali);',
+          '}',
+        ],
+        steps: [
+          {
+            line: 7,
+            variables: [{ name: 'tampilMenu', value: 'dipanggil', type: 'void', changed: true }],
+            output: ['=== VENDING MENU ==='],
+            note: 'Fungsi void tampilMenu() dijalankan pertama kali untuk mencetak banner mesin.',
+          },
+          {
+            line: 8,
+            variables: [
+              { name: 'main::pilihan', value: '2', type: 'int', changed: true },
+              { name: 'main::uangMasuk', value: '15000', type: 'int', changed: true },
+            ],
+            output: ['=== VENDING MENU ==='],
+            note: 'Pembeli memilih item nomor 2 dengan uang masuk Rp 15.000.',
+          },
+          {
+            line: 21,
+            variables: [
+              { name: 'ambilHarga::kode', value: '2', type: 'int', changed: true },
+            ],
+            output: ['=== VENDING MENU ==='],
+            note: 'Masuk ke ambilHarga(2): kode == 2 bernilai benar -> return 8000.',
+          },
+          {
+            line: 10,
+            variables: [
+              { name: 'main::harga', value: '8000', type: 'int', changed: true },
+              { name: 'main::uangMasuk', value: '15000', type: 'int' },
+            ],
+            output: ['=== VENDING MENU ==='],
+            note: 'Validasi saldo: harga > 0 (8000 > 0) DAN 15000 >= 8000 -> BENAR.',
+          },
+          {
+            line: 24,
+            variables: [
+              { name: 'hitungKembalian::uang', value: '15000', type: 'int', changed: true },
+              { name: 'hitungKembalian::harga', value: '8000', type: 'int', changed: true },
+            ],
+            output: ['=== VENDING MENU ==='],
+            note: 'hitungKembalian mengembalikan 15000 - 8000 = 7000 ke main().',
+          },
+          {
+            line: 12,
+            variables: [
+              { name: 'main::kembali', value: '7000', type: 'int', changed: true },
+            ],
+            output: ['=== VENDING MENU ==='],
+            note: 'Variabel kembali di main() bernilai 7000, lalu memanggil cetakStruk().',
+          },
+          {
+            line: 26,
+            variables: [
+              { name: 'cetakStruk::kode', value: '2', type: 'int', changed: true },
+              { name: 'cetakStruk::harga', value: '8000', type: 'int', changed: true },
+              { name: 'cetakStruk::kembali', value: '7000', type: 'int', changed: true },
+            ],
+            output: ['=== VENDING MENU ===', 'Item #2 | Harga: 8000 | Kembali: 7000'],
+            note: 'Fungsi void cetakStruk() mencetak rincian struk ke layar mesin.',
+          },
+        ],
+      },
     ],
     drills: [
       {
@@ -1505,27 +1842,51 @@ float hitungRata(int total, int jumlah) {
   {
     id: 'pointer',
     number: 4,
-    title: 'Pointer & Memori',
+    title: 'Pointer & Alokasi Memori Dinamis',
     shortTitle: 'Pointer & Memori',
     subtitle:
-      'Menyimpan alamat memori (&), mengakses nilai via dereference (*), dan pass by reference.',
+      'Menyimpan alamat memori (&), dereference (*), pass by reference, pointer arithmetic, serta malloc, calloc, realloc, dan free.',
     iconName: 'Cpu',
-    estimatedTime: '20 menit',
+    estimatedTime: '25 menit',
     conceptSummary: {
       overview:
-        'Pointer adalah variabel khusus yang menyimpan alamat memori dari variabel lain, bukan nilai langsung. Dengan operator Address-of (&) dan Dereference (*), fungsi dapat melakukan pass by reference untuk mengubah variabel asli di main().',
+        'Pointer adalah variabel khusus yang menyimpan alamat memori dari variabel lain atau blok memori dinamis di Heap. Selain mengubah variabel asli lewat Pass by Reference (& dan *), pointer digunakan bersama <stdlib.h> (malloc, calloc, realloc, free) untuk memesan dan mengelola ukuran memori secara fleksibel saat program berjalan.',
       keyPoints: [
         {
-          title: 'Deklarasi Pointer, & dan *',
-          code: 'int angka = 20;\nint *ptr = &angka; // ptr menyimpan alamat memori angka\nprintf("Via pointer: %d\\n", *ptr); // 20',
+          title: 'Deklarasi Pointer, &, *, dan NULL',
+          code: 'int angka = 20;\nint *ptr = &angka; // ptr menyimpan alamat memori angka\nprintf("Via pointer: %d\\n", *ptr); // 20\nint *kosong = NULL; // Pointer aman sebelum diarahkan',
           explanation:
-            'Saat deklarasi (int *ptr), tanda * menandakan ptr adalah pointer. Saat digunakan di ekspresi (*ptr), tanda * mengambil isi nilai di alamat tujuan.',
+            'Saat deklarasi (int *ptr), tanda * menandakan ptr adalah pointer. Saat digunakan di ekspresi (*ptr), tanda * mengakses/mengubah isi nilai di alamat tujuan.',
         },
         {
           title: 'Pass by Reference ke Fungsi',
           code: 'void ubahNilai(int *p) {\n    *p = *p + 10; // Mengubah nilai asli melalui alamat memori\n}\n// Di main: ubahNilai(&angka); -> angka jadi 30',
           explanation:
             'Kirimkan alamat variabel (&angka) agar parameter pointer int *p dapat memodifikasi nilai variabel asli di main().',
+        },
+        {
+          title: 'Alokasi Dinamis: malloc() vs calloc()',
+          code: '#include <stdlib.h>\nint *a = (int*) malloc(3 * sizeof(int)); // Isi acak (garbage)\nint *b = (int*) calloc(3, sizeof(int));  // Semua bernilai 0\nif (a == NULL || b == NULL) return 1;',
+          explanation:
+            'malloc(totalByte) lebih cepat tetapi berisi nilai acak (garbage). calloc(jumlah, ukuranItem) langsung mengisi seluruh byte dengan 0. Selalu cek != NULL sebelum dipakai.',
+        },
+        {
+          title: 'Perluas & Bebaskan: realloc() & free()',
+          code: 'int *tmp = (int*) realloc(a, 5 * sizeof(int));\nif (tmp != NULL) a = tmp; // Data lama tetap aman\nfree(a); a = NULL;\nfree(b); b = NULL;',
+          explanation:
+            'realloc() mengubah kapasitas blok Heap sambil mempertahankan data lama (pakai pointer sementara tmp). free() wajib dipanggil untuk mencegah memory leak, lalu set ptr = NULL.',
+        },
+        {
+          title: 'Pointer Arithmetic: ptr[i] vs *(ptr + i)',
+          code: 'int *p = (int*) calloc(3, sizeof(int));\np[0] = 10;       // Mengisi blok ke-0\n*(p + 1) = 20;   // Sama dengan p[1] = 20 (geser 1 * sizeof(int))\n*(p + 2) = 30;',
+          explanation:
+            'Menambah pointer dengan + i menggeser alamat sejauh i * sizeof(tipe) byte, sehingga p[i] dan *(p + i) selalu mengakses elemen yang sama.',
+        },
+        {
+          title: 'Memori Stack vs Heap',
+          code: '// STACK: ukuran tetap & otomatis hilang saat fungsi selesai\nint statis[5];\n// HEAP: ukuran bebas saat runtime & bertahan sampai free()\nint *dinamis = (int*) malloc(n * sizeof(int));',
+          explanation:
+            'Gunakan alokasi dinamis di Heap saat jumlah data (n) baru diketahui dari input pengguna atau perlu diperbesar/diperkecil selama program berjalan.',
         },
       ],
       functionBreakdown: [
@@ -1553,6 +1914,46 @@ float hitungRata(int total, int jumlah) {
           returnValue: 'void (perubahan langsung menimpa memori variabel asli).',
           example: 'ubahNilai(&angka); // Nilai angka di main() berubah dari 20 menjadi 30',
         },
+        {
+          signature: 'sizeof(tipe_data)',
+          purpose:
+            'Menghitung ukuran memori dalam satuan byte milik suatu tipe data atau struct secara otomatis sesuai arsitektur mesin.',
+          parameters: 'Tipe data (int, float, struct Mahasiswa) atau nama variabel.',
+          returnValue: 'Jumlah byte (misal int = 4 byte, double = 8 byte).',
+          example: 'int byte = 5 * (int)sizeof(int); // Menghasilkan 20 byte',
+        },
+        {
+          signature: 'void* malloc(size_t size) — <stdlib.h>',
+          purpose:
+            'Memesan satu blok memori dinamis di Heap sebesar size byte. Isi memori awal masih berupa nilai sisa acak (garbage value).',
+          parameters: 'size: total ukuran byte yang diminta (umumnya n * sizeof(tipe)).',
+          returnValue: 'Pointer awal blok memori Heap, atau NULL jika RAM penuh/gagal.',
+          example: 'int *arr = (int*) malloc(5 * sizeof(int));',
+        },
+        {
+          signature: 'void* calloc(size_t num, size_t size) — <stdlib.h>',
+          purpose:
+            'Memesan num blok memori berdampingan di Heap berukuran masing-masing size byte sekaligus menginisialisasi seluruh nilainya menjadi 0.',
+          parameters: 'num: jumlah elemen, size: ukuran per elemen (sizeof(tipe)).',
+          returnValue: 'Pointer awal blok Heap yang sudah terisi 0, atau NULL jika gagal.',
+          example: 'int *nol = (int*) calloc(5, sizeof(int)); // Semua elemen = 0',
+        },
+        {
+          signature: 'void* realloc(void *ptr, size_t new_size) — <stdlib.h>',
+          purpose:
+            'Mengubah ukuran blok memori Heap yang sebelumnya dialokasikan dengan malloc/calloc sambil mempertahankan data lama.',
+          parameters: 'ptr: pointer blok lama, new_size: total ukuran byte baru.',
+          returnValue: 'Pointer blok berukuran baru (bisa berpindah alamat), atau NULL jika gagal.',
+          example: 'int *tmp = (int*) realloc(arr, 10 * sizeof(int)); if (tmp != NULL) arr = tmp;',
+        },
+        {
+          signature: 'void free(void *ptr) — <stdlib.h>',
+          purpose:
+            'Mengembalikan/membebaskan memori Heap agar tidak terjadi memory leak. Selalu lanjutkan dengan ptr = NULL.',
+          parameters: 'ptr: pointer Heap hasil malloc/calloc/realloc (atau NULL).',
+          returnValue: 'void (tidak mengembalikan nilai).',
+          example: 'free(arr); arr = NULL;',
+        },
       ],
       commonMistakes: [
         {
@@ -1567,7 +1968,7 @@ float hitungRata(int total, int jumlah) {
           wrongCode: 'int *ptr;\n*ptr = 10; // BAHAYA! ptr belum menunjuk ke alamat yang sah (crash)',
           rightCode: 'int angka = 0;\nint *ptr = &angka;\n*ptr = 10; // AMAN!',
           explanation:
-            'Jangan pernah langsung menulis *ptr = 10 sebelum ptr diarahkan ke alamat variabel yang valid (ptr = &angka).',
+            'Jangan pernah langsung menulis *ptr = 10 sebelum ptr diarahkan ke alamat variabel yang valid (ptr = &angka atau malloc/calloc).',
         },
         {
           title: '3. Salah Kirim Argumen ke Fungsi Pointer',
@@ -1575,6 +1976,27 @@ float hitungRata(int total, int jumlah) {
           rightCode: 'ubahNilai(&angka); // BENAR! Mengirim alamat memori angka',
           explanation:
             'Jika parameter fungsi bertipe pointer (int *p), argumen pemanggilnya wajib berupa alamat (&angka).',
+        },
+        {
+          title: '4. Lupa * sizeof(...) di malloc() & Tidak Cek NULL',
+          wrongCode: 'int *p = (int*) malloc(5); // SALAH! Hanya memesan 5 byte, bukan 5 int!\np[0] = 10;                 // Tanpa cek if (p == NULL)',
+          rightCode: '#include <stdlib.h>\nint *p = (int*) malloc(5 * sizeof(int));\nif (p != NULL) p[0] = 10;',
+          explanation:
+            'Parameter malloc() adalah jumlah byte, bukan jumlah elemen. Untuk 5 integer, wajib mengalikan dengan sizeof(int) serta memastikan p != NULL.',
+        },
+        {
+          title: '5. Mengira malloc() Otomatis Mengisi Nol',
+          wrongCode: 'int *skor = (int*) malloc(3 * sizeof(int));\nskor[0] += 10; // BUG! Nilai awal malloc masih garbage acak!',
+          rightCode: 'int *skor = (int*) calloc(3, sizeof(int));\nskor[0] += 10; // BENAR! calloc menginisialisasi semua ke 0',
+          explanation:
+            'Jika logika program langsung menjumlahkan (+=) atau membaca nilai awal sebelum di-assign, gunakan calloc() bukan malloc().',
+        },
+        {
+          title: '6. Memory Leak & Dangling Pointer (Lupa free / NULL)',
+          wrongCode: 'int *p = (int*) calloc(4, sizeof(int));\nfree(p);\n*p = 99; // BAHAYA! Dangling pointer (use-after-free)\n// Atau lupa free(p) sebelum fungsi berakhir -> Memory Leak!',
+          rightCode: 'int *p = (int*) calloc(4, sizeof(int));\nif (p != NULL) {\n    p[0] = 99;\n    free(p);\n    p = NULL; // Cegah dangling pointer\n}',
+          explanation:
+            'Setiap malloc/calloc harus ditutup satu kali dengan free(p) sebelum pointer hilang, lalu set p = NULL agar tidak bisa diakses lagi.',
         },
       ],
     },
@@ -1736,6 +2158,219 @@ float hitungRata(int total, int jumlah) {
         ],
       },
       {
+        id: 'trace-pointer-dynamic',
+        title: 'Alokasi Heap: calloc() vs malloc() & Pointer Arithmetic',
+        description:
+          'Bandingkan blok memori calloc (otomatis 0) dengan malloc (garbage sebelum diisi) serta akses *(b + 1) dan free().',
+        language: 'c',
+        question: 'Tebak output ketiga elemen array a yang dicetak printf!',
+        expectedOutput: '0 40 0',
+        logicSummary:
+          'calloc(3, sizeof(int)) mengisi a[0..2] menjadi 0. malloc memesan 2 int untuk b lalu diisi b[0] = 15 dan *(b + 1) = 25. Baris a[1] = 15 + 25 = 40, sementara a[0] dan a[2] tetap 0.',
+        lines: [
+          '#include <stdio.h>',
+          '#include <stdlib.h>',
+          'int main() {',
+          '  int *a = (int*) calloc(3, sizeof(int));',
+          '  int *b = (int*) malloc(2 * sizeof(int));',
+          '  if (a == NULL || b == NULL) return 1;',
+          '  b[0] = 15;',
+          '  *(b + 1) = 25;',
+          '  a[1] = b[0] + *(b + 1);',
+          '  printf("%d %d %d", a[0], a[1], a[2]);',
+          '  free(a); a = NULL;',
+          '  free(b); b = NULL;',
+          '  return 0;',
+          '}',
+        ],
+        steps: [
+          {
+            line: 4,
+            variables: [
+              { name: 'a', value: '0x600 (Heap)', type: 'int*', address: '0x100', changed: true },
+              { name: 'a[0..2]', value: '[0, 0, 0]', type: 'int[3]', address: '0x600', changed: true },
+            ],
+            output: [],
+            note: 'calloc(3, sizeof(int)) mengalokasikan 12 byte di Heap dan langsung menginisialisasi semua jadi 0.',
+          },
+          {
+            line: 5,
+            variables: [
+              { name: 'a[0..2]', value: '[0, 0, 0]', type: 'int[3]', address: '0x600' },
+              { name: 'b', value: '0x500 (Heap)', type: 'int*', address: '0x104', changed: true },
+              { name: 'b[0..1]', value: '[???, ???]', type: 'int[2]', address: '0x500', changed: true },
+            ],
+            output: [],
+            note: 'malloc(2 * sizeof(int)) mengalokasikan 8 byte di Heap; isi awalnya masih garbage (???).',
+          },
+          {
+            line: 6,
+            variables: [
+              { name: 'a != NULL && b != NULL', value: 'true', type: 'check' },
+            ],
+            output: [],
+            note: 'Pengecekan NULL lolos: kedua blok memori Heap berhasil dialokasikan.',
+          },
+          {
+            line: 7,
+            variables: [
+              { name: 'a[0..2]', value: '[0, 0, 0]', type: 'int[3]', address: '0x600' },
+              { name: 'b[0..1]', value: '[15, ???]', type: 'int[2]', address: '0x500', changed: true },
+            ],
+            output: [],
+            note: 'b[0] = 15 mengisi slot pertama blok b.',
+          },
+          {
+            line: 8,
+            variables: [
+              { name: 'a[0..2]', value: '[0, 0, 0]', type: 'int[3]', address: '0x600' },
+              { name: 'b[0..1]', value: '[15, 25]', type: 'int[2]', address: '0x500', changed: true },
+            ],
+            output: [],
+            note: '*(b + 1) = 25 sama dengan b[1] = 25 (pointer bergeser +1 * 4 byte).',
+          },
+          {
+            line: 9,
+            variables: [
+              { name: 'a[0..2]', value: '[0, 40, 0]', type: 'int[3]', address: '0x600', changed: true },
+              { name: 'b[0..1]', value: '[15, 25]', type: 'int[2]', address: '0x500' },
+            ],
+            output: [],
+            note: 'a[1] diisi 15 + 25 = 40; a[0] dan a[2] tetap 0 berkat calloc().',
+          },
+          {
+            line: 10,
+            variables: [
+              { name: 'a[0..2]', value: '[0, 40, 0]', type: 'int[3]', address: '0x600' },
+            ],
+            output: ['0 40 0'],
+            note: 'Mencetak isi a[0], a[1], dan a[2]: 0 40 0.',
+          },
+          {
+            line: 11,
+            variables: [
+              { name: 'a', value: 'NULL (freed)', type: 'int*', address: '0x100', changed: true },
+            ],
+            output: ['0 40 0'],
+            note: 'free(a) mengembalikan blok a ke OS dan a = NULL mencegah dangling pointer.',
+          },
+          {
+            line: 12,
+            variables: [
+              { name: 'a', value: 'NULL (freed)', type: 'int*', address: '0x100' },
+              { name: 'b', value: 'NULL (freed)', type: 'int*', address: '0x104', changed: true },
+            ],
+            output: ['0 40 0'],
+            note: 'free(b) membebaskan blok b -> nol memory leak!',
+          },
+        ],
+      },
+      {
+        id: 'trace-pointer-realloc',
+        title: 'Memperbesar Kapasitas Array Dinamis dengan realloc()',
+        description:
+          'Ikuti pola aman memperbesar kapasitas array Heap dari 2 ke 4 elemen memakai pointer sementara tmp, lalu menutup dengan free() dan NULL.',
+        language: 'c',
+        question: 'Tebak output Total yang dicetak oleh main() setelah realloc!',
+        expectedOutput: 'Total: 230',
+        logicSummary:
+          'Awalnya skor menyimpan [50, 70]. Setelah realloc menjadi 4 int, dua nilai lama (50 dan 70) tetap utuh, lalu skor[2] = 85 dan skor[3] = 95 ditambahkan. Total = 50 + 85 + 95 = 230.',
+        lines: [
+          '#include <stdio.h>',
+          '#include <stdlib.h>',
+          'int main() {',
+          '  int *skor = (int*) malloc(2 * sizeof(int));',
+          '  if (skor == NULL) return 1;',
+          '  skor[0] = 50; skor[1] = 70;',
+          '  int *tmp = (int*) realloc(skor, 4 * sizeof(int));',
+          '  if (tmp != NULL) {',
+          '    skor = tmp;',
+          '    skor[2] = 85; skor[3] = 95;',
+          '  }',
+          '  int total = skor[0] + skor[2] + skor[3];',
+          '  printf("Total: %d", total);',
+          '  free(skor);',
+          '  skor = NULL;',
+          '  return 0;',
+          '}',
+        ],
+        steps: [
+          {
+            line: 4,
+            variables: [
+              { name: 'skor', value: '0x500 (8 byte)', type: 'int*', address: '0x100', changed: true },
+            ],
+            output: [],
+            note: 'Memesan kapasitas awal 2 integer (8 byte) di alamat Heap 0x500.',
+          },
+          {
+            line: 6,
+            variables: [
+              { name: 'skor[0..1]', value: '[50, 70]', type: 'int[2]', address: '0x500', changed: true },
+            ],
+            output: [],
+            note: 'Mengisi dua data awal: skor[0] = 50 dan skor[1] = 70.',
+          },
+          {
+            line: 7,
+            variables: [
+              { name: 'tmp', value: '0x700 (16 byte)', type: 'int*', changed: true },
+              { name: 'tmp[0..3]', value: '[50, 70, ???, ???]', type: 'int[4]', address: '0x700', changed: true },
+            ],
+            output: [],
+            note: 'realloc memindahkan/memperbesar blok ke 16 byte sambil menyalin data lama (50, 70).',
+          },
+          {
+            line: 9,
+            variables: [
+              { name: 'skor', value: '0x700 (Heap)', type: 'int*', address: '0x100', changed: true },
+            ],
+            output: [],
+            note: 'Karena tmp != NULL, pointer skor diperbarui menunjuk ke blok baru 0x700.',
+          },
+          {
+            line: 10,
+            variables: [
+              { name: 'skor[0..3]', value: '[50, 70, 85, 95]', type: 'int[4]', address: '0x700', changed: true },
+            ],
+            output: [],
+            note: 'Slot tambahan indeks 2 dan 3 diisi 85 dan 95; data lama 50 dan 70 masih utuh.',
+          },
+          {
+            line: 12,
+            variables: [
+              { name: 'total', value: '230', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'total = skor[0] (50) + skor[2] (85) + skor[3] (95) = 230.',
+          },
+          {
+            line: 13,
+            variables: [
+              { name: 'total', value: '230', type: 'int' },
+            ],
+            output: ['Total: 230'],
+            note: 'Mencetak Total: 230 ke layar.',
+          },
+          {
+            line: 14,
+            variables: [
+              { name: 'skor', value: '0x700 (FREED - dangling!)', type: 'int*', changed: true },
+            ],
+            output: ['Total: 230'],
+            note: 'Memori Heap di 0x700 dibebaskan. skor untuk sesaat berstatus dangling pointer.',
+          },
+          {
+            line: 15,
+            variables: [
+              { name: 'skor', value: 'NULL (Aman)', type: 'int*', changed: true },
+            ],
+            output: ['Total: 230'],
+            note: 'skor = NULL membersihkan dangling pointer sebelum program selesai.',
+          },
+        ],
+      },
+      {
         id: 'trace-pointer-realworld',
         isRealWorld: true,
         title: 'Use Case Nyata: Tukar Peringkat Skor Pemain (Swap) + Bonus',
@@ -1829,6 +2464,125 @@ float hitungRata(int total, int jumlah) {
             ],
             output: ['Juara 1: 95 | Juara 2: 70'],
             note: 'Mencetak peringkat akhir kedua pemain.',
+          },
+        ],
+      },
+      {
+        id: 'trace-pointer-vending',
+        isVendingCase: true,
+        title: 'Mini Project Vending Machine: Transaksi & Auto-Refill via Pointer',
+        description:
+          'Program lengkap Vending Machine yang memperbarui 3 status sekaligus (stok kopi, kas mesin, dan dompet pembeli) via pass by reference, lalu memicu fungsi isiUlang(&stokKopi, 5) saat stok habis.',
+        language: 'c',
+        question: 'Tebak nilai akhir stokKopi, kasMesin, dan dompetUser setelah 2 percobaan beli!',
+        expectedOutput: 'Stok:5 Kas:27000 Dompet:8000',
+        logicSummary:
+          'Pembelian ke-1 sukses: stokKopi 1->0, kasMesin 20000->27000, dompetUser 15000->8000 (return 1). Pembelian ke-2 gagal karena *stok <= 0 (return 0), sehingga if (!ok2) memanggil isiUlang(&stokKopi, 5) yang menjadikan stokKopi = 5.',
+        lines: [
+          '#include <stdio.h>',
+          'int prosesTransaksi(int *stok, int *kas, int *dompet, int harga);',
+          'void isiUlang(int *stok, int tambah);',
+          'int main() {',
+          '  int stokKopi = 1, kasMesin = 20000, dompetUser = 15000;',
+          '  int hargaKopi = 7000;',
+          '  int ok1 = prosesTransaksi(&stokKopi, &kasMesin, &dompetUser, hargaKopi);',
+          '  int ok2 = prosesTransaksi(&stokKopi, &kasMesin, &dompetUser, hargaKopi);',
+          '  if (!ok2) isiUlang(&stokKopi, 5);',
+          '  printf("Stok:%d Kas:%d Dompet:%d", stokKopi, kasMesin, dompetUser);',
+          '  return 0;',
+          '}',
+          'int prosesTransaksi(int *stok, int *kas, int *dompet, int harga) {',
+          '  if (*stok <= 0 || *dompet < harga) return 0;',
+          '  *stok = *stok - 1;',
+          '  *kas = *kas + harga;',
+          '  *dompet = *dompet - harga;',
+          '  return 1;',
+          '}',
+          'void isiUlang(int *stok, int tambah) { *stok += tambah; }',
+        ],
+        steps: [
+          {
+            line: 5,
+            variables: [
+              { name: 'stokKopi', value: '1', type: 'int', address: '0x100', changed: true },
+              { name: 'kasMesin', value: '20000', type: 'int', address: '0x104', changed: true },
+              { name: 'dompetUser', value: '15000', type: 'int', address: '0x108', changed: true },
+            ],
+            output: [],
+            note: 'State awal mesin & pembeli dibuat di 3 alamat memori terpisah.',
+          },
+          {
+            line: 7,
+            variables: [
+              { name: 'stokKopi', value: '1', type: 'int', address: '0x100' },
+              { name: 'kasMesin', value: '20000', type: 'int', address: '0x104' },
+              { name: 'dompetUser', value: '15000', type: 'int', address: '0x108' },
+            ],
+            output: [],
+            note: 'Transaksi ke-1: mengirim 3 alamat (&stokKopi, &kasMesin, &dompetUser).',
+          },
+          {
+            line: 14,
+            variables: [
+              { name: '*stok', value: '1 (> 0)', type: 'int*' },
+              { name: '*dompet', value: '15000 (>= 7000)', type: 'int*' },
+            ],
+            output: [],
+            note: 'Syarat *stok <= 0 || *dompet < 7000 bernilai SALAH -> lanjut ke proses potong stok & saldo.',
+          },
+          {
+            line: 17,
+            variables: [
+              { name: 'stokKopi (*stok)', value: '0', type: 'int', address: '0x100', changed: true },
+              { name: 'kasMesin (*kas)', value: '27000', type: 'int', address: '0x104', changed: true },
+              { name: 'dompetUser (*dompet)', value: '8000', type: 'int', address: '0x108', changed: true },
+            ],
+            output: [],
+            note: 'Ketiga variabel asli di main() berubah langsung melalui pointer, lalu return 1.',
+          },
+          {
+            line: 8,
+            variables: [
+              { name: 'ok1', value: '1', type: 'int', changed: true },
+              { name: 'stokKopi', value: '0', type: 'int', address: '0x100' },
+              { name: 'kasMesin', value: '27000', type: 'int', address: '0x104' },
+              { name: 'dompetUser', value: '8000', type: 'int', address: '0x108' },
+            ],
+            output: [],
+            note: 'Transaksi ke-2 dicoba saat stokKopi sudah 0.',
+          },
+          {
+            line: 14,
+            variables: [{ name: '*stok', value: '0 (<= 0 BENAR!)', type: 'int*' }],
+            output: [],
+            note: 'Karena *stok <= 0 bernilai benar, transaksi ke-2 langsung batal dan return 0.',
+          },
+          {
+            line: 9,
+            variables: [
+              { name: 'ok2', value: '0', type: 'int', changed: true },
+              { name: 'stokKopi', value: '0', type: 'int', address: '0x100' },
+            ],
+            output: [],
+            note: 'ok2 bernilai 0, sehingga !ok2 benar -> memanggil isiUlang(&stokKopi, 5).',
+          },
+          {
+            line: 20,
+            variables: [
+              { name: 'stokKopi (*stok)', value: '5', type: 'int', address: '0x100', changed: true },
+            ],
+            output: [],
+            note: '*stok += 5 mengisi ulang stokKopi asli di 0x100 menjadi 5.',
+          },
+          {
+            line: 10,
+            variables: [
+              { name: 'stokKopi', value: '5', type: 'int', address: '0x100' },
+              { name: 'kasMesin', value: '27000', type: 'int', address: '0x104' },
+              { name: 'dompetUser', value: '8000', type: 'int', address: '0x108' },
+            ],
+            output: ['Stok:5 Kas:27000 Dompet:8000'],
+            note: 'Mencetak state akhir Vending Machine yang sinkron di memori.',
           },
         ],
       },
@@ -1974,17 +2728,122 @@ float hitungRata(int total, int jumlah) {
         explanation:
           'p2 = p1 membuat keduanya menunjuk alamat n. (*p1) * 5 = 20 lalu disimpan ke *p2 sehingga n menjadi 20.',
       },
+      {
+        id: 'drill-pointer-7',
+        type: 'fill',
+        levelLabel: 'Menengah',
+        title: 'Alokasi Array Dinamis dengan malloc() & Pembebasan Memori',
+        instruction:
+          'Lengkapi alokasi memori Heap untuk 4 integer memakai malloc(), pengecekan NULL, dan pembebasan memori agar tidak memory leak.',
+        segments: [
+          { type: 'code', text: '#include <stdlib.h>\nint *data = (int*) ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['malloc(4 * sizeof(int))', 'malloc(4*sizeof(int))', 'malloc(sizeof(int) * 4)'],
+            placeholder: 'malloc 4 int',
+            widthCh: 24,
+            hint: 'Kalikan jumlah elemen (4) dengan sizeof(int).',
+            explanation: 'malloc(4 * sizeof(int)) memesan 16 byte (4 elemen int) di memori Heap.',
+          },
+          { type: 'code', text: ';\nif (data != NULL) {\n  data[0] = 100;\n  ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['free(data)'],
+            placeholder: 'bebaskan Heap',
+            widthCh: 12,
+            hint: 'Gunakan fungsi free(...) dari <stdlib.h>.',
+            explanation: 'free(data) mengembalikan memori Heap ke sistem operasi untuk mencegah memory leak.',
+          },
+          { type: 'code', text: ';\n  data = ' },
+          {
+            type: 'blank',
+            id: 'b3',
+            answers: ['NULL'],
+            placeholder: 'aman',
+            widthCh: 6,
+            hint: 'Setel pointer ke nilai khusus agar tidak menjadi dangling pointer.',
+            explanation: 'data = NULL mencegah use-after-free setelah memori dibebaskan.',
+          },
+          { type: 'code', text: ';\n}' },
+        ],
+      },
+      {
+        id: 'drill-pointer-8',
+        type: 'mcq',
+        levelLabel: 'Konsep Heap',
+        title: 'Perbedaan Utama malloc() vs calloc()',
+        instruction: 'Manakah pernyataan yang PALING TEPAT membedakan calloc() dengan malloc() di Bahasa C?',
+        code: 'int *p1 = (int*) malloc(5 * sizeof(int));\nint *p2 = (int*) calloc(5, sizeof(int));',
+        options: [
+          { text: 'calloc menerima 2 argumen (jumlah, ukuran) dan menginisialisasi seluruh byte menjadi 0; malloc menerima 1 argumen total byte dengan isi awal garbage', isCorrect: true },
+          { text: 'malloc menginisialisasi seluruh nilai menjadi 0, sedangkan calloc berisi nilai acak (garbage)', isCorrect: false },
+          { text: 'calloc tidak perlu dibebaskan dengan free(), sedangkan malloc wajib pakai free()', isCorrect: false },
+          { text: 'malloc menyimpan data di Stack, sedangkan calloc menyimpan data di Hard Disk', isCorrect: false },
+        ],
+        explanation:
+          'Baik malloc maupun calloc mengalokasikan memori di Heap dan wajib dibebaskan dengan free(). Bedanya, calloc(num, size) menginisialisasi semua elemen menjadi 0.',
+      },
+      {
+        id: 'drill-pointer-9',
+        type: 'fill',
+        levelLabel: 'Sulit',
+        title: 'Memperbesar Memori Dinamis dengan realloc() Secara Aman',
+        instruction:
+          'Lengkapi perintah calloc awal untuk 2 elemen dan perluas kapasitas menjadi 5 elemen memakai realloc() serta pointer sementara tmp.',
+        segments: [
+          { type: 'code', text: 'int *arr = (int*) ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['calloc(2, sizeof(int))', 'calloc(2,sizeof(int))'],
+            placeholder: 'calloc 2 int',
+            widthCh: 23,
+            hint: 'Gunakan calloc(jumlah, sizeof(int)).',
+            explanation: 'calloc(2, sizeof(int)) membuat array dinamis berukuran 2 yang terisi 0 semua.',
+          },
+          { type: 'code', text: ';\narr[0] = 10; arr[1] = 20;\nint *tmp = (int*) ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['realloc(arr, 5 * sizeof(int))', 'realloc(arr,5*sizeof(int))'],
+            placeholder: 'realloc arr jadi 5 int',
+            widthCh: 29,
+            hint: 'Format: realloc(pointer_lama, ukuran_byte_baru).',
+            explanation: 'realloc(arr, 5 * sizeof(int)) memperluas blok arr menjadi 5 int dengan mempertahankan data lama.',
+          },
+          { type: 'code', text: ';\nif (tmp != NULL) arr = tmp;\nfree(arr); arr = NULL;' },
+        ],
+      },
+      {
+        id: 'drill-pointer-10',
+        type: 'mcq',
+        levelLabel: 'Jebakan Umum',
+        title: 'Mengenali Memory Leak & Salah Hitung Byte malloc',
+        instruction: 'Perhatikan kode fungsi berikut. Ada dua masalah serius terkait manajemen memori dinamis, yaitu...',
+        code: 'void proses() {\n  int *nilai = (int*) malloc(10);\n  nilai[0] = 85;\n  // Fungsi langsung selesai tanpa free(nilai)\n}',
+        options: [
+          { text: 'malloc(10) hanya memesan 10 byte (bukan 10 * sizeof(int)) dan terjadi memory leak karena tidak memanggil free(nilai)', isCorrect: true },
+          { text: 'Pointer nilai harus dikirim memakai &nilai ke free(&nilai)', isCorrect: false },
+          { text: 'malloc(10) otomatis memesan 10 elemen bertipe int dan langsung terhapus otomatis saat fungsi selesai', isCorrect: false },
+          { text: 'Di dalam fungsi void tidak boleh memanggil malloc()', isCorrect: false },
+        ],
+        explanation:
+          'Memori Heap tidak terhapus otomatis saat fungsi berakhir (memicu memory leak), dan malloc(10) hanya mengalokasikan 10 byte alih-alih 10 * sizeof(int) = 40 byte.',
+      },
     ],
     challenge: {
-      title: 'Proyek Mini Tahap 4: Update Nilai & Status via Pass by Reference',
+      title: 'Proyek Mini Tahap 4: Array Dinamis (calloc/realloc/free) + Pass by Reference',
       scenario:
-        'Pada "Sistem Rekap Nilai Mahasiswa", gunakan fungsi dengan parameter pointer agar rata-rata dan status kelulusan mahasiswa bisa diperbarui langsung di fungsi.',
+        'Pada "Sistem Rekap Nilai Mahasiswa", buat agar program mampu menampung nilai rata-rata sejumlah mahasiswa secara dinamis (menyesuaikan input jumlah n di runtime dengan calloc, memperluasnya +1 via realloc, memperbarui nilai & status lewat pointer, lalu membebaskan memori via free).',
       checklist: [
-        'Buat fungsi void prosesKelulusan(float *rata, char status[], float tambahan) untuk menambahkan bonus ke *rata (maks 100.0).',
-        'Di dalam fungsi, perbarui string status menjadi "LULUS" jika *rata >= 60.0 atau "REMIDI" jika < 60.0 memakai strcpy().',
-        'Panggil dari main() dengan mengirimkan alamat variabel rata-rata (&rataMhs).',
+        'Gunakan calloc(n, sizeof(float)) dari <stdlib.h> untuk mengalokasikan array rata-rata sebanyak n mahasiswa (wajib cek != NULL).',
+        'Buat fungsi void prosesKelulusan(float *rata, char status[], float tambahan) untuk menambahkan bonus ke *rata (maks 100.0) dan mengisi status "LULUS"/"REMIDI".',
+        'Simulasikan penambahan 1 mahasiswa baru memakai realloc() dengan pointer sementara tmp, lalu panggil free() dan set pointer ke NULL.',
       ],
       solutionCode: `#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 void prosesKelulusan(float *rata, char status[], float tambahan) {
@@ -1999,14 +2858,32 @@ void prosesKelulusan(float *rata, char status[], float tambahan) {
 }
 
 int main() {
-    float rataMhs = 58.0f;
+    int n = 2;
+    float *daftarRata = (float*) calloc(n, sizeof(float));
+    if (daftarRata == NULL) return 1;
+
+    daftarRata[0] = 58.0f;
+    daftarRata[1] = 82.0f;
+
+    // Tambah kapasitas 1 mahasiswa susulan dengan realloc
+    float *tmp = (float*) realloc(daftarRata, (n + 1) * sizeof(float));
+    if (tmp != NULL) {
+        daftarRata = tmp;
+        daftarRata[2] = 74.5f;
+        n++;
+    }
+
     char status[10];
-    prosesKelulusan(&rataMhs, status, 5.0f);
-    printf("Rata-rata: %.1f | Status: %s\\n", rataMhs, status);
+    prosesKelulusan(&daftarRata[0], status, 5.0f);
+    printf("Mhs 1 -> Rata: %.1f | Status: %s\\n", daftarRata[0], status);
+    printf("Mhs 3 (susulan) -> Rata: %.1f\\n", daftarRata[2]);
+
+    free(daftarRata);
+    daftarRata = NULL;
     return 0;
 }`,
       solutionNotes:
-        'Perhatikan cara memanggilnya: &rataMhs memakai &, sedangkan array status dikirim langsung karena nama array sudah berupa alamat.',
+        'Perhatikan kombinasi lengkapnya: calloc(n, sizeof(float)) memulai semua slot dari 0.0, realloc(..., (n + 1) * sizeof(float)) memperbesar kapasitas tanpa menghapus data lama, &daftarRata[0] mengirim alamat elemen pertama untuk diubah langsung, dan free(daftarRata); daftarRata = NULL; menutup alokasi Heap dengan bersih.',
     },
   },
   {
@@ -2307,6 +3184,117 @@ int main() {
             variables: [{ name: 'total', value: '35000', type: 'int' }],
             output: ['Total Struk: Rp 35000'],
             note: 'Mencetak total pembayaran struk kasir.',
+          },
+        ],
+      },
+      {
+        id: 'trace-struct-vending',
+        isVendingCase: true,
+        title: 'Mini Project Vending Machine: Inventori Struct & Pembelian Multi-Qty',
+        description:
+          'Program lengkap Vending Machine mengelola katalog di Array of Struct rak[2], mencari kode produk dengan strcmp(), lalu memanggil beliItem(&rak[i], 2, 20000, &kasMesin) dengan operator panah (->).',
+        language: 'c',
+        question: 'Tebak struk yang dicetak, sisa stok Susu, dan kasMesin di akhir program!',
+        expectedOutput: 'Susu sisa:2 | Kas:18000',
+        logicSummary:
+          'Loop menemukan kode "A2" di rak[1] (Susu, harga 9000, stok 4). beliItem(&rak[1], 2, 20000, &kasMesin) menghitung total = 18000, mengurangi p->stok menjadi 2, menambah *kas menjadi 18000, dan mencetak kembalian 2000.',
+        lines: [
+          '#include <stdio.h>',
+          '#include <string.h>',
+          'struct Produk { char kode[5]; char nama[30]; int harga; int stok; };',
+          'void beliItem(struct Produk *p, int qty, int uang, int *kas);',
+          'int main() {',
+          '  struct Produk rak[2];',
+          '  strcpy(rak[0].kode, "A1"); strcpy(rak[0].nama, "Kopi"); rak[0].harga = 7000; rak[0].stok = 3;',
+          '  strcpy(rak[1].kode, "A2"); strcpy(rak[1].nama, "Susu"); rak[1].harga = 9000; rak[1].stok = 4;',
+          '  int kasMesin = 0;',
+          '  char pilihKode[5] = "A2";',
+          '  for (int i = 0; i < 2; i++) {',
+          '    if (strcmp(rak[i].kode, pilihKode) == 0) {',
+          '      beliItem(&rak[i], 2, 20000, &kasMesin);',
+          '    }',
+          '  }',
+          '  printf("Susu sisa:%d | Kas:%d", rak[1].stok, kasMesin);',
+          '  return 0;',
+          '}',
+          'void beliItem(struct Produk *p, int qty, int uang, int *kas) {',
+          '  int total = p->harga * qty;',
+          '  if (p->stok >= qty && uang >= total) {',
+          '    p->stok -= qty;',
+          '    *kas += total;',
+          '    printf("Struk %s x%d | Kembali:%d\\n", p->nama, qty, uang - total);',
+          '  }',
+          '}',
+        ],
+        steps: [
+          {
+            line: 7,
+            variables: [{ name: 'rak[0]', value: '{"A1", "Kopi", 7000, stok:3}', type: 'struct Produk', changed: true }],
+            output: [],
+            note: 'Inisialisasi katalog slot A1 (Kopi).',
+          },
+          {
+            line: 8,
+            variables: [
+              { name: 'rak[0]', value: '{"A1", "Kopi", 7000, stok:3}', type: 'struct Produk' },
+              { name: 'rak[1]', value: '{"A2", "Susu", 9000, stok:4}', type: 'struct Produk', changed: true },
+            ],
+            output: [],
+            note: 'Inisialisasi katalog slot A2 (Susu).',
+          },
+          {
+            line: 10,
+            variables: [
+              { name: 'kasMesin', value: '0', type: 'int', changed: true },
+              { name: 'pilihKode', value: '"A2"', type: 'char[5]', changed: true },
+            ],
+            output: [],
+            note: 'Pembeli memilih kode produk "A2" sebanyak 2 buah dengan uang Rp 20.000.',
+          },
+          {
+            line: 13,
+            variables: [
+              { name: 'i', value: '1', type: 'int', changed: true },
+              { name: 'strcmp(rak[1].kode,"A2")', value: '0 (Cocok)', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'Pada i=1, kode cocok! Memanggil beliItem(&rak[1], 2, 20000, &kasMesin).',
+          },
+          {
+            line: 20,
+            variables: [
+              { name: 'p', value: '→ rak[1]', type: 'struct Produk*', changed: true },
+              { name: 'total', value: '18000', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'total = p->harga * qty = 9000 * 2 = 18000.',
+          },
+          {
+            line: 22,
+            variables: [{ name: 'rak[1].stok (p->stok)', value: '2', type: 'int', changed: true }],
+            output: [],
+            note: 'p->stok (4) >= 2 dan uang (20000) >= 18000 -> stok Susu dikurangi 2 menjadi 2.',
+          },
+          {
+            line: 23,
+            variables: [{ name: 'kasMesin (*kas)', value: '18000', type: 'int', changed: true }],
+            output: [],
+            note: '*kas += 18000 menambah kasMesin di main() menjadi 18000.',
+          },
+          {
+            line: 24,
+            variables: [{ name: 'kembalian', value: '2000', type: 'int', changed: true }],
+            output: ['Struk Susu x2 | Kembali:2000'],
+            note: 'Mencetak struk pembelian 2 Susu dengan kembalian Rp 2000.',
+          },
+          {
+            line: 16,
+            variables: [
+              { name: 'rak[1].stok', value: '2', type: 'int' },
+              { name: 'kasMesin', value: '18000', type: 'int' },
+            ],
+            output: ['Struk Susu x2 | Kembali:2000', 'Susu sisa:2 | Kas:18000'],
+            note: 'Mencetak sisa stok dan total kas akhir mesin.',
           },
         ],
       },
@@ -2820,6 +3808,129 @@ int main() {
           },
         ],
       },
+      {
+        id: 'trace-file-vending',
+        isVendingCase: true,
+        title: 'Mini Project Vending Machine: Pembelian, Append Log & Audit Omzet',
+        description:
+          'Program lengkap Vending Machine yang menggabungkan struct Produk, fungsi modular catatTransaksi() (mode "a"), dan bacaTotalOmzet() (mode "r" dengan cek NULL + fscanf != EOF) pada file vending_log.txt.',
+        language: 'c',
+        question: 'Tebak sisa stok Susu dan total omzet akhir yang dibaca dari vending_log.txt!',
+        expectedOutput: 'Stok Susu:3 | Total Omzet: Rp 25000',
+        logicSummary:
+          'Awalnya vending_log.txt berisi "TehBotol 1 7000". Pembelian 2 Susu (total 18000) mengurangi p.stok dari 5 jadi 3, lalu catatTransaksi() melakukan append "Susu 2 18000". bacaTotalOmzet() membaca semua baris dan menjumlahkan 7000 + 18000 = 25000.',
+        lines: [
+          '#include <stdio.h>',
+          '#include <string.h>',
+          'struct Produk { char nama[30]; int harga; int stok; };',
+          'void catatTransaksi(char nama[], int qty, int total);',
+          'int bacaTotalOmzet();',
+          'int main() {',
+          '  FILE *init = fopen("vending_log.txt", "w");',
+          '  if (init != NULL) { fprintf(init, "TehBotol 1 7000\\n"); fclose(init); }',
+          '  struct Produk p = {"Susu", 9000, 5};',
+          '  int qty = 2, total = p.harga * qty;',
+          '  p.stok -= qty;',
+          '  catatTransaksi(p.nama, qty, total);',
+          '  int omzet = bacaTotalOmzet();',
+          '  printf("Stok Susu:%d | Total Omzet: Rp %d", p.stok, omzet);',
+          '  return 0;',
+          '}',
+          'void catatTransaksi(char nama[], int qty, int total) {',
+          '  FILE *fp = fopen("vending_log.txt", "a");',
+          '  if (fp != NULL) { fprintf(fp, "%s %d %d\\n", nama, qty, total); fclose(fp); }',
+          '}',
+          'int bacaTotalOmzet() {',
+          '  FILE *fp = fopen("vending_log.txt", "r");',
+          '  if (fp == NULL) return 0;',
+          '  char nama[30]; int qty, sub, sum = 0;',
+          '  while (fscanf(fp, "%s %d %d", nama, &qty, &sub) != EOF) sum += sub;',
+          '  fclose(fp);',
+          '  return sum;',
+          '}',
+        ],
+        steps: [
+          {
+            line: 8,
+            variables: [
+              { name: 'vending_log.txt', value: '"TehBotol 1 7000\\n"', type: 'File Disk', changed: true },
+            ],
+            output: [],
+            note: 'Inisialisasi log awal dengan 1 transaksi sebelumnya (TehBotol, 7000).',
+          },
+          {
+            line: 10,
+            variables: [
+              { name: 'p', value: '{"Susu", 9000, stok:5}', type: 'struct Produk', changed: true },
+              { name: 'qty', value: '2', type: 'int', changed: true },
+              { name: 'total', value: '18000', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'Pembeli membeli 2 Susu: total = 9000 * 2 = 18000.',
+          },
+          {
+            line: 11,
+            variables: [{ name: 'p.stok', value: '3', type: 'int', changed: true }],
+            output: [],
+            note: 'Stok Susu dikurangi 2 menjadi 3.',
+          },
+          {
+            line: 18,
+            variables: [{ name: 'fp', value: '0xF02 (mode: a)', type: 'FILE*', changed: true }],
+            output: [],
+            note: 'catatTransaksi() membuka vending_log.txt dengan mode "a" (Append) agar data lama tetap aman.',
+          },
+          {
+            line: 19,
+            variables: [
+              { name: 'vending_log.txt', value: '"TehBotol 1 7000\\nSusu 2 18000\\n"', type: 'File Disk', changed: true },
+            ],
+            output: [],
+            note: 'Menulis baris "Susu 2 18000" lalu menutup file dengan fclose(fp).',
+          },
+          {
+            line: 22,
+            variables: [{ name: 'fp', value: '0xF03 (mode: r)', type: 'FILE*', changed: true }],
+            output: [],
+            note: 'bacaTotalOmzet() membuka file dengan mode "r" dan memeriksa fp == NULL.',
+          },
+          {
+            line: 25,
+            variables: [
+              { name: 'nama', value: '"TehBotol"', type: 'char[30]', changed: true },
+              { name: 'sub', value: '7000', type: 'int', changed: true },
+              { name: 'sum', value: '7000', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'Iterasi 1 fscanf: membaca TehBotol (7000) -> sum menjadi 7000.',
+          },
+          {
+            line: 25,
+            variables: [
+              { name: 'nama', value: '"Susu"', type: 'char[30]', changed: true },
+              { name: 'sub', value: '18000', type: 'int', changed: true },
+              { name: 'sum', value: '25000', type: 'int', changed: true },
+            ],
+            output: [],
+            note: 'Iterasi 2 fscanf: membaca Susu (18000) -> sum menjadi 25000. Berikutnya bertemu EOF.',
+          },
+          {
+            line: 26,
+            variables: [{ name: 'fp', value: '(ditutup)', type: 'FILE*', changed: true }],
+            output: [],
+            note: 'fclose(fp) menutup stream lalu mengembalikan sum = 25000 ke main().',
+          },
+          {
+            line: 14,
+            variables: [
+              { name: 'p.stok', value: '3', type: 'int' },
+              { name: 'omzet', value: '25000', type: 'int', changed: true },
+            ],
+            output: ['Stok Susu:3 | Total Omzet: Rp 25000'],
+            note: 'Mencetak sisa stok dan total omzet harian dari file disk!',
+          },
+        ],
+      },
     ],
     drills: [
       {
@@ -3291,6 +4402,101 @@ int main() {
           },
         ],
       },
+      {
+        id: 'trace-git-vending',
+        isVendingCase: true,
+        title: 'Mini Project Vending Machine: Siklus Rilis Fitur v1 -> v2 di Git & GitHub',
+        description:
+          'Alur lengkap pengelolaan versi mini project Vending Machine dari inisialisasi repo, commit inti v1 di main, pengembangan fitur log file di branch terpisah (v2), hingga push ke GitHub.',
+        language: 'bash',
+        question: 'Tebak posisi commit dan branch yang tersinkron di GitHub setelah siklus rilis ini selesai!',
+        expectedOutput: 'main (v1) & fitur-log-file (v2) synced',
+        logicSummary:
+          'vending_machine.c versi awal di-commit dan di-push ke main (v1). Lalu git checkout -b fitur-log-file memisahkan pengerjaan v2 (log file & omzet) hingga terunggah ke origin/fitur-log-file.',
+        lines: [
+          'git init',
+          'git status',
+          'git add vending_machine.c',
+          'git commit -m "v1: struct produk & matriks rak"',
+          'git push origin main',
+          'git checkout -b fitur-log-file',
+          'git add .',
+          'git commit -m "v2: simpan vending_log.txt & omzet"',
+          'git push origin fitur-log-file',
+        ],
+        steps: [
+          {
+            line: 1,
+            variables: [
+              { name: 'Working Dir', value: 'vending_machine.c (Untracked)', type: 'Area', changed: true },
+              { name: 'Local Repo', value: '(kosong)', type: 'Area' },
+            ],
+            output: ['Initialized empty Git repository'],
+            note: 'Menginisialisasi proyek mini Vending Machine agar mulai dilacak Git.',
+          },
+          {
+            line: 2,
+            variables: [{ name: 'Working Dir', value: 'Untracked: vending_machine.c', type: 'Area' }],
+            output: ['Untracked files: vending_machine.c'],
+            note: 'git status memperlihatkan vending_machine.c belum masuk Staging Area.',
+          },
+          {
+            line: 3,
+            variables: [
+              { name: 'Working Dir', value: 'clean', type: 'Area', changed: true },
+              { name: 'Staging Area', value: 'vending_machine.c (Staged)', type: 'Area', changed: true },
+            ],
+            output: ['(vending_machine.c masuk Staging Area)'],
+            note: 'git add memasukkan file kode v1 ke Staging Area.',
+          },
+          {
+            line: 4,
+            variables: [
+              { name: 'Staging Area', value: '(kosong)', type: 'Area', changed: true },
+              { name: 'Local Repo', value: 'v1 #a101b2 di main', type: 'Area', changed: true },
+            ],
+            output: ['[main a101b2] v1: struct produk & matriks rak'],
+            note: 'Snapshot versi pertama (v1) tersimpan permanen di branch main.',
+          },
+          {
+            line: 5,
+            variables: [{ name: 'GitHub Remote', value: 'origin/main (v1)', type: 'Remote', changed: true }],
+            output: ['origin/main synced (v1)'],
+            note: 'Versi stabil v1 aman ter-backup di GitHub.',
+          },
+          {
+            line: 6,
+            variables: [{ name: 'Active Branch', value: 'fitur-log-file', type: 'Branch', changed: true }],
+            output: ["Switched to a new branch 'fitur-log-file'"],
+            note: 'Membuat cabang baru untuk mengerjakan fitur File Handling tanpa mengganggu main.',
+          },
+          {
+            line: 7,
+            variables: [
+              { name: 'Staging Area', value: 'vending_machine.c, vending_log.txt', type: 'Area', changed: true },
+            ],
+            output: ['(perubahan v2 masuk Staging Area)'],
+            note: 'Setelah fitur log file selesai, git add . menyiapkan kedua file ke Staging.',
+          },
+          {
+            line: 8,
+            variables: [
+              { name: 'Staging Area', value: '(kosong)', type: 'Area', changed: true },
+              { name: 'Local Repo', value: 'v2 #c304d5 di fitur-log-file', type: 'Area', changed: true },
+            ],
+            output: ['[fitur-log-file c304d5] v2: simpan vending_log.txt & omzet'],
+            note: 'Snapshot v2 tercatat di branch fitur-log-file.',
+          },
+          {
+            line: 9,
+            variables: [
+              { name: 'GitHub Remote', value: 'main (v1) & fitur-log-file (v2)', type: 'Remote', changed: true },
+            ],
+            output: ['main (v1) & fitur-log-file (v2) synced'],
+            note: 'Kedua versi mini project Vending Machine kini tersinkron rapi di GitHub!',
+          },
+        ],
+      },
     ],
     drills: [
       {
@@ -3752,6 +4958,61 @@ export const LEVEL_CHALLENGES = [
         ],
         explanation:
           'Pertama *p += y mengubah x menjadi 15 + 5 = 20. Lalu p diarahkan ke &y, dan *p = x - 2 mengubah y menjadi 20 - 2 = 18.',
+      },
+      {
+        id: 'lvl4-v4',
+        type: 'fill',
+        title: 'Level 4: Alokasi calloc(), realloc() & free()',
+        instruction:
+          'Lengkapi alokasi array 3 integer bernilai awal 0 memakai calloc(), perluas menjadi 5 elemen memakai realloc(), dan bebaskan dengan free().',
+        segments: [
+          { type: 'code', text: '#include <stdlib.h>\nint *arr = (int*) ' },
+          {
+            type: 'blank',
+            id: 'b1',
+            answers: ['calloc(3, sizeof(int))', 'calloc(3,sizeof(int))'],
+            placeholder: 'calloc 3 int',
+            widthCh: 23,
+            hint: 'calloc menerima 2 argumen: jumlah elemen dan sizeof(int).',
+            explanation: 'calloc(3, sizeof(int)) memesan 3 integer di Heap dengan nilai awal 0.',
+          },
+          { type: 'code', text: ';\nif (arr == NULL) return 1;\nint *tmp = (int*) ' },
+          {
+            type: 'blank',
+            id: 'b2',
+            answers: ['realloc(arr, 5 * sizeof(int))', 'realloc(arr,5*sizeof(int))'],
+            placeholder: 'realloc jadi 5 int',
+            widthCh: 29,
+            hint: 'Pakai realloc(arr, 5 * sizeof(int)).',
+            explanation: 'realloc memperluas ukuran blok Heap sambil menjaga data lama.',
+          },
+          { type: 'code', text: ';\nif (tmp != NULL) arr = tmp;\n' },
+          {
+            type: 'blank',
+            id: 'b3',
+            answers: ['free(arr)'],
+            placeholder: 'bebaskan memori',
+            widthCh: 11,
+            hint: 'Gunakan free(arr).',
+            explanation: 'free(arr) mencegah memory leak.',
+          },
+          { type: 'code', text: ';\narr = NULL;' },
+        ],
+      },
+      {
+        id: 'lvl4-v5',
+        type: 'mcq',
+        title: 'Level 4: Jebakan malloc vs calloc & Memory Leak',
+        question: 'Apa output dari p[0] dan q[0] serta status memori di akhir cuplikan kode berikut?',
+        code: '#include <stdlib.h>\nint *p = (int*) calloc(2, sizeof(int));\nint *q = (int*) malloc(2 * sizeof(int));\np[0] += 5;\nprintf("%d", p[0]);',
+        options: [
+          { text: 'Mencetak 5 karena calloc menginisialisasi p[0] = 0; q[0] masih garbage dan terjadi memory leak karena keduanya belum di-free()', isCorrect: true },
+          { text: 'Mencetak 5, dan memori p serta q otomatis terbebas tanpa perlu free()', isCorrect: false },
+          { text: 'Compile error karena calloc tidak bisa dijumlahkan dengan +=', isCorrect: false },
+          { text: 'Baik p[0] maupun q[0] otomatis bernilai 0 semua', isCorrect: false },
+        ],
+        explanation:
+          'calloc() menginisialisasi p[0] = 0 sehingga p[0] += 5 menghasilkan 5. Sebaliknya, malloc() membiarkan q[0] berisi garbage dan keduanya wajib dibebaskan dengan free().',
       },
     ],
   },

@@ -100,36 +100,86 @@ float hitungRata(int total, int jumlah) { // total & jumlah adalah parameter
 
 ---
 
-## Modul 4: Pointer & Memori
+## Modul 4: Pointer & Alokasi Memori Dinamis
 ### Konsep Inti
-- **Pointer** adalah variabel khusus yang menyimpan **alamat memori** dari variabel lain, bukan nilai langsung.
+- **Pointer** adalah variabel khusus yang menyimpan **alamat memori** dari variabel lain atau blok memori di **Heap**, bukan nilai langsung.
 - **Operator Address-of (`&`):** Mengambil alamat memori suatu variabel (misal: `&x`).
 - **Operator Dereference (`*`):** Mengakses atau mengubah nilai yang tersimpan di alamat memori yang ditunjuk pointer (misal: `*ptr = 50`).
+- **Pointer `NULL`:** Nilai khusus yang menandakan pointer tidak sedang menunjuk ke alamat memori mana pun. Selalu inisialisasi pointer dengan `&variabel`, hasil `malloc`/`calloc`, atau `NULL`.
 - **Pass by Reference:** Mengirim alamat variabel (`&x`) ke parameter pointer fungsi (`int *p`) agar fungsi bisa mengubah nilai variabel asli di `main()`.
+- **Pointer & Array (*Pointer Arithmetic*):** Nama array (`arr`) bertindak seperti pointer ke elemen pertamanya (`&arr[0]`). Elemen ke-`i` dapat diakses dengan `ptr[i]` maupun `*(ptr + i)` — alamat otomatis bergeser sejauh `i * sizeof(tipe)`.
+- **Memori Stack vs Heap & `#include <stdlib.h>`:**
+  - **Stack:** Memori otomatis untuk variabel biasa dan array statis (`int arr[5]`) yang ukurannya harus pasti sebelum program jalan dan otomatis terhapus saat fungsi selesai.
+  - **Heap:** Area memori fleksibel yang dialokasikan saat program berjalan (*runtime*) sesuai kebutuhan (`n` input user) dan bertahan sampai dibebaskan dengan `free()`.
+- **4 Fungsi Utama Alokasi Memori Dinamis (`<stdlib.h>`):**
+  1. **`malloc(size_t size)` (*Memory Allocation*):** Mengalokasikan 1 blok memori sebesar `n * sizeof(tipe)` byte di Heap. **Isi awalnya acak (*garbage value*)** dan tidak di-nol-kan. Mengembalikan pointer `void*` (atau `NULL` jika memori gagal dialokasikan).
+  2. **`calloc(size_t num, size_t size)` (*Contiguous Allocation*):** Mengalokasikan `num` blok memori berdampingan, masing-masing berukuran `size` byte, dan **otomatis menginisialisasi seluruh nilainya menjadi `0`**.
+  3. **`realloc(void *ptr, size_t new_size)` (*Re-allocation*):** Mengubah ukuran (memperbesar atau memperkecil) blok memori dinamis yang sebelumnya dibuat oleh `malloc`/`calloc`, dengan tetap menyalin/mempertahankan data lama. Jika `ptr == NULL`, perilakunya sama seperti `malloc`. Gunakan pointer sementara (`tmp`) saat memanggil `realloc` agar alamat lama tidak hilang bila alokasi gagal.
+  4. **`free(void *ptr)` (*Deallocation*):** Mengembalikan blok memori Heap ke sistem operasi setelah tidak dipakai lagi. Setelah memanggil `free(ptr)`, segera set `ptr = NULL;` agar tidak menjadi *dangling pointer*.
 
-### Sintaks & Contoh Kode (C)
+### Perbandingan Singkat Fungsi Alokasi Memori
+| Fungsi | Jumlah Argumen | Isi Memori Awal | Kegunaan Utama |
+| :--- | :--- | :--- | :--- |
+| `malloc(n * sizeof(int))` | 1 argumen (total byte) | Acak (*garbage value*) | Alokasi cepat bila semua elemen langsung diisi ulang |
+| `calloc(n, sizeof(int))` | 2 argumen (jumlah item, ukuran item) | **Semua `0`** (terinisialisasi) | Array dinamis / counter / struct yang wajib mulai dari 0 |
+| `realloc(ptr, newSize)` | 2 argumen (pointer lama, ukuran total baru) | Data lama utuh; slot tambahan acak | Menambah atau mengurangi kapasitas array dinamis saat runtime |
+| `free(ptr)` | 1 argumen (pointer Heap) | Memori dibebaskan | Mencegah *memory leak*; ikuti dengan `ptr = NULL;` |
+
+### Sintaks & Contoh Kode (C `<stdlib.h>`)
 ```c
+#include <stdio.h>
+#include <stdlib.h>
+
 void ubahNilai(int *p) {
     *p = *p + 10; // Mengubah nilai asli melalui alamat memori
 }
 
 int main() {
+    // 1. Pointer dasar & Pass by Reference
     int angka = 20;
     int *ptr = &angka; // ptr menyimpan alamat memori 'angka'
-
-    printf("Nilai angka: %d\n", angka);    // 20
     printf("Via pointer: %d\n", *ptr);     // 20
-
     ubahNilai(&angka);
     printf("Setelah fungsi: %d\n", angka); // 30
+
+    // 2. malloc(): alokasi 3 int (isi awal garbage/acak)
+    int *nilai = (int*) malloc(3 * sizeof(int));
+    if (nilai == NULL) return 1; // Wajib cek gagal alokasi
+    nilai[0] = 80;
+    *(nilai + 1) = 90; // Sama dengan nilai[1] = 90
+    nilai[2] = 75;
+
+    // 3. calloc(): alokasi 3 int (semua langsung bernilai 0)
+    int *hadir = (int*) calloc(3, sizeof(int));
+    if (hadir == NULL) {
+        free(nilai);
+        return 1;
+    }
+
+    // 4. realloc(): perbesar kapasitas 'nilai' dari 3 menjadi 5 int
+    int *tmp = (int*) realloc(nilai, 5 * sizeof(int));
+    if (tmp != NULL) {
+        nilai = tmp;
+        nilai[3] = 85;
+        nilai[4] = 95;
+    }
+
+    // 5. free(): wajib bebaskan Heap & reset NULL
+    free(nilai);
+    nilai = NULL;
+    free(hadir);
+    hadir = NULL;
     return 0;
 }
 ```
 
 ### Jebakan Umum (Fokus Tracing & UAS)
 1. **Tertukar makna `*`:** Tanda `*` saat deklarasi (`int *ptr`) menandakan tipe pointer, sedangkan `*ptr` di baris ekspresi artinya mengambil/mengubah isi nilai di alamat tujuan.
-2. **Wild / Uninitialized Pointer:** Langsung melakukan `*ptr = 10` sebelum `ptr` diarahkan ke alamat variabel yang valid (`ptr = &angka`).
+2. **Wild / Uninitialized Pointer:** Langsung melakukan `*ptr = 10` sebelum `ptr` diarahkan ke alamat variabel yang valid (`ptr = &angka` atau hasil `malloc`/`calloc`).
 3. **Salah kirim argumen ke fungsi pointer:** Memanggil `ubahNilai(angka)` alih-alih `ubahNilai(&angka)`.
+4. **Salah hitung byte di `malloc` / lupa `#include <stdlib.h>`:** Menulis `malloc(5)` untuk 5 `int` (hanya mengalokasikan 5 byte, bukan `5 * sizeof(int)` = 20 byte). Juga langsung memakai hasil `malloc`/`calloc` tanpa cek `if (ptr == NULL)`.
+5. **Menganggap `malloc` otomatis mengisi `0`:** Hanya `calloc` yang mengisi seluruh byte menjadi `0`; isi awal `malloc` adalah data sisa (*garbage value*).
+6. **Memory Leak & Dangling Pointer:** Lupa memanggil `free(ptr)` menyebabkan *memory leak* (RAM bocor), menimpa `ptr = realloc(ptr, ...)` tanpa variabel sementara berisiko menghilangkan alamat lama saat gagal, dan tetap mengakses `*ptr` setelah `free(ptr)` tanpa menyetel `ptr = NULL` menyebabkan *dangling pointer* / *use-after-free*.
 
 ---
 

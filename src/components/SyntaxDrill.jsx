@@ -15,20 +15,15 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
-function normalizeAnswer(str) {
-  return str.trim().replace(/\s+/g, ' ');
-}
+import { readStorage, writeStorage } from '../utils/storage';
+import {
+  normalizeAnswer,
+  shuffleArray,
+  withMcqOptions,
+  serializeQuestionRef,
+} from '../utils/quizState';
 
-function shuffleArray(items) {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+const DRILL_STORAGE_PREFIX = 'codeprep_uas_drill_v1_';
 
 function buildRoundDrills(allDrills, prevIds = []) {
   // Prioritaskan soal yang belum muncul pada ronde sebelumnya
@@ -36,37 +31,88 @@ function buildRoundDrills(allDrills, prevIds = []) {
   const pool = unseen.length >= 3 ? unseen : shuffleArray(allDrills);
   const picked = shuffleArray(pool).slice(0, Math.min(3, allDrills.length));
 
-  return picked.map((drill) => {
-    if (drill.type !== 'mcq') return drill;
-    const shuffledOptions = shuffleArray(drill.options).map((opt, idx) => ({
-      ...opt,
-      uid: `${drill.id}-opt-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-      letter: LETTERS[idx] || String(idx + 1),
-    }));
-    return { ...drill, options: shuffledOptions };
-  });
+  return picked.map((drill) => withMcqOptions(drill));
 }
 
-export default function SyntaxDrill({ drills, challenge }) {
-  const [roundNumber, setRoundNumber] = useState(1);
-  const [activeDrills, setActiveDrills] = useState(() => buildRoundDrills(drills));
-  const [inputs, setInputs] = useState({});
-  const [mcqSelections, setMcqSelections] = useState({});
-  const [checkedDrills, setCheckedDrills] = useState({});
-  const [checkedTasks, setCheckedTasks] = useState({});
-  const [showSolution, setShowSolution] = useState(false);
+function hydrateRoundDrills(allDrills, savedRefs) {
+  if (!Array.isArray(savedRefs) || savedRefs.length === 0) return null;
+  const byId = new Map(allDrills.map((d) => [d.id, d]));
+  const hydrated = savedRefs
+    .map((ref) => {
+      const base = byId.get(ref.id);
+      return base ? withMcqOptions(base, ref.optionOrder) : null;
+    })
+    .filter(Boolean);
+  return hydrated.length > 0 ? hydrated : null;
+}
+
+function loadInitialDrillState(moduleId, allDrills) {
+  const saved = moduleId ? readStorage(`${DRILL_STORAGE_PREFIX}${moduleId}`, null) : null;
+  const restoredDrills = saved ? hydrateRoundDrills(allDrills, saved.drillRefs) : null;
+
+  if (saved && restoredDrills) {
+    return {
+      roundNumber: typeof saved.roundNumber === 'number' ? saved.roundNumber : 1,
+      activeDrills: restoredDrills,
+      inputs: saved.inputs && typeof saved.inputs === 'object' ? saved.inputs : {},
+      mcqSelections:
+        saved.mcqSelections && typeof saved.mcqSelections === 'object' ? saved.mcqSelections : {},
+      checkedDrills:
+        saved.checkedDrills && typeof saved.checkedDrills === 'object' ? saved.checkedDrills : {},
+      checkedTasks:
+        saved.checkedTasks && typeof saved.checkedTasks === 'object' ? saved.checkedTasks : {},
+      showSolution: !!saved.showSolution,
+    };
+  }
+
+  return {
+    roundNumber: 1,
+    activeDrills: buildRoundDrills(allDrills),
+    inputs: {},
+    mcqSelections: {},
+    checkedDrills: {},
+    checkedTasks: {},
+    showSolution: false,
+  };
+}
+
+export default function SyntaxDrill({ moduleId, drills, challenge }) {
+  const initialState = React.useMemo(
+    () => loadInitialDrillState(moduleId, drills),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [moduleId]
+  );
+
+  const [roundNumber, setRoundNumber] = useState(initialState.roundNumber);
+  const [activeDrills, setActiveDrills] = useState(initialState.activeDrills);
+  const [inputs, setInputs] = useState(initialState.inputs);
+  const [mcqSelections, setMcqSelections] = useState(initialState.mcqSelections);
+  const [checkedDrills, setCheckedDrills] = useState(initialState.checkedDrills);
+  const [checkedTasks, setCheckedTasks] = useState(initialState.checkedTasks);
+  const [showSolution, setShowSolution] = useState(initialState.showSolution);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setRoundNumber(1);
-    setActiveDrills(buildRoundDrills(drills));
-    setInputs({});
-    setMcqSelections({});
-    setCheckedDrills({});
-    setCheckedTasks({});
-    setShowSolution(false);
-    setCopied(false);
-  }, [drills, challenge]);
+    if (!moduleId) return;
+    writeStorage(`${DRILL_STORAGE_PREFIX}${moduleId}`, {
+      roundNumber,
+      drillRefs: activeDrills.map(serializeQuestionRef),
+      inputs,
+      mcqSelections,
+      checkedDrills,
+      checkedTasks,
+      showSolution,
+    });
+  }, [
+    moduleId,
+    roundNumber,
+    activeDrills,
+    inputs,
+    mcqSelections,
+    checkedDrills,
+    checkedTasks,
+    showSolution,
+  ]);
 
   const handleLoadNewSet = useCallback(() => {
     const currentIds = activeDrills.map((d) => d.id);
@@ -86,19 +132,7 @@ export default function SyntaxDrill({ drills, challenge }) {
     }
     const replacementRaw =
       candidates[Math.floor(Math.random() * candidates.length)];
-    const replacement =
-      replacementRaw.type === 'mcq'
-        ? {
-            ...replacementRaw,
-            options: shuffleArray(replacementRaw.options).map((opt, idx) => ({
-              ...opt,
-              uid: `${replacementRaw.id}-opt-${idx}-${Math.random()
-                .toString(36)
-                .slice(2, 6)}`,
-              letter: LETTERS[idx] || String(idx + 1),
-            })),
-          }
-        : replacementRaw;
+    const replacement = withMcqOptions(replacementRaw);
 
     setActiveDrills((prev) =>
       prev.map((d) => (d.id === drillId ? replacement : d))
