@@ -15,6 +15,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Trophy,
+  ShoppingBag,
 } from 'lucide-react';
 
 const ICON_MAP = {
@@ -33,6 +34,7 @@ export default function Sidebar({
   activeModuleId,
   onSelectModule,
   onSelectArena,
+  onSelectVendingLab,
   completedIds,
   solvedLevelsCount,
   totalLevelsCount,
@@ -324,6 +326,50 @@ export default function Sidebar({
                   }`}
                 >
                   {solvedLevelsCount}/{totalLevelsCount} level selesai
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onSelectVendingLab();
+                onCloseMobile();
+              }}
+              title={
+                isCollapsed
+                  ? 'Vending Machine 2x2 (Tracing & Fill Code)'
+                  : undefined
+              }
+              aria-current={activeView === 'vending' ? 'page' : undefined}
+              className={`group relative mt-2 flex w-full items-center rounded-xl transition-all duration-150 focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:outline-none ${
+                isCollapsed
+                  ? 'gap-3 px-3 py-2.5 lg:justify-center lg:px-0 lg:py-2.5'
+                  : 'gap-3 px-3 py-2.5 text-left'
+              } ${
+                activeView === 'vending'
+                  ? 'bg-zinc-950 font-semibold text-white shadow-xs'
+                  : 'border border-zinc-200 bg-zinc-50 font-semibold text-zinc-900 hover:bg-zinc-100'
+              }`}
+            >
+              <div
+                className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                  activeView === 'vending'
+                    ? 'bg-zinc-800 text-amber-400'
+                    : 'bg-zinc-900 text-white'
+                }`}
+              >
+                <ShoppingBag className="h-4.5 w-4.5" aria-hidden="true" />
+              </div>
+
+              <div className={`min-w-0 flex-1 ${isCollapsed ? 'lg:hidden' : ''}`}>
+                <div className="truncate text-sm">Vending Machine 2x2</div>
+                <div
+                  className={`truncate font-mono text-[11px] font-normal ${
+                    activeView === 'vending' ? 'text-zinc-300' : 'text-zinc-500'
+                  }`}
+                >
+                  Tracing &amp; Fill Code
                 </div>
               </div>
             </button>

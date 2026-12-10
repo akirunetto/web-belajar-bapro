@@ -14,11 +14,17 @@ import {
   Trophy,
   TerminalSquare,
 } from 'lucide-react';
-import { CURRICULUM_MODULES, LEVEL_CHALLENGES } from './data/curriculumData';
+import {
+  CURRICULUM_MODULES,
+  LEVEL_CHALLENGES,
+  REAL_VENDING_TRACING_CASES,
+  REAL_VENDING_FILL_DRILL,
+} from './data/curriculumData';
 import Sidebar from './components/Sidebar';
 import CodeTracer from './components/CodeTracer';
 import SyntaxDrill from './components/SyntaxDrill';
 import LevelArena from './components/LevelArena';
+import RealVendingSection from './components/RealVendingSection';
 import Array2DVisualizer from './components/visualizers/Array2DVisualizer';
 import StringVisualizer from './components/visualizers/StringVisualizer';
 import FunctionVisualizer from './components/visualizers/FunctionVisualizer';
@@ -55,7 +61,7 @@ const TABS = [
 export default function App() {
   const [activeView, setActiveView] = useState(() => {
     const saved = readStorage(STORAGE_VIEW_KEY, 'module');
-    return saved === 'arena' ? 'arena' : 'module';
+    return saved === 'arena' || saved === 'vending' ? saved : 'module';
   });
 
   const [activeModuleId, setActiveModuleId] = useState(() => {
@@ -145,6 +151,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSelectVendingLab = () => {
+    setActiveView('vending');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleToggleComplete = () => {
     setCompletedIds((prev) =>
       prev.includes(activeModule.id)
@@ -183,6 +194,7 @@ export default function App() {
         activeModuleId={activeModule.id}
         onSelectModule={handleSelectModule}
         onSelectArena={handleSelectArena}
+        onSelectVendingLab={handleSelectVendingLab}
         completedIds={completedIds}
         solvedLevelsCount={solvedLevels.length}
         totalLevelsCount={LEVEL_CHALLENGES.length}
@@ -216,6 +228,10 @@ export default function App() {
                 <span className="truncate font-bold text-zinc-950">
                   Drill Exam
                 </span>
+              ) : activeView === 'vending' ? (
+                <span className="truncate font-bold text-zinc-950">
+                  Vending Machine 2x2
+                </span>
               ) : (
                 <>
                   <span className="shrink-0 font-mono text-xs font-bold text-zinc-950">
@@ -231,7 +247,7 @@ export default function App() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {activeView === 'arena' ? (
+            {activeView !== 'module' ? (
               <button
                 type="button"
                 onClick={() => setActiveView('module')}
@@ -259,6 +275,13 @@ export default function App() {
                 solvedLevels={solvedLevels}
                 onMarkLevelSolved={handleMarkLevelSolved}
                 onResetLevels={() => setSolvedLevels([])}
+              />
+            </div>
+          ) : activeView === 'vending' ? (
+            <div className="animate-tab-enter">
+              <RealVendingSection
+                tracingCases={REAL_VENDING_TRACING_CASES}
+                fillDrill={REAL_VENDING_FILL_DRILL}
               />
             </div>
           ) : (

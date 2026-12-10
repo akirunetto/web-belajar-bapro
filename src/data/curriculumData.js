@@ -5521,3 +5521,833 @@ export const LEVEL_CHALLENGES = [
     ],
   },
 ];
+
+const REAL_VENDING_PROGRAM_LINES = [
+  '#include <stdio.h>',
+  '#include <string.h>',
+  '',
+  '// 1. Struct: Cetakan data produk',
+  'struct Produk {',
+  '    char kode[5];',
+  '    char nama[30];',
+  '    int harga;',
+  '    int stok;',
+  '};',
+  '',
+  '// Function Prototypes',
+  'void tampilkanRak(struct Produk mesin[2][2]);',
+  'void prosesTransaksi(struct Produk *item, int *saldo);',
+  '',
+  'int main() {',
+  '    // 2. Array 2D: Rak vending machine ukuran 2 baris x 2 kolom',
+  '    struct Produk mesin[2][2];',
+  '',
+  '    // Inisialisasi data produk menggunakan strcpy untuk string',
+  '    strcpy(mesin[0][0].kode, "A1");',
+  '    strcpy(mesin[0][0].nama, "Kopi Susu");',
+  '    mesin[0][0].harga = 8000;',
+  '    mesin[0][0].stok = 3;',
+  '',
+  '    strcpy(mesin[0][1].kode, "A2");',
+  '    strcpy(mesin[0][1].nama, "Teh Botol");',
+  '    mesin[0][1].harga = 5000;',
+  '    mesin[0][1].stok = 2;',
+  '',
+  '    strcpy(mesin[1][0].kode, "B1");',
+  '    strcpy(mesin[1][0].nama, "Air Mineral");',
+  '    mesin[1][0].harga = 4000;',
+  '    mesin[1][0].stok = 5;',
+  '',
+  '    strcpy(mesin[1][1].kode, "B2");',
+  '    strcpy(mesin[1][1].nama, "Roti Coklat");',
+  '    mesin[1][1].harga = 7000;',
+  '    mesin[1][1].stok = 1;',
+  '',
+  '    int saldo = 15000;',
+  '    char pilihan[10];',
+  '',
+  '    // Loop utama mesin',
+  '    while (1) {',
+  '        tampilkanRak(mesin);',
+  '        printf("\\nSaldo kamu: Rp%d\\n", saldo);',
+  '        printf("Masukkan kode produk (atau ketik EXIT untuk keluar): ");',
+  '        scanf("%s", pilihan);',
+  '',
+  '        // 3. String (strcmp): Cek apakah user ingin keluar',
+  '        if (strcmp(pilihan, "EXIT") == 0) {',
+  '            printf("\\nTerima kasih! Kembalian saldo kamu: Rp%d\\n", saldo);',
+  '            break;',
+  '        }',
+  '',
+  '        // Cari posisi baris dan kolom produk di dalam Array 2D',
+  '        int barisKetemu = -1;',
+  '        int kolomKetemu = -1;',
+  '',
+  '        for (int i = 0; i < 2; i++) {',
+  '            for (int j = 0; j < 2; j++) {',
+  '                if (strcmp(mesin[i][j].kode, pilihan) == 0) {',
+  '                    barisKetemu = i;',
+  '                    kolomKetemu = j;',
+  '                }',
+  '            }',
+  '        }',
+  '',
+  '        // Validasi hasil pencarian dan panggil fungsi transaksi',
+  '        if (barisKetemu == -1) {',
+  '            printf("\\n[!] Kode produk \'%s\' tidak ditemukan!\\n", pilihan);',
+  '        } else {',
+  '            // 4 & 5. Function & Pointer: Kirim alamat memori (&) agar stok dan saldo asli berubah',
+  '            prosesTransaksi(&mesin[barisKetemu][kolomKetemu], &saldo);',
+  '        }',
+  '    }',
+  '',
+  '    return 0;',
+  '}',
+  '',
+  '// Menampilkan isi Array 2D menggunakan nested loop',
+  'void tampilkanRak(struct Produk mesin[2][2]) {',
+  '    printf("\\n==================== VENDING MACHINE 2x2 ====================\\n");',
+  '    for (int i = 0; i < 2; i++) {         // Outer loop: Baris',
+  '        for (int j = 0; j < 2; j++) {     // Inner loop: Kolom',
+  '            printf("[%s] %-12s (Rp%d | Stok: %d)\\t",',
+  '                   mesin[i][j].kode,',
+  '                   mesin[i][j].nama,',
+  '                   mesin[i][j].harga,',
+  '                   mesin[i][j].stok);',
+  '        }',
+  '        printf("\\n");',
+  '    }',
+  '    printf("=============================================================\\n");',
+  '}',
+  '',
+  '// Memproses pembelian dengan mengubah nilai asli via Pointer',
+  'void prosesTransaksi(struct Produk *item, int *saldo) {',
+  '    // Akses member pointer struct menggunakan tanda panah (->)',
+  '    if (item->stok <= 0) {',
+  '        printf("\\n[!] Maaf, stok %s sudah habis!\\n", item->nama);',
+  '        return;',
+  '    }',
+  '',
+  '    // Dereference pointer saldo menggunakan tanda bintang (*)',
+  '    if (*saldo < item->harga) {',
+  '        printf("\\n[!] Saldo tidak cukup! Harga %s adalah Rp%d.\\n", item->nama, item->harga);',
+  '        return;',
+  '    }',
+  '',
+  '    // Kurangi stok barang dan saldo pembeli langsung di alamat memorinya',
+  '    item->stok = item->stok - 1;',
+  '    *saldo = *saldo - item->harga;',
+  '',
+  '    printf("\\n[BERHASIL] Kamu membeli %s! Sisa saldo: Rp%d\\n", item->nama, *saldo);',
+  '}',
+];
+
+export const REAL_VENDING_TRACING_CASES = [
+  {
+    id: 'real-vending-trace-normal',
+    isVendingCase: true,
+    isRealWorld: true,
+    title: 'Alur Pembelian Sukses: Beli "A1" -> Beli "B1" -> "EXIT"',
+    description:
+      'Lacak eksekusi program nyata Vending Machine 2x2 saat pengguna membeli Kopi Susu ("A1", Rp8000), lalu Air Mineral ("B1", Rp4000), lalu mengetik "EXIT".',
+    language: 'c',
+    question: 'Berapa baris pesan kembalian saldo akhir yang tercetak saat pengguna mengetik "EXIT"?',
+    expectedOutput: 'Terima kasih! Kembalian saldo kamu: Rp3000',
+    logicSummary:
+      'Saldo awal Rp15000. Membeli A1 (Kopi Susu Rp8000) menurunkan stok mesin[0][0] dari 3 ke 2 dan saldo menjadi Rp7000. Membeli B1 (Air Mineral Rp4000) menurunkan stok mesin[1][0] dari 5 ke 4 dan saldo menjadi Rp3000. Terakhir "EXIT" mencetak kembalian Rp3000 dan keluar via break.',
+    lines: REAL_VENDING_PROGRAM_LINES,
+    steps: [
+      {
+        line: 18,
+        variables: [
+          { name: 'mesin', value: 'struct Produk[2][2]', type: 'array 2D', changed: true },
+        ],
+        output: [],
+        note: 'Menyiapkan rak matriks 2x2 bertipe struct Produk di memori.',
+      },
+      {
+        line: 39,
+        variables: [
+          { name: 'mesin[0][0]', value: 'A1 | Kopi Susu | 8000 | stok:3', type: 'struct', changed: true },
+          { name: 'mesin[0][1]', value: 'A2 | Teh Botol | 5000 | stok:2', type: 'struct', changed: true },
+          { name: 'mesin[1][0]', value: 'B1 | Air Mineral | 4000 | stok:5', type: 'struct', changed: true },
+          { name: 'mesin[1][1]', value: 'B2 | Roti Coklat | 7000 | stok:1', type: 'struct', changed: true },
+        ],
+        output: [],
+        note: 'Keempat produk selesai diisikan dengan strcpy() untuk string serta harga dan stok awal.',
+      },
+      {
+        line: 41,
+        variables: [
+          { name: 'saldo', value: '15000', type: 'int', address: '0x200', changed: true },
+          { name: 'pilihan', value: '(belum diisi)', type: 'char[10]' },
+        ],
+        output: [],
+        note: 'Saldo awal pembeli diinisialisasi Rp15000 di alamat 0x200.',
+      },
+      {
+        line: 46,
+        variables: [{ name: 'saldo', value: '15000', type: 'int', address: '0x200' }],
+        output: ['=== VENDING MACHINE 2x2 === (A1, A2, B1, B2 tampil)'],
+        note: 'Iterasi ke-1: memanggil tampilkanRak(mesin) untuk mencetak isi matriks 2x2.',
+      },
+      {
+        line: 87,
+        variables: [
+          { name: 'i', value: '0..1', type: 'int' },
+          { name: 'j', value: '0..1', type: 'int' },
+        ],
+        output: ['[A1] Kopi Susu (Rp8000 | Stok: 3) ... [B2] Roti Coklat (Rp7000 | Stok: 1)'],
+        note: 'Nested loop tampilkanRak() mencetak baris i=0 lalu baris i=1.',
+      },
+      {
+        line: 49,
+        variables: [
+          { name: 'saldo', value: '15000', type: 'int', address: '0x200' },
+          { name: 'pilihan', value: '"A1"', type: 'char[10]', changed: true },
+        ],
+        output: ['Saldo kamu: Rp15000', 'Input user #1: A1'],
+        note: 'Pengguna mengetik kode "A1" yang disimpan ke array char pilihan.',
+      },
+      {
+        line: 52,
+        variables: [
+          { name: 'strcmp(pilihan, "EXIT")', value: '!= 0 (salah)', type: 'int' },
+        ],
+        output: ['Input user #1: A1'],
+        note: 'Karena pilihan bukan "EXIT", program tidak masuk cabang break dan lanjut mencari ke rak.',
+      },
+      {
+        line: 64,
+        variables: [
+          { name: 'i, j', value: '0, 0', type: 'int' },
+          { name: 'barisKetemu', value: '0', type: 'int', changed: true },
+          { name: 'kolomKetemu', value: '0', type: 'int', changed: true },
+        ],
+        output: ['Input user #1: A1'],
+        note: 'Nested loop mencocokkan strcmp(mesin[0][0].kode, "A1") == 0 -> posisi ditemukan di [0][0]!',
+      },
+      {
+        line: 75,
+        variables: [
+          { name: '&mesin[0][0]', value: '0x100 (→ Kopi Susu)', type: 'struct Produk*', changed: true },
+          { name: '&saldo', value: '0x200 (→ 15000)', type: 'int*', changed: true },
+        ],
+        output: ['Input user #1: A1'],
+        note: 'barisKetemu != -1 -> mengirim alamat produk mesin[0][0] dan alamat saldo ke prosesTransaksi().',
+      },
+      {
+        line: 101,
+        variables: [
+          { name: 'item->stok', value: '3 (> 0)', type: 'int' },
+          { name: '*saldo', value: '15000 (>= 8000)', type: 'int' },
+        ],
+        output: ['Input user #1: A1'],
+        note: 'Validasi pointer struct item->stok <= 0 dan *saldo < item->harga sama-sama lolos.',
+      },
+      {
+        line: 114,
+        variables: [
+          { name: 'mesin[0][0].stok (item->stok)', value: '2', type: 'int', changed: true },
+          { name: 'saldo (*saldo)', value: '7000', type: 'int', address: '0x200', changed: true },
+        ],
+        output: ['[BERHASIL] Kamu membeli Kopi Susu! Sisa saldo: Rp7000'],
+        note: 'item->stok berkurang 1 menjadi 2 dan *saldo berkurang 8000 menjadi 7000 di alamat asli!',
+      },
+      {
+        line: 49,
+        variables: [
+          { name: 'saldo', value: '7000', type: 'int', address: '0x200' },
+          { name: 'pilihan', value: '"B1"', type: 'char[10]', changed: true },
+        ],
+        output: ['[BERHASIL] Kamu membeli Kopi Susu! Sisa saldo: Rp7000', 'Input user #2: B1'],
+        note: 'Iterasi ke-2: rak ditampilkan ulang dengan stok A1 kini 2; user memilih "B1".',
+      },
+      {
+        line: 65,
+        variables: [
+          { name: 'barisKetemu', value: '1', type: 'int', changed: true },
+          { name: 'kolomKetemu', value: '0', type: 'int', changed: true },
+        ],
+        output: ['[BERHASIL] Kamu membeli Kopi Susu! Sisa saldo: Rp7000', 'Input user #2: B1'],
+        note: 'Nested loop menemukan "B1" (Air Mineral, Rp4000, stok 5) di mesin[1][0].',
+      },
+      {
+        line: 114,
+        variables: [
+          { name: 'mesin[1][0].stok (item->stok)', value: '4', type: 'int', changed: true },
+          { name: 'saldo (*saldo)', value: '3000', type: 'int', address: '0x200', changed: true },
+        ],
+        output: ['[BERHASIL] Kamu membeli Air Mineral! Sisa saldo: Rp3000'],
+        note: 'prosesTransaksi(&mesin[1][0], &saldo) mengurangi stok B1 menjadi 4 dan saldo menjadi Rp3000.',
+      },
+      {
+        line: 49,
+        variables: [
+          { name: 'saldo', value: '3000', type: 'int', address: '0x200' },
+          { name: 'pilihan', value: '"EXIT"', type: 'char[10]', changed: true },
+        ],
+        output: ['[BERHASIL] Kamu membeli Air Mineral! Sisa saldo: Rp3000', 'Input user #3: EXIT'],
+        note: 'Iterasi ke-3: pengguna mengetik "EXIT".',
+      },
+      {
+        line: 53,
+        variables: [
+          { name: 'strcmp(pilihan, "EXIT")', value: '0 (sama persis!)', type: 'int', changed: true },
+          { name: 'saldo', value: '3000', type: 'int' },
+        ],
+        output: ['Terima kasih! Kembalian saldo kamu: Rp3000'],
+        note: 'strcmp() mengembalikan 0 -> mencetak pesan kembalian Rp3000 lalu break keluar while(1).',
+      },
+    ],
+  },
+  {
+    id: 'real-vending-trace-guards',
+    isVendingCase: true,
+    isRealWorld: true,
+    title: 'Uji Edge Case: Kode Salah ("Z9"), Stok Habis ("B2"), & Saldo Kurang ("A1")',
+    description:
+      'Lacak seluruh penjagaan error pada program ini secara berurutan: "Z9" (tidak ada) -> "B2" (sukses, stok habis) -> "B2" lagi (ditolak) -> "A2" (sukses) -> "A1" (saldo kurang) -> "EXIT".',
+    language: 'c',
+    question: 'Berapa kembalian saldo akhir ketika user mengetik "EXIT" setelah seluruh percobaan di atas?',
+    expectedOutput: 'Terima kasih! Kembalian saldo kamu: Rp3000',
+    logicSummary:
+      'Input "Z9" memicu barisKetemu == -1. Input "B2" pertama sukses membeli Roti Coklat (Rp7000, stok 1->0, saldo 15000->8000). Input "B2" kedua ditolak oleh if (item->stok <= 0). Input "A2" membeli Teh Botol (Rp5000, saldo 8000->3000). Input "A1" (Rp8000) ditolak oleh if (*saldo < item->harga) karena 3000 < 8000. Terakhir "EXIT" mengembalikan Rp3000.',
+    lines: REAL_VENDING_PROGRAM_LINES,
+    steps: [
+      {
+        line: 41,
+        variables: [
+          { name: 'saldo', value: '15000', type: 'int', address: '0x200', changed: true },
+          { name: 'mesin[1][1] (B2)', value: 'Roti Coklat | Rp7000 | stok:1', type: 'struct' },
+        ],
+        output: [],
+        note: 'Saldo awal Rp15000; perhatikan Roti Coklat (B2) hanya memiliki stok 1.',
+      },
+      {
+        line: 49,
+        variables: [{ name: 'pilihan', value: '"Z9"', type: 'char[10]', changed: true }],
+        output: ['Input #1: Z9'],
+        note: 'Pengguna salah mengetik kode "Z9" yang tidak ada di rak 2x2.',
+      },
+      {
+        line: 72,
+        variables: [
+          { name: 'barisKetemu', value: '-1', type: 'int' },
+          { name: 'kolomKetemu', value: '-1', type: 'int' },
+        ],
+        output: ["[!] Kode produk 'Z9' tidak ditemukan!"],
+        note: 'Nested loop selesai tanpa kecocokan sehingga barisKetemu tetap -1 -> masuk cabang error.',
+      },
+      {
+        line: 75,
+        variables: [
+          { name: 'pilihan', value: '"B2"', type: 'char[10]', changed: true },
+          { name: 'barisKetemu, kolomKetemu', value: '1, 1', type: 'int', changed: true },
+        ],
+        output: ["[!] Kode produk 'Z9' tidak ditemukan!", 'Input #2: B2'],
+        note: 'Input #2 adalah "B2": ditemukan di [1][1], kirim &mesin[1][1] dan &saldo.',
+      },
+      {
+        line: 114,
+        variables: [
+          { name: 'mesin[1][1].stok', value: '0', type: 'int', changed: true },
+          { name: 'saldo', value: '8000', type: 'int', address: '0x200', changed: true },
+        ],
+        output: ['[BERHASIL] Kamu membeli Roti Coklat! Sisa saldo: Rp8000'],
+        note: 'Transaksi B2 pertama berhasil: stok Roti Coklat habis (1 -> 0) dan saldo menjadi Rp8000.',
+      },
+      {
+        line: 102,
+        variables: [
+          { name: 'pilihan', value: '"B2" (coba lagi)', type: 'char[10]' },
+          { name: 'item->stok', value: '0 (<= 0 BENAR!)', type: 'int' },
+        ],
+        output: ['[!] Maaf, stok Roti Coklat sudah habis!'],
+        note: 'Input #3 "B2" gagal pada baris 101: if (item->stok <= 0) mencetak pesan habis dan langsung return.',
+      },
+      {
+        line: 114,
+        variables: [
+          { name: 'pilihan', value: '"A2"', type: 'char[10]', changed: true },
+          { name: 'mesin[0][1].stok', value: '1', type: 'int', changed: true },
+          { name: 'saldo', value: '3000', type: 'int', address: '0x200', changed: true },
+        ],
+        output: ['[BERHASIL] Kamu membeli Teh Botol! Sisa saldo: Rp3000'],
+        note: 'Input #4 "A2" (Teh Botol Rp5000) berhasil: stok A2 menjadi 1 dan saldo menjadi Rp3000.',
+      },
+      {
+        line: 108,
+        variables: [
+          { name: 'pilihan', value: '"A1"', type: 'char[10]', changed: true },
+          { name: '*saldo', value: '3000 (< 8000 BENAR!)', type: 'int' },
+          { name: 'item->harga', value: '8000', type: 'int' },
+        ],
+        output: ['[!] Saldo tidak cukup! Harga Kopi Susu adalah Rp8000.'],
+        note: 'Input #5 "A1" ditolak di baris 107: *saldo (3000) < item->harga (8000) -> saldo tetap Rp3000.',
+      },
+      {
+        line: 53,
+        variables: [
+          { name: 'pilihan', value: '"EXIT"', type: 'char[10]', changed: true },
+          { name: 'saldo', value: '3000', type: 'int' },
+        ],
+        output: ['Terima kasih! Kembalian saldo kamu: Rp3000'],
+        note: 'Input #6 "EXIT" mengakhiri while(1) dan mengembalikan sisa saldo Rp3000.',
+      },
+    ],
+  },
+];
+
+export const REAL_VENDING_FILL_DRILL = {
+  id: 'real-vending-fill-project',
+  title: 'Latihan Fill the Code: Program Utuh Vending Machine 2x2',
+  instruction:
+    'Dari 20 titik sintaks krusial (Struct, Array 2D, String, Function, & Pointer), 8 bagian kode disembunyikan secara acak tiap ronde. Setelah selesai diperiksa, coba lagi dengan kombinasi bagian hilang yang baru!',
+  slotsPerRound: 8,
+  segments: [
+    {
+      type: 'code',
+      text: `#include <stdio.h>
+#include <string.h>
+
+// 1. Struct: Cetakan data produk
+struct Produk {
+    char kode[5];
+    char nama[30];
+    int harga;
+    int stok;
+};
+
+// Function Prototypes
+void tampilkanRak(`,
+    },
+    {
+      type: 'slot',
+      id: 's1',
+      topic: 'Function + Array 2D',
+      text: 'struct Produk mesin[2][2]',
+      answers: ['struct Produk mesin[2][2]', 'struct Produk mesin[][2]'],
+      placeholder: 'param array 2D struct',
+      widthCh: 26,
+      hint: 'Param fungsi tampilkanRak menerima array 2D mesin berukuran [2][2] bertipe struct Produk.',
+      explanation: 'struct Produk mesin[2][2] meneruskan matriks produk 2x2 ke fungsi tampilkanRak().',
+    },
+    {
+      type: 'code',
+      text: `);
+void prosesTransaksi(`,
+    },
+    {
+      type: 'slot',
+      id: 's2',
+      topic: 'Pointer Struct',
+      text: 'struct Produk *item',
+      answers: ['struct Produk *item', 'struct Produk* item', 'struct Produk * item'],
+      placeholder: 'pointer struct item',
+      widthCh: 22,
+      hint: 'Param pertama menerima alamat struct Produk bernama item (*item).',
+      explanation: 'struct Produk *item menerima pointer ke elemen produk agar stok asli di main() bisa dikurangi.',
+    },
+    {
+      type: 'code',
+      text: `, `,
+    },
+    {
+      type: 'slot',
+      id: 's3',
+      topic: 'Pointer',
+      text: 'int *saldo',
+      answers: ['int *saldo', 'int* saldo', 'int * saldo'],
+      placeholder: 'pointer int saldo',
+      widthCh: 13,
+      hint: 'Param kedua menerima pointer int bernama saldo (*saldo) agar saldo asli berubah.',
+      explanation: 'int *saldo menyimpan alamat variabel saldo dari main() untuk diubah lewat pass by reference.',
+    },
+    {
+      type: 'code',
+      text: `);
+
+int main() {
+    // 2. Array 2D: Rak vending machine ukuran 2 baris x 2 kolom
+    struct Produk `,
+    },
+    {
+      type: 'slot',
+      id: 's4',
+      topic: 'Array 2D',
+      text: 'mesin[2][2]',
+      answers: ['mesin[2][2]'],
+      placeholder: 'array 2D mesin',
+      widthCh: 14,
+      hint: 'Deklarasikan array 2D berukuran 2 baris x 2 kolom bernama mesin.',
+      explanation: 'mesin[2][2] membuat matriks 2 baris x 2 kolom yang masing-masing elemennya bertipe struct Produk.',
+    },
+    {
+      type: 'code',
+      text: `;
+
+    // Inisialisasi data produk menggunakan strcpy untuk string
+    `,
+    },
+    {
+      type: 'slot',
+      id: 's5',
+      topic: 'String + Struct',
+      text: 'strcpy(mesin[0][0].kode, "A1")',
+      answers: ['strcpy(mesin[0][0].kode, "A1")', 'strcpy(mesin[0][0].kode,"A1")'],
+      placeholder: 'isi kode "A1"',
+      widthCh: 31,
+      hint: 'Di C, array char tidak boleh pakai = "A1"; gunakan strcpy().',
+      explanation: 'strcpy(mesin[0][0].kode, "A1") menyalin teks "A1" ke field kode milik struct pada indeks [0][0].',
+    },
+    {
+      type: 'code',
+      text: `;
+    `,
+    },
+    {
+      type: 'slot',
+      id: 's6',
+      topic: 'String + Struct',
+      text: 'strcpy(mesin[0][0].nama, "Kopi Susu")',
+      answers: ['strcpy(mesin[0][0].nama, "Kopi Susu")', 'strcpy(mesin[0][0].nama,"Kopi Susu")'],
+      placeholder: 'isi nama "Kopi Susu"',
+      widthCh: 37,
+      hint: 'Salin string "Kopi Susu" ke field mesin[0][0].nama memakai strcpy().',
+      explanation: 'Field string di struct wajib diisi dengan strcpy() dari <string.h>.',
+    },
+    {
+      type: 'code',
+      text: `;
+    mesin[0][0].harga = 8000;
+    mesin[0][0].stok = 3;
+
+    strcpy(mesin[0][1].kode, "A2");
+    strcpy(mesin[0][1].nama, "Teh Botol");
+    mesin[0][1].harga = 5000;
+    mesin[0][1].stok = 2;
+
+    strcpy(mesin[1][0].kode, "B1");
+    strcpy(mesin[1][0].nama, "Air Mineral");
+    mesin[1][0].harga = 4000;
+    mesin[1][0].stok = 5;
+
+    strcpy(mesin[1][1].kode, "B2");
+    strcpy(mesin[1][1].nama, "Roti Coklat");
+    mesin[1][1].harga = 7000;
+    mesin[1][1].stok = 1;
+
+    int saldo = 15000;
+    char pilihan[10];
+
+    // Loop utama mesin
+    while (1) {
+        tampilkanRak(mesin);
+        printf("\\nSaldo kamu: Rp%d\\n", saldo);
+        printf("Masukkan kode produk (atau ketik EXIT untuk keluar): ");
+        `,
+    },
+    {
+      type: 'slot',
+      id: 's7',
+      topic: 'String Input',
+      text: 'scanf("%s", pilihan)',
+      answers: ['scanf("%s", pilihan)', 'scanf("%s",pilihan)'],
+      placeholder: 'baca string pilihan',
+      widthCh: 23,
+      hint: 'Baca input kode produk ke array char pilihan memakai scanf("%s", ...).',
+      explanation: 'scanf("%s", pilihan) membaca 1 kata kode produk tanpa tanda & karena nama array sudah berupa alamat.',
+    },
+    {
+      type: 'code',
+      text: `;
+
+        // 3. String (strcmp): Cek apakah user ingin keluar
+        if (`,
+    },
+    {
+      type: 'slot',
+      id: 's8',
+      topic: 'String',
+      text: 'strcmp(pilihan, "EXIT") == 0',
+      answers: [
+        'strcmp(pilihan, "EXIT") == 0',
+        'strcmp(pilihan,"EXIT")==0',
+        'strcmp("EXIT", pilihan) == 0',
+        'strcmp("EXIT",pilihan)==0',
+      ],
+      placeholder: 'cek string "EXIT"',
+      widthCh: 29,
+      hint: 'Bandingkan string pilihan dengan "EXIT" memakai strcmp() == 0.',
+      explanation: 'strcmp(pilihan, "EXIT") == 0 mengembalikan true hanya jika isi teksnya sama persis (jangan pakai ==).',
+    },
+    {
+      type: 'code',
+      text: `) {
+            printf("\\nTerima kasih! Kembalian saldo kamu: Rp%d\\n", saldo);
+            break;
+        }
+
+        // Cari posisi baris dan kolom produk di dalam Array 2D
+        int barisKetemu = `,
+    },
+    {
+      type: 'slot',
+      id: 's9',
+      topic: 'Logika Pencarian',
+      text: '-1',
+      answers: ['-1'],
+      placeholder: 'nilai awal',
+      widthCh: 6,
+      hint: 'Gunakan nilai sentinel -1 sebelum pencarian dimulai agar mudah dicek bila tidak ketemu.',
+      explanation: 'barisKetemu = -1 menandakan produk belum ditemukan di indeks baris mana pun (indeks valid adalah 0 atau 1).',
+    },
+    {
+      type: 'code',
+      text: `;
+        int kolomKetemu = -1;
+
+        for (int i = 0; `,
+    },
+    {
+      type: 'slot',
+      id: 's10',
+      topic: 'Array 2D Loop',
+      text: 'i < 2',
+      answers: ['i < 2', 'i<2'],
+      placeholder: 'batas baris',
+      widthCh: 8,
+      hint: 'Matriks memiliki 2 baris (indeks 0 dan 1); gunakan operator < agar tidak out-of-bounds.',
+      explanation: 'i < 2 membatasi iterasi baris hanya pada indeks 0 dan 1 (jebakan umum: memakai <=).',
+    },
+    {
+      type: 'code',
+      text: `; i++) {
+            for (int j = 0; j < 2; j++) {
+                if (`,
+    },
+    {
+      type: 'slot',
+      id: 's11',
+      topic: 'Array 2D + String',
+      text: 'strcmp(mesin[i][j].kode, pilihan) == 0',
+      answers: [
+        'strcmp(mesin[i][j].kode, pilihan) == 0',
+        'strcmp(mesin[i][j].kode,pilihan)==0',
+        'strcmp(pilihan, mesin[i][j].kode) == 0',
+      ],
+      placeholder: 'cocokkan kode rak [i][j]',
+      widthCh: 39,
+      hint: 'Bandingkan mesin[i][j].kode dengan pilihan memakai strcmp() == 0.',
+      explanation: 'strcmp(mesin[i][j].kode, pilihan) == 0 mengecek kecocokan kode produk di baris i kolom j.',
+    },
+    {
+      type: 'code',
+      text: `) {
+                    barisKetemu = i;
+                    kolomKetemu = j;
+                }
+            }
+        }
+
+        // Validasi hasil pencarian dan panggil fungsi transaksi
+        if (`,
+    },
+    {
+      type: 'slot',
+      id: 's12',
+      topic: 'Validasi Kondisi',
+      text: 'barisKetemu == -1',
+      answers: ['barisKetemu == -1', 'barisKetemu==-1', '-1 == barisKetemu'],
+      placeholder: 'cek tidak ditemukan',
+      widthCh: 19,
+      hint: 'Cek apakah nilai barisKetemu masih -1 (tidak ada produk yang cocok).',
+      explanation: 'Jika barisKetemu == -1, nested loop tidak menemukan kode yang cocok sehingga prosesTransaksi tidak boleh dipanggil.',
+    },
+    {
+      type: 'code',
+      text: `) {
+            printf("\\n[!] Kode produk '%s' tidak ditemukan!\\n", pilihan);
+        } else {
+            // 4 & 5. Function & Pointer: Kirim alamat memori (&) agar stok dan saldo asli berubah
+            prosesTransaksi(`,
+    },
+    {
+      type: 'slot',
+      id: 's13',
+      topic: 'Pass by Reference',
+      text: '&mesin[barisKetemu][kolomKetemu], &saldo',
+      answers: [
+        '&mesin[barisKetemu][kolomKetemu], &saldo',
+        '&mesin[barisKetemu][kolomKetemu],&saldo',
+      ],
+      placeholder: 'kirim alamat elemen & saldo',
+      widthCh: 42,
+      hint: 'Kirimkan alamat mesin[barisKetemu][kolomKetemu] dan alamat saldo memakai &.',
+      explanation: 'Operator & mengirimkan alamat memori asli elemen Array 2D dan variabel saldo ke parameter pointer.',
+    },
+    {
+      type: 'code',
+      text: `);
+        }
+    }
+
+    return 0;
+}
+
+// Menampilkan isi Array 2D menggunakan nested loop
+void tampilkanRak(struct Produk mesin[2][2]) {
+    printf("\\n==================== VENDING MACHINE 2x2 ====================\\n");
+    for (int i = 0; i < 2; i++) {         // Outer loop: Baris
+        for (int j = 0; j < 2; j++) {     // Inner loop: Kolom
+            printf("[%s] %-12s (Rp%d | Stok: %d)\\t",
+                   mesin[i][j].kode,
+                   mesin[i][j].nama,
+                   mesin[i][j].harga,
+                   `,
+    },
+    {
+      type: 'slot',
+      id: 's14',
+      topic: 'Struct + Array 2D',
+      text: 'mesin[i][j].stok',
+      answers: ['mesin[i][j].stok'],
+      placeholder: 'akses stok [i][j]',
+      widthCh: 19,
+      hint: 'Akses field stok dari elemen matriks baris i kolom j memakai operator titik (.).',
+      explanation: 'mesin[i][j] adalah variabel struct biasa (bukan pointer), sehingga memakai operator titik .stok.',
+    },
+    {
+      type: 'code',
+      text: `);
+        }
+        printf("\\n");
+    }
+    printf("=============================================================\\n");
+}
+
+// Memproses pembelian dengan mengubah nilai asli via Pointer
+void prosesTransaksi(struct Produk *item, int *saldo) {
+    // Akses member pointer struct menggunakan tanda panah (->)
+    if (`,
+    },
+    {
+      type: 'slot',
+      id: 's15',
+      topic: 'Pointer Struct (->)',
+      text: 'item->stok <= 0',
+      answers: ['item->stok <= 0', 'item->stok<=0', 'item->stok == 0', 'item->stok==0'],
+      placeholder: 'cek stok habis via ->',
+      widthCh: 17,
+      hint: 'item adalah pointer struct; gunakan -> untuk mengecek stok <= 0.',
+      explanation: 'Karena item bertipe pointer struct Produk*, akses field stok wajib menggunakan operator panah (item->stok).',
+    },
+    {
+      type: 'code',
+      text: `) {
+        printf("\\n[!] Maaf, stok %s sudah habis!\\n", `,
+    },
+    {
+      type: 'slot',
+      id: 's16',
+      topic: 'Pointer Struct (->)',
+      text: 'item->nama',
+      answers: ['item->nama'],
+      placeholder: 'nama produk via ->',
+      widthCh: 13,
+      hint: 'Ambil field nama dari pointer struct item menggunakan tanda panah (->).',
+      explanation: 'item->nama mengakses string nama milik produk yang sedang ditunjuk pointer item.',
+    },
+    {
+      type: 'code',
+      text: `);
+        return;
+    }
+
+    // Dereference pointer saldo menggunakan tanda bintang (*)
+    if (`,
+    },
+    {
+      type: 'slot',
+      id: 's17',
+      topic: 'Dereference (*)',
+      text: '*saldo < item->harga',
+      answers: ['*saldo < item->harga', '*saldo<item->harga', 'item->harga > *saldo'],
+      placeholder: 'cek *saldo < item->harga',
+      widthCh: 22,
+      hint: 'Bandingkan isi saldo (*saldo) apakah lebih kecil dari harga produk (item->harga).',
+      explanation: '*saldo melakukan dereference untuk membaca nilai uang pembeli di alamat memori main().',
+    },
+    {
+      type: 'code',
+      text: `) {
+        printf("\\n[!] Saldo tidak cukup! Harga %s adalah Rp%d.\\n", item->nama, item->harga);
+        return;
+    }
+
+    // Kurangi stok barang dan saldo pembeli langsung di alamat memorinya
+    `,
+    },
+    {
+      type: 'slot',
+      id: 's18',
+      topic: 'Pointer Struct (->)',
+      text: 'item->stok = item->stok - 1',
+      answers: [
+        'item->stok = item->stok - 1',
+        'item->stok=item->stok-1',
+        'item->stok -= 1',
+        'item->stok-=1',
+        'item->stok--',
+      ],
+      placeholder: 'kurangi stok via ->',
+      widthCh: 28,
+      hint: 'Kurangi field stok milik pointer struct item sebesar 1.',
+      explanation: 'item->stok = item->stok - 1 mengurangi stok produk asli di array mesin[][] melalui pointer.',
+    },
+    {
+      type: 'code',
+      text: `;
+    `,
+    },
+    {
+      type: 'slot',
+      id: 's19',
+      topic: 'Dereference (*)',
+      text: '*saldo = *saldo - item->harga',
+      answers: [
+        '*saldo = *saldo - item->harga',
+        '*saldo=*saldo-item->harga',
+        '*saldo -= item->harga',
+        '*saldo-=item->harga',
+      ],
+      placeholder: 'kurangi *saldo dengan item->harga',
+      widthCh: 31,
+      hint: 'Pakai dereference *saldo untuk mengurangi nilai saldo asli sebesar item->harga.',
+      explanation: '*saldo = *saldo - item->harga mengubah langsung nilai variabel saldo di main() melalui dereference *.',
+    },
+    {
+      type: 'code',
+      text: `;
+
+    printf("\\n[BERHASIL] Kamu membeli %s! Sisa saldo: Rp%d\\n", `,
+    },
+    {
+      type: 'slot',
+      id: 's20',
+      topic: 'Pointer (-> & *)',
+      text: 'item->nama, *saldo',
+      answers: ['item->nama, *saldo', 'item->nama,*saldo'],
+      placeholder: 'arg nama & saldo',
+      widthCh: 20,
+      hint: 'Kirimkan item->nama untuk %s dan *saldo (nilai saldo) untuk %d.',
+      explanation: 'item->nama bertipe string dan *saldo mengambil nilai int sisa saldo di alamat memori.',
+    },
+    {
+      type: 'code',
+      text: `);
+}`,
+    },
+  ],
+};
